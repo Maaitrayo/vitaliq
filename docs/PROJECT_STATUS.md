@@ -1,23 +1,22 @@
 # VITALIQ project status
 
-**2026-12-05 · Planning review · 0% implementation complete**
+**2026-12-07 · Environment and repository foundation · 14.7% implementation complete**
 
 | Item | Current state |
 |---|---|
-| Current phase | Initial assessment and roadmap delivered for owner review |
-| Active epic / active task | None authorized. VTL-E01 is NOT_STARTED. First proposed task is VTL-E01-T001, verify prerequisites and protect the inbox |
+| Active epic | VTL-E01 is READY_FOR_APPROVAL on epic/vtl-e01-foundation |
+| Active task | None. VTL-E01-T001 and VTL-E01-T002 are COMPLETED |
 | Completed epics | 0 of 14 |
-| In-progress / blocked tasks | None. All 28 tasks and 11 subtasks are NOT_STARTED |
-| Remaining epics | VTL-E01 plus VTL-E02 through VTL-E14. The latter 13 are LOCKED. [Ordered index and branch names](PROJECT_PLAN.md#epic-index) |
-| Last completed milestone | Planning-only repository and environment audit, read-only export inventory and roadmap preparation |
-| Current blockers | Explicit roadmap approval before E01. Named environment and frontend dependencies missing. Authenticated PostgreSQL access and capacity unverified. These are E01 setup items |
-| Later prerequisite | Original Apple Health ZIP required in data/inbox/apple-health/ to qualify archive handling in E03. Expanded XML is present and inventoried |
-| Next action | Owner reviews roadmap and proposed ADRs, then explicitly authorizes E01. Baseline the planning materials and agreed ignore rules on main before opening epic/vtl-e01-foundation |
-| Verification to date | Read-only XML counting pass completed. Tool versions, service, listener and ignore coverage checked. No application test suite exists yet |
+| In-progress / blocked tasks | None |
+| Remaining epics | VTL-E01 through VTL-E14. VTL-E02 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
+| Last completed milestone | VTL-E01-T002. Owner verified Conda imports, clean npm install, initial PostgreSQL setup and safe rerun. Both SQLAlchemy connections returned the expected database and role |
+| Current setup gaps | None for E01 acceptance. The audit records installed versions and maintenance patch targets |
+| Later prerequisite | Place the original Apple Health ZIP in data/inbox/apple-health/ before E03 archive qualification |
+| Next action | Commit and push T002 after owner authorization. PR creation requires separate permission. E02 stays locked until E01 is approved and merged |
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **0 / 34 × 100 = 0%**. A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **5 / 34 × 100 = 14.7%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 
