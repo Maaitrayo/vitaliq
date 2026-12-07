@@ -24,3 +24,20 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** Next.js, React, TypeScript, Tailwind, shadcn CLI, Recharts, Lucide, and Playwright as declared in the frontend manifest.
+
+## 2026-12-07 — VTL-E02-T001 storage contract and migration
+
+**Task:** Define the PostgreSQL storage contract and generate the initial Alembic revision.
+
+**Changed:**
+- `backend/app/models/` — defines source, import, workout, observation and activity summary storage with lineage and uniqueness constraints.
+- `backend/app/database.py`, `backend/alembic.ini` and `backend/alembic/` — configure PostgreSQL access and add baseline revision `2a412d4bfa46`.
+- `tests/test_storage_contract.py` — verifies revision replay, model parity and constraints in a disposable schema.
+- `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record the storage contract, Epic 1 merge and T001 review status.
+
+**Verification:** Alembic reported one head and rendered both SQL directions. The storage integration test passed on an isolated PostgreSQL 18 cluster and on the local `vitaliq_test` database in a disposable schema. Developer review is pending.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

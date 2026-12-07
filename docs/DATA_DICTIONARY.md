@@ -93,3 +93,25 @@ The prefix column expands as Q = `HKQuantityTypeIdentifier`, C = `HKCategoryType
 | VITALIQ-derived metrics | Daily/weekly totals, prior personal baseline, readiness signals, load estimates and paired trends | Derive from accepted rows with method version, timezone, observation window, coverage, units and reason for absence. Document formula/limits before publication |
 
 Use offset-aware instants for joins and preserve source-local date semantics for summaries and sleep nights. An offset does not identify an IANA time zone. Distinguish a measured zero, an unsupported metric, a missing interval and a metric suppressed for inadequate coverage. Exact timestamps, GPS paths, ECG data, source labels and profile fields belong outside Git and external AI payloads.
+
+## PostgreSQL storage contract · VTL-E02-T001
+
+Alembic revision `2a412d4bfa46` establishes the following contract on PostgreSQL 15 or later. Each table has a generated integer primary key. Fields are required unless described as optional.
+
+| Table | Fields and identity |
+|---|---|
+| `source` | Unique `identity_key`, source name and optional device descriptor. The importer supplies a stable key for the source/device identity. A missing descriptor is allowed. Source version is stored with the observation revision. |
+| `import_file` | Unique lowercase SHA-256 of exact file bytes and nonnegative byte size. Repeat imports reference the same file row. |
+| `import_run` | File foreign key, start timestamp, status and JSON issue counts. Each attempt has its own row. Running attempts have no finish timestamp. Succeeded and failed attempts require a finish at or after the start. |
+| `workout` | Source foreign key and source-scoped identity key, activity type, interval and original offsets. Duration text and duration unit are optional. Activity type and start time are indexed together. |
+| `workout_child` | Workout foreign key, kind, position within the kind and JSON details. The tuple is unique. Use for statistics, events, zones and route references. Preserve available source fields and their units in the details. |
+| `observation` | Source foreign key, optional workout foreign key, logical identity key, original metric type, interval and original offsets. Identity is unique per source and workout context, including the stand-alone context. A nested effort can have its own source and points to its containing workout. Metric type and start time are indexed together. |
+| `observation_revision` | Observation foreign key, positive revision number, content key, raw value text, optional original unit, optional creation timestamp and offset, optional source version and JSON details. Revision number and content key are independently unique per observation. Replays reuse the same content; revisions keep earlier values and metadata available. |
+| `activity_summary` | Source-local date, optional source foreign key and JSON measures with their export units. There is at most one row per date and source context, including a date without source information. |
+| `import_run_member` | Import run foreign key and exactly one foreign key to an observation revision, workout or activity summary. Each member appears at most once per run. Workout child rows trace back through their workout. |
+
+Interval timestamps use `TIMESTAMPTZ` for instants and signed minute fields for the original endpoint offsets. An interval can have equal endpoints. Raw measurement text preserves categoricals and numeric precision. The importer will define deterministic encodings for the source, logical identity and revision content keys. It must use matching keys across attempts and keep ambiguous or conflicting evidence separate. The baseline versions observation payloads. Workout and summary rows have no revision history.
+
+From the repository root, render the upgrade for review with `python -m alembic -c backend/alembic.ini upgrade head --sql`. Online Alembic commands use the repository's ignored `.env` and give process environment variables precedence. The file uses plain `KEY=value` entries. The integration test uses `VITALIQ_TEST_DATABASE` (default `vitaliq_test`) and rolls back a randomly named schema and its contents after replay. Run it with `python -m pytest -q tests/test_storage_contract.py`.
+
+For a failed online migration, inspect `python -m alembic -c backend/alembic.ini current` after PostgreSQL rolls back the failed transaction. Diagnose the failure before retrying. Downgrading the baseline drops its tables and data. Use downgrade for disposable replay, and use an independently verified backup for recovery of an existing database.

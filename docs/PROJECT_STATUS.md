@@ -1,18 +1,19 @@
 # VITALIQ project status
 
-**2026-12-07 · Environment and repository foundation · 14.7% implementation complete**
+**2026-12-07 · Database and backend foundation · 14.7% implementation complete**
 
 | Item | Current state |
 |---|---|
-| Active epic | VTL-E01 is READY_FOR_APPROVAL on epic/vtl-e01-foundation |
-| Active task | None. VTL-E01-T001 and VTL-E01-T002 are COMPLETED |
-| Completed epics | 0 of 14 |
-| In-progress / blocked tasks | None |
-| Remaining epics | VTL-E01 through VTL-E14. VTL-E02 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
-| Last completed milestone | VTL-E01-T002. Owner verified Conda imports, clean npm install, initial PostgreSQL setup and safe rerun. Both SQLAlchemy connections returned the expected database and role |
-| Current setup gaps | None for E01 acceptance. The audit records installed versions and maintenance patch targets |
+| Active epic | VTL-E02 is IN_PROGRESS on epic/vtl-e02-database-backend |
+| Active task | VTL-E02-T001 is IN_REVIEW |
+| Completed epics | 1 of 14 |
+| In-progress / blocked tasks | T001 awaits developer review. T002 awaits T001 review and authorization |
+| Remaining epics | VTL-E02 through VTL-E14. VTL-E03 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
+| Last completed milestone | VTL-E01 approved and merged in PR #1 at `6450d7a` |
+| T001 verification | Alembic identified one head (`2a412d4bfa46`) and rendered upgrade and downgrade SQL. Migration replay, model parity and synthetic constraint checks passed on a temporary PostgreSQL 18 cluster and on the local `vitaliq_test` database in a disposable schema |
+| Local database connectivity | After an initial authentication failure, both `vitaliq` and `vitaliq_test` accepted the configured app credentials on port 5432. The cause of the first failure was unconfirmed |
 | Later prerequisite | Place the original Apple Health ZIP in data/inbox/apple-health/ before E03 archive qualification |
-| Next action | Commit and push T002 after owner authorization. PR creation requires separate permission. E02 stays locked until E01 is approved and merged |
+| Next action | Developer reviews T001 before opening VTL-E02-T002 |
 
 ## Calculation
 
