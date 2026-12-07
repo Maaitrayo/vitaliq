@@ -98,3 +98,11 @@ python -c "from sqlalchemy import create_engine,text; e=create_engine('postgresq
 ```
 
 **Readiness decision.** Planning review can proceed. E01 is the owner-assisted setup and verification gate. Before application development, record successful project imports, a clean npm resolution, target database identity and permissions, service/binary versions and a usable disk budget. Credentials stay on the laptop. Original ZIP validation has a separate E03 gate.
+
+## 2026-12-07 prerequisite verification
+
+VTL-E01-T001 verified the planning baseline at 0a03fff on the epic branch and local origin/main. Synthetic ZIP, expanded GPX, processed XML, database dump, report and root/nested environment paths were ignored. The tracked-file check found no exports or environment secrets.
+
+Git 2.47.1.windows.2, Node 24.13.0, npm 11.6.2, Conda 26.1.1, base Python 3.13.9 and PostgreSQL binaries 18.3 were reconfirmed. The service listens on 127.0.0.1:5432 and its data directory is on C:. DriveInfo reported 63.3 GiB free on C: and 408.4 GiB free on D:, both above the provisional 5 GiB threshold. The named Conda environment is absent in the conventional locations and the dashboard manifest is absent. A noninteractive app login reached password authentication.
+
+T002 owns the Conda solve, npm manifest and lock, owner-run installations and authenticated app/test database checks. Use the existing Conda installation. Retain the audit's patched Node 24 and PostgreSQL 18 targets for owner-run updates. Git already supports the repository workflow. The audit includes its optional maintenance update command.

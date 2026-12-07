@@ -1,23 +1,22 @@
 # VITALIQ project status
 
-**2026-12-05 · Planning review · 0% implementation complete**
+**2026-12-07 · Environment and repository foundation · 5.9% implementation complete**
 
 | Item | Current state |
 |---|---|
-| Current phase | Initial assessment and roadmap delivered for owner review |
-| Active epic / active task | None authorized. VTL-E01 is NOT_STARTED. First proposed task is VTL-E01-T001, verify prerequisites and protect the inbox |
+| Active epic | VTL-E01 is IN_PROGRESS on epic/vtl-e01-foundation |
+| Active task | VTL-E01-T001 is COMPLETED. VTL-E01-T002 is next and NOT_STARTED |
 | Completed epics | 0 of 14 |
-| In-progress / blocked tasks | None. All 28 tasks and 11 subtasks are NOT_STARTED |
-| Remaining epics | VTL-E01 plus VTL-E02 through VTL-E14. The latter 13 are LOCKED. [Ordered index and branch names](PROJECT_PLAN.md#epic-index) |
-| Last completed milestone | Planning-only repository and environment audit, read-only export inventory and roadmap preparation |
-| Current blockers | Explicit roadmap approval before E01. Named environment and frontend dependencies missing. Authenticated PostgreSQL access and capacity unverified. These are E01 setup items |
-| Later prerequisite | Original Apple Health ZIP required in data/inbox/apple-health/ to qualify archive handling in E03. Expanded XML is present and inventoried |
-| Next action | Owner reviews roadmap and proposed ADRs, then explicitly authorizes E01. Baseline the planning materials and agreed ignore rules on main before opening epic/vtl-e01-foundation |
-| Verification to date | Read-only XML counting pass completed. Tool versions, service, listener and ignore coverage checked. No application test suite exists yet |
+| In-progress / blocked tasks | None |
+| Remaining epics | VTL-E01 through VTL-E14. VTL-E02 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
+| Last completed milestone | Verified both T001 subtasks. Git protection, runtime locations, PostgreSQL listener and disk headroom passed |
+| Current setup gaps | Named Conda environment, frontend dependency resolution and authenticated PostgreSQL app/test access are pending under T002 |
+| Later prerequisite | Place the original Apple Health ZIP in data/inbox/apple-health/ before E03 archive qualification |
+| Next action | Begin T002 with the owner-run Conda setup and smoke test in the [environment audit](ENVIRONMENT_AUDIT.md). Prepare the npm manifest before owner installation |
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **0 / 34 × 100 = 0%**. A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **2 / 34 × 100 = 5.9%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 
