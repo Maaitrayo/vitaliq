@@ -221,3 +221,27 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Personal Apple Health data
+data/inbox/
+data/processed/
+data/database/
+data/reports/
+
+# Health exports
+*.zip
+export.xml
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Next.js
+node_modules/
+.next/

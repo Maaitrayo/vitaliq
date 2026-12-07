@@ -1,0 +1,95 @@
+# VITALIQ data dictionary
+
+## Inspection baseline · 2026-12-05
+
+The ignored directory `data/inbox/apple-health/apple_health_export/` contains an already expanded export. A local, read-only, event-based pass reached the closing element of `export.xml`. Counts below describe the file structure. They contain no personal measurements, source names, device identifiers, exact dates, routes or profile fields.
+
+| Artifact | Observed footprint | Use |
+|---|---:|---|
+| export.xml | 601,666,490 bytes | Primary inventory and future importer input |
+| export_cda.xml | 366,841,120 bytes | Alternative representation, excluded from ingestion to avoid double counting |
+| electrocardiograms | 106 CSV files | Presence only. Waveforms outside initial scope |
+| workout-routes | 419 GPX files | Presence only. Coordinates outside initial scope |
+| Total expanded tree | 527 files, 1,100,058,220 bytes | ZIP absent. Compressed size, member paths, checksums and archive limits require an original ZIP |
+
+### XML hierarchy and coverage
+
+- `HealthData` contains an export descriptor, a profile element, **1,269,736** direct `Record` elements across **49** types, **1,342** workouts across **19** activity types, and **774** daily activity summaries.
+- Workouts contain 1,697 child records (365 estimated and 1,332 workout effort scores), 4,937 statistics, 3,450 events, 419 route references and 1,260 zone groups with 6,300 zones. Keep child associations. Adding child efforts to stand-alone totals could count the same observation twice.
+- The record subtree contains 5,708 HRV metadata lists with 276,470 instantaneous beat entries. These are contextual samples. Raw optical sensor streams and Apple's complete estimation algorithms cannot be reconstructed from them.
+- Record and workout intervals span **778 calendar days** inclusively. One numeric UTC offset was observed. The table counts distinct local **start dates** per type. Neither measure establishes continuous wear, sleep opportunities or completeness.
+- Seven distinct source labels across records and workouts including workout child records. Device descriptors identify Watch and iPhone families, other descriptors and 195,903 elements without a descriptor. Names, free text, device identifiers and source versions stay private. Missing device metadata alone does not invalidate an observation.
+- Record attributes include type, unit, value, start/end/creation timestamps, source name/version and optional device. Observed metadata keys include `HKWasUserEntered`, `HKTimeZone`, sync identifier/version, indoor-workout flag and average METs. Their presence varies. Never log values or assume a sync ID exists.
+- The structural pass found no empty record values, absent start/end or source names, or backwards intervals in the common offset. Physiological plausibility, source overlap, exact duplicate counts, unit scaling and measurement accuracy remain unverified.
+
+### Observed top-level records
+
+The prefix column expands as Q = `HKQuantityTypeIdentifier`, C = `HKCategoryTypeIdentifier`, D = `HKDataType`. Concatenate it with the suffix for the exact XML identifier. “Category” indicates the absence of a unit attribute. Counts exclude workout children.
+
+| Prefix | Identifier suffix | Export unit | Records | Days represented |
+|---|---|---|---:|---:|
+| C | AppleStandHour | category | 11,577 | 722 |
+| C | AudioExposureEvent | category | 478 | 233 |
+| C | LowHeartRateEvent | category | 1 | 1 |
+| C | MindfulSession | category | 25 | 15 |
+| C | SleepAnalysis | category | 17,359 | 501 |
+| D | SleepDurationGoal | hr | 1 | 1 |
+| Q | ActiveEnergyBurned | kcal | 228,268 | 773 |
+| Q | AppleExerciseTime | min | 39,423 | 719 |
+| Q | AppleSleepingBreathingDisturbances | count | 143 | 135 |
+| Q | AppleSleepingWristTemperature | degC | 467 | 423 |
+| Q | AppleStandTime | min | 24,366 | 718 |
+| Q | AppleWalkingSteadiness | % | 111 | 111 |
+| Q | BasalEnergyBurned | kcal | 217,808 | 773 |
+| Q | BodyFatPercentage | % | 121 | 73 |
+| Q | BodyMass | kg | 120 | 73 |
+| Q | BodyMassIndex | count | 123 | 73 |
+| Q | DistanceCycling | km | 18,865 | 160 |
+| Q | DistanceSwimming | m | 71 | 70 |
+| Q | DistanceWalkingRunning | km | 79,939 | 778 |
+| Q | EnvironmentalAudioExposure | dBASPL | 25,274 | 722 |
+| Q | EstimatedWorkoutEffortScore | appleEffortScore | 394 | 256 |
+| Q | FlightsClimbed | count | 4,893 | 765 |
+| Q | HeadphoneAudioExposure | dBASPL | 6,387 | 354 |
+| Q | HeartRate | count/min | 273,459 | 720 |
+| Q | HeartRateRecoveryOneMinute | count/min | 142 | 113 |
+| Q | HeartRateVariabilitySDNN | ms | 5,708 | 708 |
+| Q | Height | cm | 1 | 1 |
+| Q | LeanBodyMass | kg | 123 | 73 |
+| Q | OxygenSaturation | % | 9,590 | 705 |
+| Q | PhysicalEffort | kcal/hr·kg | 140,827 | 728 |
+| Q | RespiratoryRate | count/min | 20,734 | 567 |
+| Q | RestingHeartRate | count/min | 691 | 686 |
+| Q | RunningGroundContactTime | ms | 3,317 | 71 |
+| Q | RunningPower | W | 8,821 | 71 |
+| Q | RunningSpeed | km/hr | 8,795 | 71 |
+| Q | RunningStrideLength | m | 2,558 | 69 |
+| Q | RunningVerticalOscillation | cm | 3,411 | 71 |
+| Q | SixMinuteWalkTestDistance | m | 61 | 61 |
+| Q | StairAscentSpeed | m/s | 2,024 | 493 |
+| Q | StairDescentSpeed | m/s | 2,875 | 598 |
+| Q | StepCount | count | 61,772 | 778 |
+| Q | TimeInDaylight | min | 4,543 | 329 |
+| Q | VO2Max | mL/min·kg | 264 | 184 |
+| Q | WalkingAsymmetryPercentage | % | 6,022 | 603 |
+| Q | WalkingDoubleSupportPercentage | % | 11,338 | 720 |
+| Q | WalkingHeartRateAverage | count/min | 607 | 602 |
+| Q | WalkingSpeed | km/hr | 12,254 | 731 |
+| Q | WalkingStepLength | cm | 12,253 | 731 |
+| Q | WorkoutEffortScore | appleEffortScore | 1,332 | 480 |
+
+### Interpretation and proposed database mapping
+
+| Data class | Source semantics | Proposed mapping and calculation rule |
+|---|---|---|
+| Sampled observations | Heart rate, respiratory rate, wrist temperature and oxygen saturation are exported device measurements or estimates | `observation` with original type/unit/value, UTC instants and input offsets. Define canonical units by type. Validate percentage representation for each type before converting |
+| Accumulations | Steps, distance, active/basal energy and exercise/stand time cover intervals | Preserve source and duration. Derive daily totals after resolving overlapping sources. Stand-hour classifications and stand minutes are distinct |
+| Apple estimates and summaries | Resting HR, walking HR average, one-minute recovery, SDNN, fitness, steadiness and workout effort already embody upstream calculations | Tag provenance and aggregation method. Separate user-supplied effort from device estimates when metadata supports the distinction. Running speed exists, a dedicated running HR average type was not found |
+| Sleep classifications | Awake, Core, Deep, REM, unspecified asleep | Store categorical intervals. Compute asleep duration from union of asleep intervals. Count unknown stages separately. In-bed classification absent, so whole-night time in bed and conventional sleep efficiency are unavailable from this inventory |
+| Workouts and children | Type, interval, source and duration/unit. Statistics can have sum, average, minimum or maximum. Events include date/type and optional duration. Zone groups carry source/type/unit | `workout`, child statistic/event/zone and observation association. Treat available zone time and effort as conditional inputs. No interpolation across gaps or inference of personal HR zones from age |
+| Daily ring summaries | Date components, move/active energy, exercise, stand and goal fields | `activity_summary` keyed by local date and source context where available. Reconcile independently of interval-derived totals |
+| Source and metadata | Display labels can contain personal identifiers | Restricted source table with local surrogate IDs. Keep only interpretation/identity metadata that the importer needs. Preserve original input locally for replay |
+| Ingestion lineage | File, import attempt, object identity and validation findings | `import_run`, per-run membership and issue counters. Keep conflicting source evidence and version revisions. Report only aggregate issue codes |
+| VITALIQ-derived metrics | Daily/weekly totals, prior personal baseline, readiness signals, load estimates and paired trends | Derive from accepted rows with method version, timezone, observation window, coverage, units and reason for absence. Document formula/limits before publication |
+
+Use offset-aware instants for joins and preserve source-local date semantics for summaries and sleep nights. An offset does not identify an IANA time zone. Distinguish a measured zero, an unsupported metric, a missing interval and a metric suppressed for inadequate coverage. Exact timestamps, GPS paths, ECG data, source labels and profile fields belong outside Git and external AI payloads.
