@@ -59,17 +59,21 @@ conda list -n vitaliq
 
 For an approved dependency change, edit the manifest, run `conda env update -n vitaliq -f environment.yml`, repeat the checks, then record exact Windows builds using `conda list -n vitaliq --explicit`. Review output for private channel credentials before saving an approved lock.
 
-3. After E01 provides the dashboard package manifest, the owner runs `npm.cmd ci` in `apps/dashboard` if a lock exists. For the first resolution, use the commands below there. They install tooling only. Use the project-local shadcn CLI for component setup when E06 opens. Review and retain package-lock.json. A clean `npm.cmd ci` must reproduce it.
+3. From the repository root, the owner runs the following commands in Anaconda Prompt or Command Prompt. The first install generates package-lock.json from the dashboard manifest. A clean install then replays the lock. Use the project-local shadcn CLI for component setup when E06 opens.
 
-```powershell
-npm.cmd install next@16 react@19 react-dom@19 recharts@3 lucide-react
-npm.cmd install -D typescript@5 @types/node@24 @types/react@19 @types/react-dom@19 tailwindcss@4 @tailwindcss/postcss@4 postcss@8 shadcn @playwright/test@1
+```cmd
+cd apps\dashboard
+npm.cmd install
+npm.cmd ci
 npm.cmd ls --depth=0
 npm.cmd exec -- next --version
 npm.cmd exec -- tsc --version
 npm.cmd exec -- shadcn --version
-npm.cmd exec -- playwright install chromium webkit
+npm.cmd exec -- playwright --version
+cd ..\..
 ```
+
+Install Playwright browsers when running the approved UI tests.
 
 4. Check the native Windows service and open an interactive admin connection. Inspect existing roles and databases before provisioning. The owner needs cluster provisioning privileges or assistance from its administrator.
 
@@ -80,16 +84,16 @@ Get-Service postgresql-x64-18
 & "$pgBin\psql.exe" -X -h 127.0.0.1 -U postgres -d postgres -W
 ```
 
-In psql run `SHOW server_version;`, `\du` and `\l`. For a fresh setup only, create a dedicated non-superuser owner and isolated app/test databases. Use the password prompt. If these names already exist, confirm ownership and purpose before using them.
+In psql run `SHOW server_version;`, `\du` and `\l`, then enter `\q` to return to PowerShell. From the repository root, run the setup script twice. Expect the first run to create any missing objects and the second to list the same database owners. Only a newly created role needs a new password prompt.
 
-```sql
-CREATE ROLE vitaliq LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
-\password vitaliq
-CREATE DATABASE vitaliq OWNER vitaliq;
-CREATE DATABASE vitaliq_test OWNER vitaliq;
+```powershell
+.\scripts\setup-postgres.ps1
+.\scripts\setup-postgres.ps1
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
+git check-ignore -- .env
 ```
 
-5. Keep PostgreSQL bound to loopback with password authentication. Configure backend-only process variables `PGHOST=127.0.0.1`, `PGPORT=5432`, `PGDATABASE=vitaliq`, `PGUSER=vitaliq` and supply the password using the user's protected libpq passfile or a private process environment. No public Next.js variable may contain credentials. In PowerShell set variables via `$env:PGDATABASE = 'vitaliq'` and similarly for host, port and user. The E02 backend should accept libpq defaults with the SQLAlchemy URL `postgresql+psycopg://`. For tests explicitly target `vitaliq_test` and verify the database identity before migrations.
+5. Keep PostgreSQL bound to loopback with password authentication. Fill in `PGPASSWORD` in the ignored `.env` locally. Store only the app role password there. The file is a backend configuration template for E02, which must explicitly load it. The setup script and the current smoke test use interactive prompts. For tests explicitly target `vitaliq_test` and verify the database identity before migrations.
 
 ```powershell
 & "$pgBin\psql.exe" -X -h 127.0.0.1 -U vitaliq -d vitaliq -W -c "select current_database(), current_user"
@@ -106,3 +110,21 @@ VTL-E01-T001 verified the planning baseline at 0a03fff on the epic branch and lo
 Git 2.47.1.windows.2, Node 24.13.0, npm 11.6.2, Conda 26.1.1, base Python 3.13.9 and PostgreSQL binaries 18.3 were reconfirmed. The service listens on 127.0.0.1:5432 and its data directory is on C:. DriveInfo reported 63.3 GiB free on C: and 408.4 GiB free on D:, both above the provisional 5 GiB threshold. The named Conda environment is absent in the conventional locations and the dashboard manifest is absent. A noninteractive app login reached password authentication.
 
 T002 owns the Conda solve, npm manifest and lock, owner-run installations and authenticated app/test database checks. Use the existing Conda installation. Retain the audit's patched Node 24 and PostgreSQL 18 targets for owner-run updates. Git already supports the repository workflow. The audit includes its optional maintenance update command.
+
+## T002 Conda import verification
+
+The owner created vitaliq on win-64 with Python 3.12.16. The initial pandas import picked up dateutil from the Windows user site and failed on its missing six dependency. Running the full import check with `python -s` passed and loaded dateutil from the Conda environment.
+
+To apply the same isolation to tests and app launches, run `conda env config vars set -n vitaliq PYTHONNOUSERSITE=1` and reactivate vitaliq. Then rerun the standard smoke test above. This setting is specific to the named environment.
+
+The owner confirmed the standard smoke test after reactivation returned `All imports OK`. From the repository root in Anaconda Prompt, run `conda list -n vitaliq --explicit` to review the package URLs. If they use public channels and contain no credentials or private URLs, save them with `conda list -n vitaliq --explicit > conda-win-64.lock`. The lock captures package builds. The isolation setting still needs to be applied when creating a fresh environment from it.
+
+The owner generated the win-64 explicit lock. Review found 126 package URLs, all under public conda-forge paths. The owner ran both npm install and npm ci successfully, each adding 306 packages and reporting zero vulnerabilities. The npm listing showed all declared dependencies and flagged two extraneous entries, @emnapi/runtime and @img/sharp-wasm32. The clean lock replay succeeded.
+
+After confirming both PostgreSQL databases exist, run this command in the activated Conda environment. Enter the app role password at the local prompt. Repeat the command with the final argument changed to `vitaliq_test`. Each run verifies the database and role using SQLAlchemy and keeps the password out of command history.
+
+The owner verified PostgreSQL server 18.3 and ran the setup script successfully. Both databases were created with owner `vitaliq`. An authorized SQLAlchemy check using the ignored local `.env` returned `('vitaliq', 'vitaliq')` and `('vitaliq_test', 'vitaliq')`. The owner confirmed a second setup run listed the same owners without requesting a new app password.
+
+```cmd
+python -c "import sys; from getpass import getpass; from sqlalchemy import URL, create_engine, text; db=sys.argv[1]; url=URL.create('postgresql+psycopg', username='vitaliq', password=getpass('PostgreSQL password: '), host='127.0.0.1', port=5432, database=db); engine=create_engine(url); conn=engine.connect(); row=conn.execute(text('select current_database(), current_user')).one(); conn.close(); print(row); assert row == (db, 'vitaliq')" vitaliq
+```

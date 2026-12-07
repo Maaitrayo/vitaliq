@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-07 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 2/34 (5.9%).**
+**Approved baseline · updated 2026-12-07 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 5/34 (14.7%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes copying the ZIP into `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -69,7 +69,7 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 
 | ID | Epic | Branch | Status |
 |---|---|---|---|
-| VTL-E01 | Environment and repository foundation | `epic/vtl-e01-foundation` | IN_PROGRESS |
+| VTL-E01 | Environment and repository foundation | `epic/vtl-e01-foundation` | READY_FOR_APPROVAL |
 | VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | LOCKED |
 | VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | LOCKED |
 | VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | LOCKED |
@@ -99,7 +99,7 @@ Each task inherits its epic branch, privacy constraints and entry gate. Its test
 | Entry criteria | Approved planning baseline available on main. Owner authorizes E01 setup. |
 | Exit criteria | All E01 checks pass on Windows, including authenticated SQLAlchemy access. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Medium / `IN_PROGRESS` |
+| Complexity / status | Medium / `READY_FOR_APPROVAL` |
 
 #### VTL-E01-T001 · Verify prerequisites and protect the inbox
 
@@ -130,11 +130,11 @@ Give the owner reproducible inputs and verify their installation before writing 
 | Acceptance | Fresh project installs resolve, all imports pass, app and test credentials reach the intended databases, and the Windows package versions are recorded. |
 | Tests | Run the audit smoke commands, npm ci from the lock and select current_database() through SQLAlchemy for both targets. |
 | Documentation | Record commands, test database safeguard, disk budget and sanitized verification results. |
-| Status | `NOT_STARTED` |
+| Status | `COMPLETED` |
 
-- `VTL-E01-T002-S01` · `NOT_STARTED` · Resolve and verify the named Conda environment.
-- `VTL-E01-T002-S02` · `NOT_STARTED` · Resolve the frontend package set and replay the lockfile.
-- `VTL-E01-T002-S03` · `NOT_STARTED` · Verify isolated database ownership and authenticated connectivity with the owner.
+- `VTL-E01-T002-S01` · `COMPLETED` · Resolve and verify the named Conda environment.
+- `VTL-E01-T002-S02` · `COMPLETED` · Resolve the frontend package set and replay the lockfile.
+- `VTL-E01-T002-S03` · `COMPLETED` · Verify isolated database ownership and authenticated connectivity with the owner.
 
 ### VTL-E02 · Database and backend foundation
 
@@ -684,4 +684,4 @@ Walk the owner through fresh ZIP placement, previous snapshot access, import val
 2. Test each acceptance condition, inspect the diff, update the task and subtask statuses and record verified evidence and failures in status. Update the dictionary for schema/metric changes, decisions for changed assumptions, and [changelog](CHANGELOG.md) for completed milestones.
 3. If an earlier dependency fails, document its ID and impact, pause the dependent task and return to the earlier epic for an approved correction. Assign new permanent IDs to discovered work. Keep existing IDs stable across edits. Record rationale and owner approval for deferrals.
 4. A branch with verified tasks, passing tests, docs, acceptance evidence and an implementation report can enter `READY_FOR_APPROVAL`. The report identifies results, failures, residual risks and the PR. Explicit owner acceptance and merge into main close the epic as `COMPLETED`. Start the next only after authorization. Code changes alone never close a gate.
-5. Task/subtask states are `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `COMPLETED` and `DEFERRED`. Epics additionally support `LOCKED` and `READY_FOR_APPROVAL`. Track counts from verified leaf work only. This revision has 23 undivided tasks and 11 subtasks under 5 other tasks, giving 34 units. Two E01 prerequisite subtasks have been verified. Planning outputs are outside the denominator.
+5. Task/subtask states are `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `COMPLETED` and `DEFERRED`. Epics additionally support `LOCKED` and `READY_FOR_APPROVAL`. Track counts from verified leaf work only. This revision has 23 undivided tasks and 11 subtasks under 5 other tasks, giving 34 units. All five E01 subtasks have been verified. Planning outputs are outside the denominator.
