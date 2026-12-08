@@ -162,3 +162,19 @@
 **Execution model:** Approved synchronous intake before API launch in the opt-in `--serve` command.
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-08 — VTL-E04-T001 Normalize measurements and identities
+
+**Task:** Normalize staged Apple Health records for later promotion.
+
+**Changed:**
+- `backend/app/ingestion/normalization.py` — Converts verified type/unit pairs, preserves the raw measurement and original offsets, derives source-scoped identity and revision keys, and returns countable rejection reasons.
+- `tests/test_observation_normalization.py` — Exercises the measurement, time, identity, conflict, and staged XML contracts on synthetic inputs.
+- `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md`, and `docs/PROJECT_STATUS.md` — Record the normalization rules, Epic 3 merge, Epic 4 progress, and test results.
+
+**Verification:** All 27 focused tests passed. The full suite passed 47 tests, including PostgreSQL checks. Windows symlink creation and the opt-in full-export benchmark were skipped. The developer signed off on 2026-12-08.
+
+**Unchanged:** Intake, CLI, and database schema.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

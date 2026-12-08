@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-08 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 10/34 (29.4%).**
+**Approved baseline · updated 2026-12-08 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 11/34 (32.4%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -71,8 +71,8 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 |---|---|---|---|
 | VTL-E01 | Environment and repository foundation | `epic/vtl-e01-foundation` | COMPLETED |
 | VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | COMPLETED |
-| VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | READY_FOR_APPROVAL |
-| VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | LOCKED |
+| VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | COMPLETED |
+| VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | IN_PROGRESS |
 | VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | LOCKED |
 | VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | LOCKED |
 | VTL-E07 | Heart and cardiovascular analytics | `epic/vtl-e07-heart` | LOCKED |
@@ -188,7 +188,7 @@ Expose a lightweight service health contract for later UI and operator checks.
 | Entry criteria | Schema available and owner supplies the extracted Apple Health folder locally. |
 | Exit criteria | Expanded export inspection and local benchmark recorded. Staging completes or fails without publishing partial data. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `READY_FOR_APPROVAL` (owner approved on 2026-12-08, PR and merge pending) |
+| Complexity / status | Large / `COMPLETED` (owner approved and PR #3 merged at `c1c836b`) |
 
 #### VTL-E03-T001 · Qualify expanded XML input
 
@@ -232,7 +232,7 @@ Make startup process a newly placed export while keeping ingestion on the laptop
 | Entry criteria | E03 staging contract and counts available. |
 | Exit criteria | Replay, failure, concurrency and overlapping-export checks pass. Previous committed data remains readable. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `LOCKED` |
+| Complexity / status | Large / `IN_PROGRESS` |
 
 #### VTL-E04-T001 · Normalize measurements and identities
 
@@ -246,7 +246,7 @@ Make units and source times comparable while retaining their original meaning.
 | Acceptance | Unknown units and conflicts remain countable with reasons. Null, categorical values and genuine zero stay distinct. |
 | Tests | Table-driven synthetic cases for percent conventions, DST, differing sources, identical time/different value, sync revisions and missing metadata. |
 | Documentation | Publish identity, conversion and quarantine rules. |
-| Status | `NOT_STARTED` |
+| Status | `COMPLETED`. The full suite passed 47 tests with two skips. The developer approved T001 on 2026-12-08. |
 
 #### VTL-E04-T002 · Promote validated runs atomically
 

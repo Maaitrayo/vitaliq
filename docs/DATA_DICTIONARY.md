@@ -1,5 +1,15 @@
 # VITALIQ data dictionary
 
+## Observation normalization · VTL-E04-T001
+
+Normalization consumes staged records and their direct sync metadata. Each record position yields either a source, observation and revision candidate or a rejection code. Workout-linked candidates retain their staged parent position for promotion. Staged XML attributes remain the source for original metadata.
+
+- **Measurements** — The explicit type/unit allowlist in `backend/app/ingestion/normalization.py` follows the inventory below. Lengths in `cm` and `km` convert to meters. Oxygen saturation, body fat, walking asymmetry and walking steadiness use the fractional input range 0–1 and convert to percentage points. Walking double support is excluded pending confirmation of its XML scale. Categories keep their original token with a null canonical unit. Missing values are rejected and numeric zero remains zero. Canonical numbers use exact decimal strings in revision `details`, alongside the original revision value and unit. [Apple Walking Steadiness](https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/applewalkingsteadiness?language=objc) · [Apple Health XML percentage examples](https://mwproducts.biz/en/2026/10/13/healthkit-data-csv/)
+- **Source and time** — Versioned SHA-256 keys identify sources by export source name and optional device. Source software version is revision provenance. Start, end and optional creation times use UTC and preserve the independently supplied minute offsets, including across DST.
+- **Identity and revisions** — A usable sync pair has a nonblank identifier and a positive signed-64-bit integer version. The identity uses the source, metric and sync identifier. Otherwise the fingerprint uses source, metric, UTC interval and canonical measurement. Candidates are grouped by identity and staged workout context. Equivalent numeric spellings share a content key. Different values at the same time receive different fallback identities. [Apple HealthKit sync keys](https://developer.apple.com/documentation/healthkit/hkmetadatakeysyncidentifier)
+- **Quarantine** — Missing sources or values, unsupported types or units, invalid numbers or percentages, malformed timestamps and reversed intervals each have a stable reason code. Contradictory sync metadata rejects the affected record. Conflicting content under one sync version rejects that version. Inconsistent intervals under a sync identity reject that group because the observation stores a single interval. Fallback identities with inconsistent revision provenance are reported as ambiguous fingerprints. Counts can be derived from the rejection codes while raw data remains in staging.
+- **Promotion boundary** — The run-wide helper keeps its input records and results in memory for reconciliation. Full-export promotion in T002 needs bounded processing and database-backed collision checks before publication.
+
 ## Streaming and staging contract · VTL-E03-T002
 
 - `import_file` identifies the validated XML by complete SHA-256. A PostgreSQL advisory lock keyed from that hash serializes attempts for the same bytes. A prior successful run for those bytes is reused.
