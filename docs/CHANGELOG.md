@@ -35,7 +35,7 @@
 - `tests/test_storage_contract.py` — verifies revision replay, model parity and constraints in a disposable schema.
 - `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record the storage contract, Epic 1 merge and T001 review status.
 
-**Verification:** Alembic reported one head and rendered both SQL directions. The storage integration test passed on an isolated PostgreSQL 18 cluster and on the local `vitaliq_test` database in a disposable schema. Developer review is pending.
+**Verification:** Alembic reported one head and rendered both SQL directions. The storage integration test passed on an isolated PostgreSQL 18 cluster and on the local `vitaliq_test` database in a disposable schema. The developer approved T001 on 2026-12-08.
 
 **Unchanged:** N/A
 **Execution model:** Unchanged
@@ -65,6 +65,18 @@
 
 **Changed:**
 - `.gitignore` — ignores local `.vscode/` settings.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-08 — Epic 2 verification and approval
+
+**Task:** Record verification and developer approval of the database and backend foundation.
+
+**Changed:**
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record the completed tasks, PostgreSQL migration and API probe verification, and the pending Epic 2 PR and merge.
 
 **Unchanged:** N/A
 **Execution model:** Unchanged

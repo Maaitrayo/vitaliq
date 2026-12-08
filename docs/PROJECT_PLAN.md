@@ -70,7 +70,7 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | ID | Epic | Branch | Status |
 |---|---|---|---|
 | VTL-E01 | Environment and repository foundation | `epic/vtl-e01-foundation` | COMPLETED |
-| VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | IN_PROGRESS |
+| VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | READY_FOR_APPROVAL |
 | VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | LOCKED |
 | VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | LOCKED |
 | VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | LOCKED |
@@ -147,7 +147,7 @@ Give the owner reproducible inputs and verify their installation before writing 
 | Entry criteria | Verified E01 dependency and connectivity evidence. |
 | Exit criteria | A fresh test database migrates to head and the backend answers a local readiness probe. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Medium / `IN_PROGRESS` |
+| Complexity / status | Medium / `READY_FOR_APPROVAL` (owner approved, PR and merge pending) |
 
 #### VTL-E02-T001 · Define the storage contract and migration
 
@@ -161,7 +161,7 @@ Translate the observed hierarchy into relational keys, times, units and lineage.
 | Acceptance | Schema can link a nested effort to a workout and distinguish separate sources, repeat attempts and superseded observations. |
 | Tests | Migrate an empty test database, exercise constraints, verify revision head and perform migration replay in a disposable database. |
 | Documentation | Map fields, nullability, identity and migration recovery. |
-| Status | `IN_REVIEW` |
+| Status | `COMPLETED` |
 
 #### VTL-E02-T002 · Start the local API with checked configuration
 
