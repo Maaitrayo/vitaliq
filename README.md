@@ -23,3 +23,14 @@ curl.exe -i http://127.0.0.1:8000/ready
 | `GET /ready` | `200 {"status":"ready"}` when PostgreSQL responds and its installed revision matches Alembic head. Otherwise, `503 {"status":"unavailable"}`. |
 
 The API starts without applying migrations. To prepare an intended local database, review the generated SQL and confirm the database target before running `python -m alembic -c backend/alembic.ini upgrade head`. See the [migration contract](docs/DATA_DICTIONARY.md#postgresql-storage-contract--vtl-e02-t001).
+
+## Stage an expanded Apple Health export
+
+Place the extracted export folder under the ignored `data/inbox/apple-health/` directory. From the repository root, run the following command with the folder you want to stage. Use `--serve` to start the loopback API after staging succeeds.
+
+```powershell
+python -m backend.app.ingestion data/inbox/apple-health/apple_health_export_081226
+python -m backend.app.ingestion data/inbox/apple-health/apple_health_export_081226 --serve
+```
+
+The command checks that the configured database is at Alembic head. It prints a run ID, aggregate counts and whether it reused a successful run for the same XML bytes. To retry a failed or interrupted run, run the same command again. Staging is private to intake and has no effect on a published snapshot.

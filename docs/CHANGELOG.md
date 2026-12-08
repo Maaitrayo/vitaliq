@@ -82,3 +82,83 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-08 — Epic 2 closeout and Epic 3 kickoff
+
+**Task:** Record the Epic 2 merge and open Epic 3 for export inspection and streaming intake.
+
+**Changed:**
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — close Epic 2 after PR #2 merged at `ff9f59d`, open Epic 3, and record the original ZIP as the first subtask's prerequisite.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+
+## 2026-12-08 — Scope Epic 3 to extracted Apple Health exports
+
+**Task:** Update the intake plan for the owner-supplied extracted folder.
+
+**Changed:**
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — remove the ZIP gate, define the expanded XML input and update acceptance criteria and downstream verification.
+- `docs/DECISIONS.md` and `docs/DATA_DICTIONARY.md` — record the owner’s input decision and identify the prior expanded inventory as historical.
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record the two dated inputs and plan a comparison of both exports.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-08 — VTL-E03-T001-S01 expanded export inspector
+
+**Task:** Compare the December 5 and December 8 Apple Health exports locally.
+
+**Changed:**
+- `scripts/inspect-apple-health-export.py` — stream the primary XML in each dated folder, compare aggregate counts, and check size and SHA-256 before and after each scan.
+- `tests/test_export_inspection.py` — cover direct versus nested counts, aggregate comparisons, and output privacy with synthetic exports.
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record developer approval and completion of the inspection on 2026-12-08.
+- `docs/DATA_DICTIONARY.md` — records the verified export comparison.
+
+**Verification:** The developer reported one synthetic test passed. Both XML scans completed with matching pre- and post-scan sizes and SHA-256 checks. December 5 matched the baseline. December 8 totals were 13,442 direct records, four workouts and three activity summaries higher. Both exports contained 49 distinct direct record types.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-08 — VTL-E03-T001-S02 expanded XML input validation
+
+**Task:** Validate the location, size and stability of the primary XML before accepting inspection results.
+
+**Changed:**
+- `backend/app/ingestion/input.py` — provides shared read-only selection, a provisional 2 GiB ceiling and file stability checks.
+- `scripts/inspect-apple-health-export.py` — uses the validated file handle for hashing and streaming.
+- `tests/test_export_input.py` and `tests/test_export_inspection.py` — exercise the input contract and the inspector's normal entry point.
+- `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record the input contract and review status.
+
+**Verification:** Seven tests passed. The symlink case was skipped because Windows denied symlink creation. Both dated exports passed validation and reproduced the S01 aggregate counts and size and SHA-256 checks. The developer approved S02 and closed T001 on 2026-12-08.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-08 — VTL-E03-T002 streaming export staging
+
+**Task:** Stream an expanded Apple Health export into recoverable local staging.
+
+**Changed:**
+- `backend/app/ingestion/` — streams supported XML, serializes intake by file hash, preserves attempt outcomes, and provides an opt-in launcher that starts the API after intake succeeds.
+- `backend/app/models/__init__.py` and `backend/alembic/versions/02170c3a3f96_add_import_staging.py` — add a run-scoped staging table with ordered parent links.
+- `tests/test_export_intake.py` — covers staging, failures, retries, exclusions, launcher behavior and the full-export benchmark.
+- `README.md`, `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — document operation, the staging contract and verification.
+
+**Verification:** Twenty regression tests passed. The opt-in benchmark was skipped in the regression run and passed separately. Windows denied symlink creation for one existing input test. Alembic rendered both SQL directions and passed live migration replay in the test database. The December 8 benchmark matched 1,283,178 direct records, 1,346 workouts and 777 summaries in 283.92 s, with 92.9 MiB peak importer working set and 836.1 MiB staging relation growth. The developer accepted the synchronous startup delay and signed off on T002 on 2026-12-08.
+
+**Local application verification:** The developer staged the December 8 export as run 1 (`reused: false`) and confirmed the staged rows in pgAdmin. The CLI reported 1,283,178 direct records, 1,346 workouts and 777 activity summaries. The developer approved Epic 3 on 2026-12-08. PR creation and merge are pending.
+
+**Unchanged:** Existing direct FastAPI startup and probe behavior.
+**Execution model:** Approved synchronous intake before API launch in the opt-in `--serve` command.
+**Breaking changes:** None
+**New dependencies:** None

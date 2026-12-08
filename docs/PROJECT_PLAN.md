@@ -1,14 +1,14 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-07 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 5/34 (14.7%).**
+**Approved baseline · updated 2026-12-08 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 10/34 (29.4%).**
 
-VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes copying the ZIP into `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
+VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
 ## Starting point and data evidence
 
 The repository on `main` tracked an initial README and .gitignore at `f69b269`. Before planning, .gitignore already had local changes and the planning brief was untracked. No application source, project dependencies, migrations, tests, prior roadmap or local settings file was present. Existing ignore rules cover the inbox, processed data, database, reports, ZIP, export.xml and private environment files. Preserve the owner's work when baselining planning on main.
 
-An expanded export already exists. Its primary XML is 601,666,490 bytes with 1,269,736 direct records, 49 direct record types, 1,342 workouts and 774 activity summaries across a 778-day span of dated records/workouts. The XML parsed to completion locally. The original ZIP is missing. Sleep stages, SDNN, fitness estimates, training effort and zone structures make several requested analyses feasible. Source overlap, incomplete coverage and missing in-bed classifications limit others. Per-type counts, units, days, structure and exclusions are in the [data dictionary](DATA_DICTIONARY.md).
+An expanded export already exists. Its primary XML is 601,666,490 bytes with 1,269,736 direct records, 49 direct record types, 1,342 workouts and 774 activity summaries across a 778-day span of dated records/workouts. The XML parsed to completion locally. Sleep stages, SDNN, fitness estimates, training effort and zone structures make several requested analyses feasible. Source overlap, incomplete coverage and missing in-bed classifications limit others. Per-type counts, units, days, structure and exclusions are in the [data dictionary](DATA_DICTIONARY.md).
 
 ## Requirements and architecture
 
@@ -48,8 +48,8 @@ Create paths in the epic that needs them. The existing export stays in place. Ex
 
 | Issue | Design decision, evidence and verification |
 |---|---|
-| Large XML on 16 GB RAM | Reading one input stream already sufficed for the inventory. Use bounded parser state plus one write batch. Clearing completed siblings matters with lxml. Stream the ZIP member directly. Initial engineering target is under 1 GiB peak importer working set at the current scale. Measure peak RSS and wall time on the i5 at E03. [lxml parsing](https://lxml.de/parsing.html) · [ZIP streams](https://docs.python.org/3/library/zipfile.html) |
-| Storage and growth | Existing extracted input occupies 1.10 GB decimal. Budget several additional GB for tables, indexes, staging, WAL and a restoreable backup. Start with a provisional 5 GiB free beyond preserved inputs on the relevant volumes, measure actual peak plus margin, and revise before further imports. Do not silently prune old ZIPs. No GPU capacity dependency |
+| Large XML on 16 GB RAM | Reading one input stream already sufficed for the inventory. Use bounded parser state plus one write batch. Clearing completed siblings matters with lxml. Stream the expanded primary XML directly. Initial engineering target is under 1 GiB peak importer working set at the current scale. Measure peak RSS and wall time on the i5 at E03. [lxml parsing](https://lxml.de/parsing.html) |
+| Storage and growth | Existing extracted input occupies 1.10 GB decimal. Budget several additional GB for tables, indexes, staging, WAL and a restoreable backup. Start with a provisional 5 GiB free beyond preserved inputs on the relevant volumes, measure actual peak plus margin, and revise before further imports. Preserve supplied export folders. No GPU capacity dependency |
 | Repeated cumulative exports | File hashes catch byte-identical inputs only. Source-scoped identities, normalized fingerprints, revisions and per-run membership address partial overlap. Benchmark indexed set operations and queries before introducing partitions, caches or services |
 | Normalization | Keep source value/unit and offset alongside canonical quantity and instant. Separate categories, dates and duration. Test overlap priority, overnight sleep and workout child links. Avoid summing watch and phone blindly |
 | Data integrity | Stage by run with bounded writes. Publish transactionally. Keep error codes and attempt history after rollback. A review of Alembic-generated SQL precedes migration. Test on isolated PostgreSQL. [Alembic migration review](https://alembic.sqlalchemy.org/en/latest/autogenerate.html) |
@@ -59,7 +59,7 @@ Create paths in the epic that needs them. The existing export stays in place. Ex
 | AI feasibility | Local templates require no model and are sufficient for a daily summary. Evaluate Gemini and OpenAI on the same synthetic evidence. Validate output against computed facts and measure cost. Model terms may preclude the personal use case even with consent. See [decision log](DECISIONS.md) |
 | Test strategy | Pytest for calculations, XML intake, failure paths and PostgreSQL integration. TypeScript/build checks plus Playwright for UI workflows. Synthetic cohorts cover DST, overlaps, sparse wear, missingness and revisions. Local private acceptance checks retain aggregate outcomes only |
 
-**Owner inputs by gate.** Before E01, approve the roadmap and the owner-run setup workflow. During E01, verify PostgreSQL admin access locally, app/test credentials and disk headroom. Before building ZIP intake in E03, supply an original ZIP in the ignored inbox. Before analytics sign-off, choose reporting time zone/travel policy, sleep target if desired and a policy for conflicting sources. E12 needs a provider-eligibility and data-sharing decision only if external AI is desired. E14 needs access to the home Wi-Fi, iPhone and iPad.
+**Owner inputs by gate.** Before E01, approve the roadmap and the owner-run setup workflow. During E01, verify PostgreSQL admin access locally, app/test credentials and disk headroom. For E03, supply the extracted Apple Health folder in the ignored inbox. Before analytics sign-off, choose reporting time zone/travel policy, sleep target if desired and a policy for conflicting sources. E12 needs a provider-eligibility and data-sharing decision only if external AI is desired. E14 needs access to the home Wi-Fi, iPhone and iPad.
 
 **Deferred scope.** Native iOS, background HealthKit sync, cloud hosting, multi-user sharing, raw ECG interpretation, route maps, diagnostic or overtraining-risk prediction and reconstruction of Apple algorithms. Local model inference and composite scores require a separate feasibility decision. The morning file-drop workflow remains the release target.
 
@@ -70,8 +70,8 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | ID | Epic | Branch | Status |
 |---|---|---|---|
 | VTL-E01 | Environment and repository foundation | `epic/vtl-e01-foundation` | COMPLETED |
-| VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | READY_FOR_APPROVAL |
-| VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | LOCKED |
+| VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | COMPLETED |
+| VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | READY_FOR_APPROVAL |
 | VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | LOCKED |
 | VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | LOCKED |
 | VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | LOCKED |
@@ -147,7 +147,7 @@ Give the owner reproducible inputs and verify their installation before writing 
 | Entry criteria | Verified E01 dependency and connectivity evidence. |
 | Exit criteria | A fresh test database migrates to head and the backend answers a local readiness probe. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Medium / `READY_FOR_APPROVAL` (owner approved, PR and merge pending) |
+| Complexity / status | Medium / `COMPLETED` (owner approved on 2026-12-08, merged into `main` in PR #2 at `ff9f59d`) |
 
 #### VTL-E02-T001 · Define the storage contract and migration
 
@@ -182,30 +182,30 @@ Expose a lightweight service health contract for later UI and operator checks.
 | Epic metadata | Review contract |
 |---|---|
 | Objective | Accept the morning export safely and preserve the original. |
-| Description and technical scope | Profile a real ZIP, select its primary XML, and stage recognized objects with bounded memory. |
-| Business value | A large export can be read on the laptop without extracting private sidecars or losing its provenance. |
+| Description and technical scope | Inspect the supplied expanded export and stage recognized objects from its primary XML with bounded memory. ZIP intake is out of scope. |
+| Business value | A large export can be read on the laptop while preserving its provenance and excluding private sidecars. |
 | Dependency | VTL-E02 completed, explicitly approved and merged into main |
-| Entry criteria | Schema available and owner supplies original Apple Health ZIP locally before ZIP-specific sign-off. |
-| Exit criteria | Original ZIP inspection and local benchmark recorded. Staging completes or fails without publishing partial data. |
+| Entry criteria | Schema available and owner supplies the extracted Apple Health folder locally. |
+| Exit criteria | Expanded export inspection and local benchmark recorded. Staging completes or fails without publishing partial data. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `LOCKED` |
+| Complexity / status | Large / `READY_FOR_APPROVAL` (owner approved on 2026-12-08, PR and merge pending) |
 
-#### VTL-E03-T001 · Qualify ZIP and expanded XML inputs
+#### VTL-E03-T001 · Qualify expanded XML input
 
-Reconcile the real ZIP directory with the expanded inventory before implementing the reader.
+Inspect the fresh expanded export and compare aggregate structure with the December 5 inventory before implementing the reader.
 
 | Task contract | Details |
 |---|---|
-| Implementation | Inspect member names, sizes, encoding, compression and primary XML cardinality locally. Specify directory restriction, file stability, size/count/ratio ceilings and rejection of ambiguous, encrypted or unsafe members. |
+| Implementation | Inspect the primary XML in each dated export folder locally. Require a nonempty regular `export.xml` directly inside the selected folder under `data/inbox/apple-health/`, with a provisional 2 GiB ceiling. Check file identity, size and modification time across the read. |
 | Dependencies | Current epic entry criteria and owner authorization |
 | Expected files or modules | docs/DATA_DICTIONARY.md, backend/app/ingestion |
-| Acceptance | One unambiguous primary XML stream is selected. Source remains read-only. CDA, ECG, profile and location payloads are excluded. |
-| Tests | Use synthetic nested folders, missing/multiple XML, traversal, truncated and oversized inputs. Check original size/hash locally before and after inspection. |
-| Documentation | Record aggregate ZIP characteristics and chosen resource limits. |
-| Status | `NOT_STARTED` |
+| Acceptance | The primary XML at the fixed path is selected for streaming. Source remains read-only. CDA, ECG, profile and location payloads are excluded. |
+| Tests | Use synthetic fixtures for a valid folder, a missing primary XML, sidecar exclusion, a path outside the inbox, and an unstable or oversized XML. Check primary XML size and hash locally before and after inspection. |
+| Documentation | Record aggregate XML characteristics and the chosen input limits. |
+| Status | `COMPLETED` |
 
-- `VTL-E03-T001-S01` · `NOT_STARTED` · Inspect an owner-supplied ZIP and reconcile its contents with this inventory.
-- `VTL-E03-T001-S02` · `NOT_STARTED` · Define and test the archive member selection and resource limits.
+- `VTL-E03-T001-S01` · `COMPLETED` · Developer approved on 2026-12-08. Both XML scans completed with matching pre- and post-scan fingerprints, and December 5 matched the recorded baseline. [Aggregate comparison](DATA_DICTIONARY.md#expanded-export-comparison--vtl-e03-t001-s01--2026-12-08).
+- `VTL-E03-T001-S02` · `COMPLETED` · Developer approved on 2026-12-08. Seven tests passed, one Windows symlink test was skipped, and both local scans reproduced the S01 results.
 
 #### VTL-E03-T002 · Stream and stage an import attempt
 
@@ -213,13 +213,13 @@ Make startup process a newly placed export while keeping ingestion on the laptop
 
 | Task contract | Details |
 |---|---|
-| Implementation | Use one local intake entry point for startup and manual retry. Hash complete input, stream XML in bounded batches with lxml, clear processed siblings, disable entity expansion, DTD loading and network access. Keep recognized parent-child context. |
+| Implementation | Use one local intake entry point for manual retry and synchronous, opt-in `--serve` startup. Hash complete input, stream XML in batches of up to 1,000 elements with lxml, clear processed siblings, reject entity declarations, and disable external DTD loading and network access. Keep recognized parent-child context in run-scoped PostgreSQL staging. |
 | Dependencies | VTL-E03-T001 verified and current epic open |
 | Expected files or modules | backend/app/ingestion, backend/app/services, tests/ingestion |
 | Acceptance | Records, summaries and workouts reconcile to input counts. Interrupted or malformed files leave an identifiable failed attempt. One worker processes each file at a time. |
 | Tests | Benchmark elapsed time, peak working set and disk growth for the full local input. Test interrupted streams, internal Apple DTD declarations, external references, unknown tags and nested efforts using synthetic inputs. |
 | Documentation | Document staging lifecycle, memory budget, exclusions and safe error codes. |
-| Status | `NOT_STARTED` |
+| Status | `COMPLETED`. The developer accepted the synchronous startup delay on 2026-12-08. Twenty regression tests passed. The December 8 benchmark matched all expected top-level counts in 283.92 s with 92.9 MiB peak importer working set and 836.1 MiB staging relation growth. |
 
 ### VTL-E04 · Normalization and import management
 
@@ -250,7 +250,7 @@ Make units and source times comparable while retaining their original meaning.
 
 #### VTL-E04-T002 · Promote validated runs atomically
 
-Support exact replay, overlapping archives and reports without hiding legitimate revisions.
+Support exact replay, overlapping exports and reports without hiding legitimate revisions.
 
 | Task contract | Details |
 |---|---|
@@ -258,7 +258,7 @@ Support exact replay, overlapping archives and reports without hiding legitimate
 | Dependencies | VTL-E04-T001 verified and current epic open |
 | Expected files or modules | backend/app/services, backend/app/ingestion, tests/integration |
 | Acceptance | Repeated input adds zero logical samples. Overlap adds only new observations or revisions. A failed or concurrent run never exposes a mixed snapshot. |
-| Tests | Test identical ZIP, repackaged XML, partial overlap, revised records, injected failures and simultaneous imports. Reconcile staged, accepted, linked, duplicate and rejected counts. |
+| Tests | Test identical XML replay, XML with different bytes but equivalent records, partial overlap, revised records, injected failures and simultaneous imports. Reconcile staged, accepted, linked, duplicate and rejected counts. |
 | Documentation | Document retry semantics, report codes, coverage and recovery procedure. |
 | Status | `NOT_STARTED` |
 
@@ -666,7 +666,7 @@ Start PostgreSQL, loopback backend and dashboard in the correct order, then proc
 
 #### VTL-E14-T002 · Rehearse handoff and approve release
 
-Walk the owner through fresh ZIP placement, previous snapshot access, import validation, trends and backup.
+Walk the owner through fresh extracted folder placement, previous snapshot access, import validation, trends and backup.
 
 | Task contract | Details |
 |---|---|

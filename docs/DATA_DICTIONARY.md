@@ -1,8 +1,38 @@
 # VITALIQ data dictionary
 
+## Streaming and staging contract · VTL-E03-T002
+
+- `import_file` identifies the validated XML by complete SHA-256. A PostgreSQL advisory lock keyed from that hash serializes attempts for the same bytes. A prior successful run for those bytes is reused.
+- `import_run` records the attempt before staging starts. The staging transaction commits the rows and marks success together. Failure rolls back the staged rows and records a safe error code. After a hard interruption, the next run for that hash marks an abandoned running attempt failed while holding the lock.
+- `staged_element` stores recognized XML attributes with a run ID, parse position and optional parent position in that run. Direct records, workouts and activity summaries have no parent. Supported nested workout, record metadata, zone and beat elements retain their hierarchy. The reader skips profile, clinical, route and unsupported subtrees, and opens only the primary XML.
+- The reader submits batches of up to 1,000 elements, clears processed XML, and verifies the staged stream against the original hash. Entity declarations are rejected and external DTD loading and network access are disabled.
+- CLI failure codes are `invalid_database_settings`, `schema_revision_mismatch`, `database_unavailable`, `invalid_xml`, `input_unavailable_or_changed`, and `staging_failed`. An interrupted attempt records `interrupted`. Output contains aggregate counts and status only.
+
+The December 8 full-export benchmark used a disposable schema in the local test database. The run staged 1,283,178 direct records, 1,346 workouts and 777 activity summaries, matching S01. Intake took **283.92 s** and peaked at **97,366,016 bytes (92.9 MiB)** of importer working set, below the 1 GiB target. The staging relation and its indexes grew by **876,740,608 bytes (836.1 MiB)**. This disk measurement is for the staging relation. WAL and PostgreSQL process memory were outside the measurement.
+
+## Expanded XML input contract · VTL-E03-T001-S02
+
+The inspector opens only a regular, nonempty `export.xml` directly inside the selected export folder. The folder must resolve beneath `data/inbox/apple-health/`, and the primary XML path must resolve to that file. The provisional ceiling is **2 GiB (2,147,483,648 bytes)**. Revisit it after the T002 benchmark or measured export growth.
+
+The reader checks file identity, size and modification time before and after reading. The inspector also compares SHA-256 across the scan. The December 5 and December 8 exports passed these checks and reproduced all S01 counts.
+
+## Expanded export comparison · VTL-E03-T001-S01 · 2026-12-08
+
+The developer ran the local, read-only inspector on the primary XML in both dated export folders. Both scans reached the end of the XML, and each file's size and SHA-256 matched its own pre-scan values. December 5 matched all four recorded baseline counts.
+
+| Metric | December 5 | December 8 | Difference |
+|---|---:|---:|---:|
+| Primary XML size (bytes) | 601,666,490 | 607,847,280 | +6,180,790 |
+| Direct records | 1,269,736 | 1,283,178 | +13,442 |
+| Distinct direct record types | 49 | 49 | 0 |
+| Workouts | 1,342 | 1,346 | +4 |
+| Activity summaries | 774 | 777 | +3 |
+
+These are differences in export totals. Record-level additions, revisions and overlap remain to be measured.
+
 ## Inspection baseline · 2026-12-05
 
-The ignored directory `data/inbox/apple-health/apple_health_export/` contains an already expanded export. A local, read-only, event-based pass reached the closing element of `export.xml`. Counts below describe the file structure. They contain no personal measurements, source names, device identifiers, exact dates, routes or profile fields.
+The December 5 expanded export is now in the ignored directory `data/inbox/apple-health/apple_health_export_051226/`. A local, read-only, event-based pass reached the closing element of `export.xml`. Counts below describe the file structure. They contain no personal measurements, source names, device identifiers, exact dates, routes or profile fields.
 
 | Artifact | Observed footprint | Use |
 |---|---:|---|
@@ -10,7 +40,7 @@ The ignored directory `data/inbox/apple-health/apple_health_export/` contains an
 | export_cda.xml | 366,841,120 bytes | Alternative representation, excluded from ingestion to avoid double counting |
 | electrocardiograms | 106 CSV files | Presence only. Waveforms outside initial scope |
 | workout-routes | 419 GPX files | Presence only. Coordinates outside initial scope |
-| Total expanded tree | 527 files, 1,100,058,220 bytes | ZIP absent. Compressed size, member paths, checksums and archive limits require an original ZIP |
+| Total expanded tree | 527 files, 1,100,058,220 bytes | Historical expanded export inventory |
 
 ### XML hierarchy and coverage
 
