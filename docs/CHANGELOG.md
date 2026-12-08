@@ -58,3 +58,15 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-08 — Ignore local VS Code settings
+
+**Task:** Include the existing `.gitignore` change on the epic branch.
+
+**Changed:**
+- `.gitignore` — ignores local `.vscode/` settings.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
