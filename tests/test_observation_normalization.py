@@ -83,6 +83,20 @@ def test_fallback_identity_and_dst_offsets():
     assert normalize_record(sample(sourceVersion="2"))["observation"]["identity_key"] == key
 
 
+def test_source_identity_ignores_only_leading_hkdevice_address():
+    raw = "<<HKDevice: 0x1234>, name:Watch, hardware:Watch7,5, localIdentifier:0xCAFE>"
+    original = normalize_record(sample(device=raw))
+    different_address = normalize_record(sample(device=raw.replace("0x1234", "0xABCD")))
+    assert original["source"]["device"] == raw
+    assert original["source"]["identity_key"] == different_address["source"]["identity_key"]
+    assert original["observation"] == different_address["observation"]
+    assert original["revision"] == different_address["revision"]
+    for changed_device in (raw.replace("Watch7,5", "Watch8,1"), raw.replace("0xCAFE", "0xBEEF")):
+        assert normalize_record(sample(device=changed_device))["source"]["identity_key"] != (
+            original["source"]["identity_key"]
+        )
+
+
 def sync(version):
     return [{"key": SYNC_ID, "value": "reading"}, {"key": SYNC_VERSION, "value": version}]
 

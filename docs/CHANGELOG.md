@@ -178,3 +178,86 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-08 — VTL-E04-T002 Promote validated runs atomically
+
+**Task:** Publish staged Apple Health runs with repeatable reconciliation and recoverable attempts.
+
+**Changed:**
+- `backend/app/ingestion/promotion.py` and `backend/app/ingestion/__main__.py` — Add batched normalization, transactional publication, and the `--promote-run` command with JSON reporting.
+- `backend/app/models/__init__.py` and `backend/alembic/versions/` — Add promotion attempts, enforce one successful promotion per staged run, and index staged parent lookups.
+- `tests/test_import_promotion.py` — Verify PostgreSQL replay, overlap, revisions, links, rollback, retry, concurrency, and CLI reporting.
+- `README.md`, `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md`, and `docs/PROJECT_STATUS.md` — Record operation, recovery, and verification.
+
+**Verification:** The initial suite passed 53 tests with two skips. Alembic rendered upgrade and downgrade SQL. A disposable-schema check promoted 25,000 pre-migration synthetic records, reconciled 25,000 duplicates without adding observations, and replayed both migrations. The final suite passed 56 tests with the same two skips. The developer signed off on T002 after confirming the corrected local rebuild on 2026-12-08.
+
+**Unchanged:** Existing staging and API startup behavior.
+**Execution model:** Approved synchronous promotion serialized by a PostgreSQL advisory lock.
+**Breaking changes:** No CLI break. Apply migrations before running against a database at the previous Alembic head.
+**New dependencies:** None
+
+## 2026-12-08 — Apple Health import walkthrough
+
+**Task:** Explain Alembic, staging, normalization, and promotion for a first-time reader.
+
+**Changed:**
+- `docs/IMPORT_WALKTHROUGH.md` — Adds architecture and table diagrams, synthetic examples, and read-only inspection queries.
+
+**Unchanged:** Application code and database schema.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-08 — Show Apple Health CLI progress
+
+**Task:** Show progress when staging or promoting an export in an interactive terminal.
+
+**Changed:**
+- `backend/app/ingestion/__main__.py`, `backend/app/ingestion/service.py`, and `backend/app/ingestion/promotion.py` — Display byte and record preparation progress, with separate messages for lock waits, reconciliation, and commits. Keep progress on stderr and reports on stdout.
+- `tests/test_export_intake.py` and `tests/test_import_promotion.py` — Verify interactive and non-interactive output and replay behavior.
+- `README.md` and `docs/PROJECT_STATUS.md` — Document progress and record the developer's successful local promotion of run 1.
+
+**Verification:** The full suite passed 53 tests with two skips. The Windows symlink test and opt-in full-export staging benchmark were skipped.
+
+**Local follow-up:** The developer verified terminal progress on the December 5 export. Its promotion exposed an overlap issue. A read-only comparison found 1,079 of 1,279 sampled records matched all compared measurement fields but differed in their device address. The full device string participates in source identity.
+
+**Unchanged:** Database schema and import semantics.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-08 — Repair source identity across Apple Health exports
+
+**Task:** Match overlapping exports when the Apple Health device description contains a different object address.
+
+**Changed:**
+- `backend/app/ingestion/normalization.py` and `backend/app/ingestion/promotion.py` — Use one source-key rule for observations, workouts, and summaries. Omit the leading Apple `HKDevice` object address from the key while retaining the original description.
+- `tests/test_observation_normalization.py` and `tests/test_import_promotion.py` — Verify equivalent addresses reuse published identities and distinct device descriptions stay distinct.
+- `docs/DATA_DICTIONARY.md` and `docs/PROJECT_STATUS.md` — Record the source identity rule and overlap verification.
+
+**Verification:** The full suite passed 55 tests with two skips. Windows symlink creation and the opt-in staging benchmark were skipped.
+
+**Full overlap replay:** Both real staged runs were copied into a disposable PostgreSQL schema. December 8 published 1,271,751 observations. December 5 added 1 observation, recognized 1,262,165 duplicates, and reported zero ambiguous effort links. The test schema was removed after verification.
+
+**Unchanged:** Database schema and previously published rows in the local application database.
+**Execution model:** Unchanged
+**Breaking changes:** Published rows keyed using the old device address require recovery before using the corrected importer on that database.
+**New dependencies:** None
+
+## 2026-12-08 — Add a full VITALIQ data reset
+
+**Task:** Provide a preview-first script to clear local application data before rebuilding.
+
+**Changed:**
+- `scripts/reset-database.py` — Previews the target and clears the listed application tables and their owned ID sequences in one transaction after explicit database-name confirmation.
+- `tests/test_database_reset.py` — Verifies preview, confirmation, table coverage, sequence reset, and preservation of migration history and unrelated tables.
+- `README.md` — Documents reset and rebuild steps.
+
+**Verification:** The full suite passed 56 tests with two skips. The confirmed reset was tested in a disposable PostgreSQL schema. The preview was also verified against the configured local application database.
+
+**Local rebuild verification:** The developer ran the confirmed reset and rebuilt from December 8 followed by December 5. Both runs matched the corrected disposable replay. December 5 added 1 observation, recognized 1,262,165 duplicates, and reported zero ambiguous effort links.
+
+**Unchanged:** Schema, Alembic history, and original XML files.
+**Execution model:** Unchanged
+**Breaking changes:** A confirmed reset permanently clears all application data and import history.
+**New dependencies:** None

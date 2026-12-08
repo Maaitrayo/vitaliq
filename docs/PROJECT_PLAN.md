@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-08 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 11/34 (32.4%).**
+**Approved baseline · updated 2026-12-08 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 12/34 (35.3%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -72,7 +72,7 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | VTL-E01 | Environment and repository foundation | `epic/vtl-e01-foundation` | COMPLETED |
 | VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | COMPLETED |
 | VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | COMPLETED |
-| VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | IN_PROGRESS |
+| VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | READY_FOR_APPROVAL |
 | VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | LOCKED |
 | VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | LOCKED |
 | VTL-E07 | Heart and cardiovascular analytics | `epic/vtl-e07-heart` | LOCKED |
@@ -232,7 +232,7 @@ Make startup process a newly placed export while keeping ingestion on the laptop
 | Entry criteria | E03 staging contract and counts available. |
 | Exit criteria | Replay, failure, concurrency and overlapping-export checks pass. Previous committed data remains readable. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `IN_PROGRESS` |
+| Complexity / status | Large / `READY_FOR_APPROVAL`. Both tasks are complete. Epic review and merge are pending. |
 
 #### VTL-E04-T001 · Normalize measurements and identities
 
@@ -260,7 +260,7 @@ Support exact replay, overlapping exports and reports without hiding legitimate 
 | Acceptance | Repeated input adds zero logical samples. Overlap adds only new observations or revisions. A failed or concurrent run never exposes a mixed snapshot. |
 | Tests | Test identical XML replay, XML with different bytes but equivalent records, partial overlap, revised records, injected failures and simultaneous imports. Reconcile staged, accepted, linked, duplicate and rejected counts. |
 | Documentation | Document retry semantics, report codes, coverage and recovery procedure. |
-| Status | `NOT_STARTED` |
+| Status | `COMPLETED`. The full suite passed 56 tests with two skips. The developer confirmed the corrected local rebuild and signed off on 2026-12-08. |
 
 ### VTL-E05 · Data access and local APIs
 

@@ -50,7 +50,7 @@ def _finish(connection: Connection, run_id: int, status: str, issues: dict) -> N
     )
 
 
-def _stage(connection: Connection, inbox: Path, folder: Path, digest: str, size: int):
+def _stage(connection: Connection, inbox: Path, folder: Path, digest: str, size: int, progress):
     counts = dict.fromkeys(sorted(TOP_LEVEL), 0)
     with connection.begin():
         connection.execute(
@@ -80,6 +80,8 @@ def _stage(connection: Connection, inbox: Path, folder: Path, digest: str, size:
 
     issues = Counter()
     try:
+        if progress:
+            progress("Staging XML bytes", 0, size)
         with connection.begin():
             with open_export_xml(inbox, folder) as source:
                 reader = HashingReader(source, size)
@@ -89,8 +91,13 @@ def _stage(connection: Connection, inbox: Path, folder: Path, digest: str, size:
                         if row["parent_position"] is None:
                             counts[row["kind"]] += 1
                     connection.execute(insert(StagedElement.__table__), batch)
+                    if progress:
+                        progress("Staging XML bytes", size - reader.remaining, size)
                 if reader.remaining or reader.digest.hexdigest() != digest:
                     raise ExportInputError("The primary XML changed between hashing and staging.")
+            if progress:
+                progress("Staging XML bytes", size, size)
+                progress("Committing staging run")
             _finish(connection, run_id, "succeeded", dict(issues))
     except (Exception, KeyboardInterrupt) as error:
         if isinstance(error, KeyboardInterrupt):
@@ -112,13 +119,16 @@ def _stage(connection: Connection, inbox: Path, folder: Path, digest: str, size:
     return {"run_id": run_id, "reused": False, "counts": counts}
 
 
-def stage_export(engine: Engine, inbox: Path, folder: Path):
+def stage_export(engine: Engine, inbox: Path, folder: Path, *, progress=None):
     try:
         with open_export_xml(inbox, folder) as source:
             size = fstat(source.fileno()).st_size
             reader = HashingReader(source, size)
+            if progress:
+                progress("Hashing XML bytes", 0, size)
             for _ in iter(lambda: reader.read(1024 * 1024), b""):
-                pass
+                if progress:
+                    progress("Hashing XML bytes", size - reader.remaining, size)
             if reader.remaining:
                 raise ExportInputError("The primary XML shrank during hashing.")
             digest = reader.digest.hexdigest()
@@ -127,10 +137,12 @@ def stage_export(engine: Engine, inbox: Path, folder: Path):
 
     key = int.from_bytes(bytes.fromhex(digest[:16]), byteorder="big", signed=True)
     with engine.connect() as connection:
+        if progress:
+            progress("Waiting for staging lock")
         with connection.begin():
             connection.execute(text("SELECT pg_advisory_lock(:key)"), {"key": key})
         try:
-            return _stage(connection, inbox, folder, digest, size)
+            return _stage(connection, inbox, folder, digest, size, progress)
         finally:
             if not connection.invalidated:
                 try:

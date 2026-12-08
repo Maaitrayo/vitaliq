@@ -46,6 +46,7 @@ SCALES = {"cm": ("m", -2), "km": ("m", 3), "%": ("%", 2)}
 NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 SYNC_ID = "HKMetadataKeySyncIdentifier"
 SYNC_VERSION = "HKMetadataKeySyncVersion"
+DEVICE_ADDRESS = re.compile(r"\A<<HKDevice: 0x[0-9a-fA-F]+>")
 
 
 class RejectedRecord(ValueError):
@@ -54,6 +55,17 @@ class RejectedRecord(ValueError):
 
 def _key(*parts):
     return hashlib.sha256(json.dumps(parts, ensure_ascii=True).encode()).hexdigest()
+
+
+def source_fields(attributes):
+    name = attributes.get("sourceName")
+    if not name or not name.strip():
+        raise RejectedRecord("missing_source")
+    device = attributes.get("device") or None
+    # The leading HKDevice address identifies an object in the exporter process.
+    stable_device = DEVICE_ADDRESS.sub("<<HKDevice>", device) if device else None
+    return {"identity_key": _key("apple-health-source-v1", name, stable_device),
+            "name": name, "device": device}
 
 
 def _timestamp(value):
@@ -99,11 +111,8 @@ def _measurement(metric, raw_value, unit):
 
 def normalize_record(attributes, metadata=()):
     """Return source, observation and revision fields for one staged record."""
-    name = attributes.get("sourceName")
-    if not name or not name.strip():
-        raise RejectedRecord("missing_source")
-    device = attributes.get("device") or None
-    source_key = _key("apple-health-source-v1", name, device)
+    source = source_fields(attributes)
+    source_key = source["identity_key"]
     metric = attributes.get("type")
     raw_value, unit = attributes.get("value"), attributes.get("unit")
     canonical_value, canonical_unit = _measurement(metric, raw_value, unit)
@@ -141,7 +150,7 @@ def normalize_record(attributes, metadata=()):
                        created_at.isoformat() if created_at is not None else None,
                        created_offset, source_version)
     return {
-        "source": {"identity_key": source_key, "name": name, "device": device},
+        "source": source,
         "observation": {
             "identity_key": identity, "metric_type": metric,
             "start_at": start, "end_at": end,
