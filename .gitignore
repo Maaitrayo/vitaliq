@@ -245,3 +245,5 @@ __pycache__/
 # Next.js
 node_modules/
 .next/
+
+.vscode/

@@ -24,3 +24,61 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** Next.js, React, TypeScript, Tailwind, shadcn CLI, Recharts, Lucide, and Playwright as declared in the frontend manifest.
+
+## 2026-12-07 — VTL-E02-T001 storage contract and migration
+
+**Task:** Define the PostgreSQL storage contract and generate the initial Alembic revision.
+
+**Changed:**
+- `backend/app/models/` — defines source, import, workout, observation and activity summary storage with lineage and uniqueness constraints.
+- `backend/app/database.py`, `backend/alembic.ini` and `backend/alembic/` — configure PostgreSQL access and add baseline revision `2a412d4bfa46`.
+- `tests/test_storage_contract.py` — verifies revision replay, model parity and constraints in a disposable schema.
+- `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record the storage contract, Epic 1 merge and T001 review status.
+
+**Verification:** Alembic reported one head and rendered both SQL directions. The storage integration test passed on an isolated PostgreSQL 18 cluster and on the local `vitaliq_test` database in a disposable schema. The developer approved T001 on 2026-12-08.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-08 — VTL-E02-T002 local API and health probes
+
+**Task:** Start the local FastAPI service with validated settings and liveness and readiness endpoints.
+
+**Changed:**
+- `backend/app/database.py` — validates PostgreSQL environment settings with Pydantic.
+- `backend/app/main.py` — scopes database sessions to readiness requests, rolls back failures, and checks PostgreSQL and Alembic head.
+- `tests/test_api_health.py` — covers startup validation, probe responses, error redaction and rollback.
+- `README.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — document startup, probe behavior and review status.
+
+**Verification:** Seven tests passed. The loopback service returned liveness 200 and readiness 503 against the unmigrated app database. Readiness returned 200 against a disposable test schema at Alembic head. The developer applied the baseline locally, confirmed readiness 200, and approved T002.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-08 — Ignore local VS Code settings
+
+**Task:** Include the existing `.gitignore` change on the epic branch.
+
+**Changed:**
+- `.gitignore` — ignores local `.vscode/` settings.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-08 — Epic 2 verification and approval
+
+**Task:** Record verification and developer approval of the database and backend foundation.
+
+**Changed:**
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record the completed tasks, PostgreSQL migration and API probe verification, and the pending Epic 2 PR and merge.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
