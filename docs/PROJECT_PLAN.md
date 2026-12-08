@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-08 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 8/34 (23.5%).**
+**Approved baseline · updated 2026-12-08 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 9/34 (26.5%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -196,16 +196,16 @@ Inspect the fresh expanded export and compare aggregate structure with the Decem
 
 | Task contract | Details |
 |---|---|
-| Implementation | Inspect the primary XML in each dated export folder locally. Specify directory confinement, file stability and an XML size ceiling. Require `export.xml` directly inside the selected folder under `data/inbox/apple-health/` and reject missing or unsafe files. |
+| Implementation | Inspect the primary XML in each dated export folder locally. Require a nonempty regular `export.xml` directly inside the selected folder under `data/inbox/apple-health/`, with a provisional 2 GiB ceiling. Check file identity, size and modification time across the read. |
 | Dependencies | Current epic entry criteria and owner authorization |
 | Expected files or modules | docs/DATA_DICTIONARY.md, backend/app/ingestion |
 | Acceptance | The primary XML at the fixed path is selected for streaming. Source remains read-only. CDA, ECG, profile and location payloads are excluded. |
 | Tests | Use synthetic fixtures for a valid folder, a missing primary XML, sidecar exclusion, a path outside the inbox, and an unstable or oversized XML. Check primary XML size and hash locally before and after inspection. |
 | Documentation | Record aggregate XML characteristics and the chosen input limits. |
-| Status | `NOT_STARTED` |
+| Status | `COMPLETED` |
 
 - `VTL-E03-T001-S01` · `COMPLETED` · Developer approved on 2026-12-08. Both XML scans completed with matching pre- and post-scan fingerprints, and December 5 matched the recorded baseline. [Aggregate comparison](DATA_DICTIONARY.md#expanded-export-comparison--vtl-e03-t001-s01--2026-12-08).
-- `VTL-E03-T001-S02` · `NOT_STARTED` · Define and test primary XML selection and input limits.
+- `VTL-E03-T001-S02` · `COMPLETED` · Developer approved on 2026-12-08. Seven tests passed, one Windows symlink test was skipped, and both local scans reproduced the S01 results.
 
 #### VTL-E03-T002 · Stream and stage an import attempt
 

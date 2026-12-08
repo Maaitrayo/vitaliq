@@ -2,9 +2,18 @@
 
 import argparse
 import hashlib
+import os
+import sys
 from pathlib import Path
+from typing import BinaryIO
 
 from lxml import etree
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from backend.app.ingestion.input import ExportInputError, open_export_xml
+
+
+INBOX = Path("data/inbox/apple-health")
 
 
 DECEMBER_5_BASELINE = {
@@ -15,42 +24,35 @@ DECEMBER_5_BASELINE = {
 }
 
 
-def fingerprint(path: Path) -> tuple[int, bytes]:
-    with path.open("rb") as source:
-        size = path.stat().st_size
-        return size, hashlib.file_digest(source, "sha256").digest()
-
-
-def inspect(path: Path) -> dict[str, int]:
+def inspect(source: BinaryIO) -> dict[str, int]:
     counts = {"Record": 0, "Workout": 0, "ActivitySummary": 0}
     record_types = set()
 
-    with path.open("rb") as source:
-        events = etree.iterparse(
-            source,
-            events=("start", "end"),
-            resolve_entities=False,
-            load_dtd=False,
-            no_network=True,
-        )
-        _, root = next(events)
-        if root.tag != "HealthData":
-            raise ValueError("Unexpected root element")
+    events = etree.iterparse(
+        source,
+        events=("start", "end"),
+        resolve_entities=False,
+        load_dtd=False,
+        no_network=True,
+    )
+    _, root = next(events)
+    if root.tag != "HealthData":
+        raise ValueError("Unexpected root element")
 
-        for event, element in events:
-            if event == "start" or element is root:
-                continue
-            parent = element.getparent()
-            if parent is root and element.tag in counts:
-                counts[element.tag] += 1
-                if element.tag == "Record":
-                    record_type = element.get("type")
-                    if record_type:
-                        record_types.add(record_type)
+    for event, element in events:
+        if event == "start" or element is root:
+            continue
+        parent = element.getparent()
+        if parent is root and element.tag in counts:
+            counts[element.tag] += 1
+            if element.tag == "Record":
+                record_type = element.get("type")
+                if record_type:
+                    record_types.add(record_type)
 
-            element.clear()
-            while element.getprevious() is not None:
-                del parent[0]
+        element.clear()
+        while element.getprevious() is not None:
+            del parent[0]
 
     return {
         "Direct records": counts["Record"],
@@ -71,11 +73,17 @@ def main() -> None:
         ("December 5", args.december_5_folder),
         ("December 8", args.december_8_folder),
     ):
-        path = folder / "export.xml"
         try:
-            before_size, before_hash = fingerprint(path)
-            counts = inspect(path)
-            after_size, after_hash = fingerprint(path)
+            with open_export_xml(INBOX, folder) as source:
+                before_size = os.fstat(source.fileno()).st_size
+                before_hash = hashlib.file_digest(source, "sha256").digest()
+                source.seek(0)
+                counts = inspect(source)
+                source.seek(0)
+                after_hash = hashlib.file_digest(source, "sha256").digest()
+                after_size = os.fstat(source.fileno()).st_size
+        except ExportInputError as error:
+            parser.exit(1, f"{label}: {error}\n")
         except (OSError, etree.XMLSyntaxError, StopIteration, ValueError):
             parser.exit(1, f"{label}: Could not read a complete HealthData XML file.\n")
 

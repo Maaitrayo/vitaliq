@@ -126,3 +126,20 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-08 — VTL-E03-T001-S02 expanded XML input validation
+
+**Task:** Validate the location, size and stability of the primary XML before accepting inspection results.
+
+**Changed:**
+- `backend/app/ingestion/input.py` — provides shared read-only selection, a provisional 2 GiB ceiling and file stability checks.
+- `scripts/inspect-apple-health-export.py` — uses the validated file handle for hashing and streaming.
+- `tests/test_export_input.py` and `tests/test_export_inspection.py` — exercise the input contract and the inspector's normal entry point.
+- `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record the input contract and review status.
+
+**Verification:** Seven tests passed. The symlink case was skipped because Windows denied symlink creation. Both dated exports passed validation and reproduced the S01 aggregate counts and size and SHA-256 checks. The developer approved S02 and closed T001 on 2026-12-08.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

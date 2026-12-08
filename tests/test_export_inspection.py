@@ -4,9 +4,10 @@ from pathlib import Path
 
 
 def test_inspection_counts_direct_records_without_printing_values(tmp_path):
-    older = tmp_path / "older"
-    newer = tmp_path / "newer"
-    older.mkdir()
+    inbox = tmp_path / "data/inbox/apple-health"
+    older = inbox / "older"
+    newer = inbox / "newer"
+    older.mkdir(parents=True)
     newer.mkdir()
     (older / "export.xml").write_text(
         '<HealthData><Record type="private-type"/>'
@@ -22,6 +23,7 @@ def test_inspection_counts_direct_records_without_printing_values(tmp_path):
     result = subprocess.run(
         [sys.executable, str(script), str(older), str(newer)],
         check=True,
+        cwd=tmp_path,
         capture_output=True,
         text=True,
     )

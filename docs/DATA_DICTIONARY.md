@@ -1,5 +1,11 @@
 # VITALIQ data dictionary
 
+## Expanded XML input contract · VTL-E03-T001-S02
+
+The inspector opens only a regular, nonempty `export.xml` directly inside the selected export folder. The folder must resolve beneath `data/inbox/apple-health/`, and the primary XML path must resolve to that file. The provisional ceiling is **2 GiB (2,147,483,648 bytes)**. Revisit it after the T002 benchmark or measured export growth.
+
+The reader checks file identity, size and modification time before and after reading. The inspector also compares SHA-256 across the scan. The December 5 and December 8 exports passed these checks and reproduced all S01 counts.
+
 ## Expanded export comparison · VTL-E03-T001-S01 · 2026-12-08
 
 The developer ran the local, read-only inspector on the primary XML in both dated export folders. Both scans reached the end of the XML, and each file's size and SHA-256 matched its own pre-scan values. December 5 matched all four recorded baseline counts.
