@@ -1,7 +1,7 @@
 from datetime import date, datetime
 
 from sqlalchemy import (
-    BigInteger, CheckConstraint, DateTime, ForeignKey, Index, MetaData,
+    BigInteger, CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Index, MetaData,
     String, UniqueConstraint, func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -57,6 +57,22 @@ class ImportRun(Base):
     finished_at: Mapped[datetime | None]
     status: Mapped[str] = mapped_column(server_default="running")
     issue_counts: Mapped[dict] = mapped_column(JSONB, server_default="{}")
+
+
+class StagedElement(Base):
+    __tablename__ = "staged_element"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ("run_id", "parent_position"),
+            ("staged_element.run_id", "staged_element.position"),
+        ),
+    )
+
+    run_id: Mapped[int] = mapped_column(ForeignKey("import_run.id"), primary_key=True)
+    position: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    parent_position: Mapped[int | None]
+    kind: Mapped[str]
+    attributes: Mapped[dict] = mapped_column(JSONB)
 
 
 class SourceInterval:

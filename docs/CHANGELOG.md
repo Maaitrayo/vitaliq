@@ -143,3 +143,22 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-08 — VTL-E03-T002 streaming export staging
+
+**Task:** Stream an expanded Apple Health export into recoverable local staging.
+
+**Changed:**
+- `backend/app/ingestion/` — streams supported XML, serializes intake by file hash, preserves attempt outcomes, and provides an opt-in launcher that starts the API after intake succeeds.
+- `backend/app/models/__init__.py` and `backend/alembic/versions/02170c3a3f96_add_import_staging.py` — add a run-scoped staging table with ordered parent links.
+- `tests/test_export_intake.py` — covers staging, failures, retries, exclusions, launcher behavior and the full-export benchmark.
+- `README.md`, `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — document operation, the staging contract and verification.
+
+**Verification:** Twenty regression tests passed. The opt-in benchmark was skipped in the regression run and passed separately. Windows denied symlink creation for one existing input test. Alembic rendered both SQL directions and passed live migration replay in the test database. The December 8 benchmark matched 1,283,178 direct records, 1,346 workouts and 777 summaries in 283.92 s, with 92.9 MiB peak importer working set and 836.1 MiB staging relation growth. The developer accepted the synchronous startup delay and signed off on T002 on 2026-12-08.
+
+**Local application verification:** The developer staged the December 8 export as run 1 (`reused: false`) and confirmed the staged rows in pgAdmin. The CLI reported 1,283,178 direct records, 1,346 workouts and 777 activity summaries. The developer approved Epic 3 on 2026-12-08. PR creation and merge are pending.
+
+**Unchanged:** Existing direct FastAPI startup and probe behavior.
+**Execution model:** Approved synchronous intake before API launch in the opt-in `--serve` command.
+**Breaking changes:** None
+**New dependencies:** None

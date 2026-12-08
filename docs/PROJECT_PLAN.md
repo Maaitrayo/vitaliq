@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-08 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 9/34 (26.5%).**
+**Approved baseline · updated 2026-12-08 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 10/34 (29.4%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -71,7 +71,7 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 |---|---|---|---|
 | VTL-E01 | Environment and repository foundation | `epic/vtl-e01-foundation` | COMPLETED |
 | VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | COMPLETED |
-| VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | IN_PROGRESS |
+| VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | READY_FOR_APPROVAL |
 | VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | LOCKED |
 | VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | LOCKED |
 | VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | LOCKED |
@@ -188,7 +188,7 @@ Expose a lightweight service health contract for later UI and operator checks.
 | Entry criteria | Schema available and owner supplies the extracted Apple Health folder locally. |
 | Exit criteria | Expanded export inspection and local benchmark recorded. Staging completes or fails without publishing partial data. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `IN_PROGRESS` |
+| Complexity / status | Large / `READY_FOR_APPROVAL` (owner approved on 2026-12-08, PR and merge pending) |
 
 #### VTL-E03-T001 · Qualify expanded XML input
 
@@ -213,13 +213,13 @@ Make startup process a newly placed export while keeping ingestion on the laptop
 
 | Task contract | Details |
 |---|---|
-| Implementation | Use one local intake entry point for startup and manual retry. Hash complete input, stream XML in bounded batches with lxml, clear processed siblings, disable entity expansion, DTD loading and network access. Keep recognized parent-child context. |
+| Implementation | Use one local intake entry point for manual retry and synchronous, opt-in `--serve` startup. Hash complete input, stream XML in batches of up to 1,000 elements with lxml, clear processed siblings, reject entity declarations, and disable external DTD loading and network access. Keep recognized parent-child context in run-scoped PostgreSQL staging. |
 | Dependencies | VTL-E03-T001 verified and current epic open |
 | Expected files or modules | backend/app/ingestion, backend/app/services, tests/ingestion |
 | Acceptance | Records, summaries and workouts reconcile to input counts. Interrupted or malformed files leave an identifiable failed attempt. One worker processes each file at a time. |
 | Tests | Benchmark elapsed time, peak working set and disk growth for the full local input. Test interrupted streams, internal Apple DTD declarations, external references, unknown tags and nested efforts using synthetic inputs. |
 | Documentation | Document staging lifecycle, memory budget, exclusions and safe error codes. |
-| Status | `NOT_STARTED` |
+| Status | `COMPLETED`. The developer accepted the synchronous startup delay on 2026-12-08. Twenty regression tests passed. The December 8 benchmark matched all expected top-level counts in 283.92 s with 92.9 MiB peak importer working set and 836.1 MiB staging relation growth. |
 
 ### VTL-E04 · Normalization and import management
 
