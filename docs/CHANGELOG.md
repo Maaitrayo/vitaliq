@@ -41,3 +41,20 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-08 — VTL-E02-T002 local API and health probes
+
+**Task:** Start the local FastAPI service with validated settings and liveness and readiness endpoints.
+
+**Changed:**
+- `backend/app/database.py` — validates PostgreSQL environment settings with Pydantic.
+- `backend/app/main.py` — scopes database sessions to readiness requests, rolls back failures, and checks PostgreSQL and Alembic head.
+- `tests/test_api_health.py` — covers startup validation, probe responses, error redaction and rollback.
+- `README.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — document startup, probe behavior and review status.
+
+**Verification:** Seven tests passed. The loopback service returned liveness 200 and readiness 503 against the unmigrated app database. Readiness returned 200 against a disposable test schema at Alembic head. The developer applied the baseline locally, confirmed readiness 200, and approved T002.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

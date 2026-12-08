@@ -175,7 +175,7 @@ Expose a lightweight service health contract for later UI and operator checks.
 | Acceptance | Liveness is independent of database health. Readiness fails cleanly for unavailable DB or unexpected schema revision. |
 | Tests | Test startup, successful SELECT, failed connection and redacted error responses. |
 | Documentation | Document local launch, port, environment variables and health responses. |
-| Status | `NOT_STARTED` |
+| Status | `COMPLETED` |
 
 ### VTL-E03 · Export inspection and streaming intake
 

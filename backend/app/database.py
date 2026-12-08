@@ -1,7 +1,19 @@
 import os
 from pathlib import Path
 
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import URL
+
+
+class DatabaseSettings(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    PGHOST: str = Field(default="127.0.0.1", min_length=1)
+    PGPORT: int = Field(default=5432, ge=1, le=65535)
+    PGUSER: str = Field(default="vitaliq", min_length=1)
+    PGDATABASE: str = Field(default="vitaliq", min_length=1)
+    PGPASSWORD: SecretStr | None = None
+    VITALIQ_TEST_DATABASE: str = "vitaliq_test"
 
 
 def database_url(*, test: bool = False) -> URL:
@@ -16,18 +28,19 @@ def database_url(*, test: bool = False) -> URL:
                     settings[key.strip()] = value.strip()
 
     settings.update(os.environ)
-    database = settings.get("PGDATABASE", "vitaliq")
+    config = DatabaseSettings.model_validate(settings)
+    database = config.PGDATABASE
     if test:
-        test_database = settings.get("VITALIQ_TEST_DATABASE", "vitaliq_test")
+        test_database = config.VITALIQ_TEST_DATABASE
         if test_database == database or not test_database.endswith("_test"):
             raise ValueError("The test database must be distinct and end in _test")
         database = test_database
 
     return URL.create(
         "postgresql+psycopg",
-        username=settings.get("PGUSER", "vitaliq"),
-        password=settings.get("PGPASSWORD"),
-        host=settings.get("PGHOST", "127.0.0.1"),
-        port=int(settings.get("PGPORT", "5432")),
+        username=config.PGUSER,
+        password=config.PGPASSWORD.get_secret_value() if config.PGPASSWORD else None,
+        host=config.PGHOST,
+        port=config.PGPORT,
         database=database,
     )
