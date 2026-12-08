@@ -1,20 +1,20 @@
 # VITALIQ project status
 
-**2026-12-08 · Export inspection and streaming intake · 20.6% implementation complete**
+**2026-12-08 · Export inspection and streaming intake · 23.5% implementation complete**
 
 | Item | Current state |
 |---|---|
 | Active epic | VTL-E03 is IN_PROGRESS on `epic/vtl-e03-export-intake` |
-| Active task | VTL-E03-T001 · Qualify ZIP and expanded XML inputs |
+| Active task | VTL-E03-T001 · Qualify expanded XML input |
 | Completed epics | 2 of 14 |
-| In-progress / blocked tasks | VTL-E03-T001-S01 is BLOCKED pending the original Apple Health ZIP |
+| Task review | VTL-E03-T001-S01 is COMPLETED and developer-approved. The synthetic test passed, both XML scans completed, both integrity checks matched, and December 5 matched the recorded baseline. |
 | Remaining epics | VTL-E03 through VTL-E14. VTL-E04 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
 | Last completed milestone | VTL-E02 approved and merged into `main` in PR #2 at `ff9f59d` |
 | T001 verification | Alembic identified one head (`2a412d4bfa46`) and rendered upgrade and downgrade SQL. Migration replay, model parity and synthetic constraint checks passed on a temporary PostgreSQL 18 cluster and on the local `vitaliq_test` database in a disposable schema |
 | Local database connectivity | After an initial authentication failure, both `vitaliq` and `vitaliq_test` accepted the configured app credentials on port 5432. The cause of the first failure was unconfirmed |
 | T002 verification | Seven API and storage tests passed. Uvicorn on loopback returned liveness 200 and readiness 503 before migration. Readiness returned 200 against a disposable PostgreSQL test schema at head. The developer applied the baseline to the local app database, confirmed readiness 200, and approved T002 |
-| Intake prerequisite | Place the original Apple Health ZIP in `data/inbox/apple-health/` before archive qualification |
-| Next action | Start VTL-E03-T001-S01 with read-only inspection of the original ZIP and reconcile its contents with the expanded inventory |
+| Intake prerequisite | Both expanded exports are in `data/inbox/apple-health/`. Primary XML sizes are 601,666,490 bytes in `apple_health_export_051226` and 607,847,280 bytes in `apple_health_export_081226`. |
+| Next action | Plan VTL-E03-T001-S02 input validation and resource limits. |
 
 ## Epic 2 implementation report
 
@@ -25,7 +25,7 @@
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **7 / 34 × 100 = 20.6%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **8 / 34 × 100 = 23.5%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

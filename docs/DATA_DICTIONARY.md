@@ -1,8 +1,22 @@
 # VITALIQ data dictionary
 
+## Expanded export comparison · VTL-E03-T001-S01 · 2026-12-08
+
+The developer ran the local, read-only inspector on the primary XML in both dated export folders. Both scans reached the end of the XML, and each file's size and SHA-256 matched its own pre-scan values. December 5 matched all four recorded baseline counts.
+
+| Metric | December 5 | December 8 | Difference |
+|---|---:|---:|---:|
+| Primary XML size (bytes) | 601,666,490 | 607,847,280 | +6,180,790 |
+| Direct records | 1,269,736 | 1,283,178 | +13,442 |
+| Distinct direct record types | 49 | 49 | 0 |
+| Workouts | 1,342 | 1,346 | +4 |
+| Activity summaries | 774 | 777 | +3 |
+
+These are differences in export totals. Record-level additions, revisions and overlap remain to be measured.
+
 ## Inspection baseline · 2026-12-05
 
-The ignored directory `data/inbox/apple-health/apple_health_export/` contains an already expanded export. A local, read-only, event-based pass reached the closing element of `export.xml`. Counts below describe the file structure. They contain no personal measurements, source names, device identifiers, exact dates, routes or profile fields.
+The December 5 expanded export is now in the ignored directory `data/inbox/apple-health/apple_health_export_051226/`. A local, read-only, event-based pass reached the closing element of `export.xml`. Counts below describe the file structure. They contain no personal measurements, source names, device identifiers, exact dates, routes or profile fields.
 
 | Artifact | Observed footprint | Use |
 |---|---:|---|
@@ -10,7 +24,7 @@ The ignored directory `data/inbox/apple-health/apple_health_export/` contains an
 | export_cda.xml | 366,841,120 bytes | Alternative representation, excluded from ingestion to avoid double counting |
 | electrocardiograms | 106 CSV files | Presence only. Waveforms outside initial scope |
 | workout-routes | 419 GPX files | Presence only. Coordinates outside initial scope |
-| Total expanded tree | 527 files, 1,100,058,220 bytes | ZIP absent. Compressed size, member paths, checksums and archive limits require an original ZIP |
+| Total expanded tree | 527 files, 1,100,058,220 bytes | Historical expanded export inventory |
 
 ### XML hierarchy and coverage
 

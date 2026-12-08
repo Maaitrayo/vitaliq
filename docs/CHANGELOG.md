@@ -94,3 +94,35 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+
+## 2026-12-08 — Scope Epic 3 to extracted Apple Health exports
+
+**Task:** Update the intake plan for the owner-supplied extracted folder.
+
+**Changed:**
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — remove the ZIP gate, define the expanded XML input and update acceptance criteria and downstream verification.
+- `docs/DECISIONS.md` and `docs/DATA_DICTIONARY.md` — record the owner’s input decision and identify the prior expanded inventory as historical.
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record the two dated inputs and plan a comparison of both exports.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-08 — VTL-E03-T001-S01 expanded export inspector
+
+**Task:** Compare the December 5 and December 8 Apple Health exports locally.
+
+**Changed:**
+- `scripts/inspect-apple-health-export.py` — stream the primary XML in each dated folder, compare aggregate counts, and check size and SHA-256 before and after each scan.
+- `tests/test_export_inspection.py` — cover direct versus nested counts, aggregate comparisons, and output privacy with synthetic exports.
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — record developer approval and completion of the inspection on 2026-12-08.
+- `docs/DATA_DICTIONARY.md` — records the verified export comparison.
+
+**Verification:** The developer reported one synthetic test passed. Both XML scans completed with matching pre- and post-scan sizes and SHA-256 checks. December 5 matched the baseline. December 8 totals were 13,442 direct records, four workouts and three activity summaries higher. Both exports contained 49 distinct direct record types.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
