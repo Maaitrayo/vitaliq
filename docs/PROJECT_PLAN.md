@@ -70,8 +70,8 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | ID | Epic | Branch | Status |
 |---|---|---|---|
 | VTL-E01 | Environment and repository foundation | `epic/vtl-e01-foundation` | COMPLETED |
-| VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | READY_FOR_APPROVAL |
-| VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | LOCKED |
+| VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | COMPLETED |
+| VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | IN_PROGRESS |
 | VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | LOCKED |
 | VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | LOCKED |
 | VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | LOCKED |
@@ -147,7 +147,7 @@ Give the owner reproducible inputs and verify their installation before writing 
 | Entry criteria | Verified E01 dependency and connectivity evidence. |
 | Exit criteria | A fresh test database migrates to head and the backend answers a local readiness probe. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Medium / `READY_FOR_APPROVAL` (owner approved, PR and merge pending) |
+| Complexity / status | Medium / `COMPLETED` (owner approved on 2026-12-08, merged into `main` in PR #2 at `ff9f59d`) |
 
 #### VTL-E02-T001 · Define the storage contract and migration
 
@@ -188,7 +188,7 @@ Expose a lightweight service health contract for later UI and operator checks.
 | Entry criteria | Schema available and owner supplies original Apple Health ZIP locally before ZIP-specific sign-off. |
 | Exit criteria | Original ZIP inspection and local benchmark recorded. Staging completes or fails without publishing partial data. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `LOCKED` |
+| Complexity / status | Large / `IN_PROGRESS` |
 
 #### VTL-E03-T001 · Qualify ZIP and expanded XML inputs
 
@@ -204,7 +204,7 @@ Reconcile the real ZIP directory with the expanded inventory before implementing
 | Documentation | Record aggregate ZIP characteristics and chosen resource limits. |
 | Status | `NOT_STARTED` |
 
-- `VTL-E03-T001-S01` · `NOT_STARTED` · Inspect an owner-supplied ZIP and reconcile its contents with this inventory.
+- `VTL-E03-T001-S01` · `BLOCKED` · Inspect an owner-supplied ZIP and reconcile its contents with this inventory. Waiting for the original archive in the ignored inbox.
 - `VTL-E03-T001-S02` · `NOT_STARTED` · Define and test the archive member selection and resource limits.
 
 #### VTL-E03-T002 · Stream and stage an import attempt

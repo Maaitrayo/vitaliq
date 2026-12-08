@@ -82,3 +82,15 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-08 — Epic 2 closeout and Epic 3 kickoff
+
+**Task:** Record the Epic 2 merge and open Epic 3 for export inspection and streaming intake.
+
+**Changed:**
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — close Epic 2 after PR #2 merged at `ff9f59d`, open Epic 3, and record the original ZIP as the first subtask's prerequisite.
+
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
