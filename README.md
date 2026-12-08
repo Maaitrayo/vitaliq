@@ -34,3 +34,31 @@ python -m backend.app.ingestion data/inbox/apple-health/apple_health_export_0812
 ```
 
 The command checks that the configured database is at Alembic head. It prints a run ID, aggregate counts and whether it reused a successful run for the same XML bytes. To retry a failed or interrupted run, run the same command again. Staging is private to intake and has no effect on a published snapshot.
+
+## Promote a staged run
+
+After applying the reviewed migrations to the intended database, use the run ID from the staging report:
+
+```powershell
+python -m backend.app.ingestion --promote-run 1
+```
+
+The JSON report includes the attempt ID, outcome, reconciliation counts, and rejection reasons. Run the same command after an interruption or a recoverable failure. If promotion already succeeded, the command returns the saved report with `"reused": true`. [Reconciliation and recovery](docs/DATA_DICTIONARY.md#atomic-promotion--vtl-e04-t002)
+
+In an interactive terminal, staging shows XML bytes read and promotion shows staged positions prepared. Promotion then displays reconciliation and commit status. The progress display uses stderr. Stdout contains the JSON report for redirects and scripts.
+
+## Reset all VITALIQ data
+
+Preview the configured database, schema, and affected tables first:
+
+```powershell
+python scripts/reset-database.py
+```
+
+Stop any active imports. To erase all VITALIQ data, pass the exact database name shown in the preview. For the default database:
+
+```powershell
+python scripts/reset-database.py --confirm vitaliq
+```
+
+The reset clears staged and published data and import history, and restarts application IDs. It preserves the database schema, Alembic history, and original XML files. To rebuild, stage and promote the December 8 export first, then stage and promote December 5 using the run IDs printed by the staging commands above.

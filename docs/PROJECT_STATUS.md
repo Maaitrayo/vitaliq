@@ -1,21 +1,21 @@
 # VITALIQ project status
 
-**2026-12-08 · Export inspection and streaming intake · 29.4% implementation complete**
+**2026-12-08 · Normalization and import management · 35.3% approved**
 
 | Item | Current state |
 |---|---|
-| Active epic | VTL-E03 is READY_FOR_APPROVAL on `epic/vtl-e03-export-intake`. Owner approval is recorded and merge is pending. |
-| Active task | None. Both VTL-E03 tasks are completed. |
-| Completed epics | 2 of 14 |
-| Task review | VTL-E03-T001 and VTL-E03-T002 are COMPLETED and developer-approved. Twenty T002 regression tests passed, and the full December 8 scan matched all expected top-level counts in a disposable PostgreSQL test schema. |
-| Remaining epics | VTL-E03 through VTL-E14. VTL-E04 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
-| Last completed milestone | VTL-E02 approved and merged into `main` in PR #2 at `ff9f59d` |
+| Active epic | VTL-E04 is READY_FOR_APPROVAL on `epic/vtl-e04-import-management`. |
+| Active task | None. Both VTL-E04 tasks are COMPLETED. |
+| Completed epics | 3 of 14 |
+| Task review | The developer signed off on both VTL-E04 tasks on 2026-12-08. The final suite passed 56 tests with two skips. |
+| Remaining epics | VTL-E04 through VTL-E14. VTL-E05 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
+| Last completed milestone | VTL-E03 approved and merged into `main` in PR #3 at `c1c836b`. |
 | T001 verification | Alembic identified one head (`2a412d4bfa46`) and rendered upgrade and downgrade SQL. Migration replay, model parity and synthetic constraint checks passed on a temporary PostgreSQL 18 cluster and on the local `vitaliq_test` database in a disposable schema |
 | Local database connectivity | After an initial authentication failure, both `vitaliq` and `vitaliq_test` accepted the configured app credentials on port 5432. The cause of the first failure was unconfirmed |
 | T002 verification | Seven API and storage tests passed. Uvicorn on loopback returned liveness 200 and readiness 503 before migration. Readiness returned 200 against a disposable PostgreSQL test schema at head. The developer applied the baseline to the local app database, confirmed readiness 200, and approved T002 |
 | Intake prerequisite | Both expanded exports are in `data/inbox/apple-health/`. Primary XML sizes are 601,666,490 bytes in `apple_health_export_051226` and 607,847,280 bytes in `apple_health_export_081226`. |
 | T002 benchmark | 283.92 s elapsed, 92.9 MiB peak importer working set, and 836.1 MiB staging relation growth. |
-| Next action | Open the Epic 3 PR into `main` and merge after PR review. |
+| Next action | Open the Epic 4 PR for review and merge. |
 
 ## Epic 2 implementation report
 
@@ -28,11 +28,24 @@
 
 - **Input and staging** — Both dated exports reproduced the S01 totals after path, size and stability validation. The full December 8 staging run matched 1,283,178 direct records, 1,346 workouts and 777 activity summaries.
 - **Verification and follow-up** — Twenty regression tests passed, plus the separate full-export benchmark. One Windows symlink test was skipped for lack of creation privileges. The developer ran intake against the local application database and confirmed staged rows in pgAdmin. Run 1 was a new run and matched all three benchmark counts.
-- **Approval and merge** — The developer approved Epic 3 on 2026-12-08 after confirming local staging in pgAdmin. PR creation and merge are pending.
+- **Approval and merge** — The developer approved Epic 3 on 2026-12-08 after confirming local staging in pgAdmin. PR #3 merged into `main` at `c1c836b`.
+
+## Epic 4 implementation report
+
+- **VTL-E04-T001 verification** — All 27 focused tests passed. The full suite passed 47 tests against the project environment, including PostgreSQL storage and intake tests. Windows symlink creation and the opt-in full-export benchmark were skipped.
+- **VTL-E04-T002 verification** — Six integration tests covered repeated input, byte-different replay, overlap, revisions, effort links, rollback, retry, concurrent runs, and CLI output. The full suite passed 53 tests. Upgrade and downgrade SQL rendered. The Windows symlink test and opt-in full-export staging benchmark were skipped.
+- **Migration and volume check** — A disposable schema promoted 25,000 synthetic records staged before the new migrations. A second run reconciled 25,000 duplicates and added zero observations. Promotion, replay, and a subsequent downgrade/re-upgrade check took 36.24 seconds.
+- **Local promotion** — The developer reported successful promotion of staging run 1 as attempt 1. The report reconciled 1,287,004 staged positions into 1,274,243 accepted, 1,339 duplicates, and 11,422 rejected. It showed 1,272,120 new observations and 3,039 linked positions. Rejections were 11,380 `unsupported_type` and 42 `ambiguous_fingerprint`. Runtime and resource use were not measured.
+- **CLI progress** — The full suite passed again with 53 tests and two skips. Integration tests verified interactive progress on stderr, parseable JSON on stdout, quiet non-interactive output, and saved-report replay.
+- **December 5 overlap discrepancy** — Local promotion of run 2 succeeded but reported 1,064,238 new observations against the already published December 8 export. In a read-only sample of 1,279 top-level December 5 records, all had matching measurement fields in December 8. For 1,079, the device strings matched only after removing hexadecimal address values. The original source key hashed the full device string, so export-specific addresses prevented matching.
+- **Source identity correction** — Observations, workouts, and summaries now use a shared source-key rule that excludes the leading `HKDevice` address. The full suite passed 55 tests with two skips. December 8 produced 1,271,751 observations in a disposable test schema, 369 fewer than the original run. The local application database still holds the earlier publications.
+- **Full overlap replay** — After December 8, the corrected December 5 promotion reconciled all 1,273,549 staged positions. It added 1 observation and 0 revisions, recognized 1,262,165 duplicates, and rejected 11,383 positions. It linked 3,394 positions and reported zero ambiguous effort links, compared with 2,510 on the original local run. Copy, replay, and cleanup took 40 minutes 30 seconds. The test schema was removed.
+- **Local rebuild verified** — After a full reset, the developer staged and promoted December 8 as run 1, then December 5 as run 2. Both promotion reports matched the disposable replay. Run 1 added 1,271,751 observations and run 2 added 1, for a combined 1,271,752. The developer signed off on T002 on 2026-12-08.
+- **Follow-up** — Walking double support awaits verification of its XML percentage scale.
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **10 / 34 × 100 = 29.4%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **12 / 34 × 100 = 35.3%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

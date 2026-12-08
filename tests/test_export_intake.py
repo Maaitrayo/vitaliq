@@ -1,5 +1,6 @@
 import ctypes
 import hashlib
+import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -153,9 +154,15 @@ def test_serve_launches_only_after_success(staging_engine, tmp_path, monkeypatch
     assert "invalid_xml, run" in capsys.readouterr().err
 
     primary.write_bytes(b"<HealthData><Record/></HealthData>")
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: True)
     intake_cli.main()
     assert launches == [(("backend.app.main:app",), {"host": "127.0.0.1", "port": 8000})]
-    assert '"Record": 1' in capsys.readouterr().out
+    output = capsys.readouterr()
+    assert json.loads(output.out)["counts"]["Record"] == 1
+    assert "Hashing XML bytes" in output.err
+    assert "Staging XML bytes" in output.err
+    assert "100%" in output.err
+    assert output.err.endswith("Committing staging run\n")
 
 
 @pytest.mark.skipif(

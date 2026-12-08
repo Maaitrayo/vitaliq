@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger, CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Index, MetaData,
-    String, UniqueConstraint, func,
+    String, UniqueConstraint, func, text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -59,6 +59,27 @@ class ImportRun(Base):
     issue_counts: Mapped[dict] = mapped_column(JSONB, server_default="{}")
 
 
+class PromotionAttempt(Base):
+    __tablename__ = "promotion_attempt"
+    __table_args__ = (
+        CheckConstraint(
+            "(status = 'running' AND finished_at IS NULL) OR "
+            "(status IN ('succeeded', 'failed') AND finished_at >= started_at "
+            "AND finished_at IS NOT NULL)",
+            name="status_and_finish",
+        ),
+        Index("uq_promotion_attempt_success", "run_id", unique=True,
+              postgresql_where=text("status = 'succeeded'")),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("import_run.id"), index=True)
+    started_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    finished_at: Mapped[datetime | None]
+    status: Mapped[str] = mapped_column(server_default="running")
+    report: Mapped[dict] = mapped_column(JSONB, server_default="{}")
+
+
 class StagedElement(Base):
     __tablename__ = "staged_element"
     __table_args__ = (
@@ -66,6 +87,7 @@ class StagedElement(Base):
             ("run_id", "parent_position"),
             ("staged_element.run_id", "staged_element.position"),
         ),
+        Index("ix_staged_element_run_id_parent_position", "run_id", "parent_position"),
     )
 
     run_id: Mapped[int] = mapped_column(ForeignKey("import_run.id"), primary_key=True)
