@@ -20,7 +20,9 @@ export function AppNavigation() {
       </div>
       <nav aria-label="Main navigation">
         {pages.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} prefetch={false} aria-current={path === href ? "page" : undefined}>
+          <Link key={href} href={href} prefetch={false} aria-current={
+            path === href ? "page" : path.startsWith(`${href}/`) ? "location" : undefined
+          }>
             <Icon size={18} aria-hidden="true" />
             {label}
           </Link>

@@ -10,7 +10,7 @@ export default defineConfig({
     { command: "node tests/ui/readiness-fixture.mjs", url: `${readinessFixture}/health` },
     {
       command: "npm run start -- --port 3106",
-      url: dashboard,
+      port: 3106,
       env: { VITALIQ_API_PORT: new URL(readinessFixture).port },
     },
   ],

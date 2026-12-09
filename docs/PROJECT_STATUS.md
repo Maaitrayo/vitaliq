@@ -1,13 +1,13 @@
 # VITALIQ project status
 
-**2026-12-09 · Responsive overview and design system · 44.1% approved**
+**2026-12-09 · Responsive overview and design system · 47.1% approved**
 
 | Item | Current state |
 |---|---|
-| Active epic | VTL-E06 is IN_PROGRESS on `epic/vtl-e06-dashboard-foundation`. |
-| Active task | None. VTL-E06-T001 is COMPLETED. |
+| Active epic | VTL-E06 is READY_FOR_APPROVAL on `epic/vtl-e06-dashboard-foundation`. |
+| Active task | None. Both VTL-E06 tasks are COMPLETED. |
 | Completed epics | 5 of 14 |
-| Task review | The developer signed off on VTL-E06-T001 on 2026-12-09. |
+| Task review | The developer signed off on both VTL-E06 tasks on 2026-12-09. |
 | Remaining epics | VTL-E06 through VTL-E14. VTL-E07 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
 | Last completed milestone | VTL-E05 merged into `main` in PR #5 at `d7eb664`. |
 | T001 verification | Alembic identified one head (`2a412d4bfa46`) and rendered upgrade and downgrade SQL. Migration replay, model parity and synthetic constraint checks passed on a temporary PostgreSQL 18 cluster and on the local `vitaliq_test` database in a disposable schema |
@@ -15,7 +15,7 @@
 | T002 verification | Seven API and storage tests passed. Uvicorn on loopback returned liveness 200 and readiness 503 before migration. Readiness returned 200 against a disposable PostgreSQL test schema at head. The developer applied the baseline to the local app database, confirmed readiness 200, and approved T002 |
 | Intake prerequisite | Both expanded exports are in `data/inbox/apple-health/`. Primary XML sizes are 601,666,490 bytes in `apple_health_export_051226` and 607,847,280 bytes in `apple_health_export_081226`. |
 | T002 benchmark | 283.92 s elapsed, 92.9 MiB peak importer working set, and 836.1 MiB staging relation growth. |
-| Next action | Review the implementation plan for VTL-E06-T002. |
+| Next action | Open the Epic 6 PR for review and merge before starting Epic 7. |
 
 ## Epic 2 implementation report
 
@@ -49,15 +49,20 @@
 - **VTL-E05-T002 verification** — The full suite passed 62 tests with two skips after creating the pytest temporary directory's parent. PostgreSQL used the existing metric/start-time index for both queries on 100,000 synthetic observations. The one-day observation page and daily coverage queries took 0.615 ms and 0.370 ms in the focused run. Read-only local checks returned HTTP 200 for a 100-sample observation page in 0.394 seconds and a 31-day, two-metric overview in 0.278 seconds. The local check recorded only status and timing.
 - **Approval and merge** — The developer signed off on both tasks on 2026-12-09. PR #5 merged into `main` at `d7eb664`.
 
-## Epic 6 verification
+## Epic 6 implementation report
 
 - **VTL-E06-T001** — The production build and all seven Playwright tests passed. Desktop Chromium verified sequential Tab order, skip navigation and keyboard activation. The iPhone 13 and iPad (gen 7) WebKit profiles verified visible focus on explicitly focused links, Enter activation, and touch navigation. All three profiles verified current-page labels, contrast, 44 px targets and layout without horizontal overflow. Physical iOS devices were outside this run.
 - **Readiness** — A synthetic FastAPI-compatible service exercised loading, HTTP 503, and recovery after an explicit recheck. The browser kept requests on the dashboard origin, and the production readiness page sent `private` and `no-store` cache directives.
 - **Developer sign-off** — The developer opened Overview, followed Check service status to Data Management, and confirmed that Check again returned Ready against the local database. The developer approved T001 on 2026-12-09.
+- **VTL-E06-T002** — The production build and 12 Playwright tests passed. Synthetic cases covered processing, staging without publication, publication after refresh, prior-report access during failure, partial and empty coverage, malformed responses, service errors, history pagination, missing reports, year-end rollover, narrow layout, same-origin requests and private cache headers.
+- **Read-only local check** — The iPhone WebKit profile opened the Overview, followed the last successful report, and returned to Data Management. Today’s coverage, staged counts, history and readiness rendered against the local FastAPI service and PostgreSQL. The check used existing imports and recorded only pass/fail outcomes.
+- **Historical coverage** — The production build and all 13 Playwright tests passed after adding the date picker. Checks covered the default date, previous-day samples, selection across refresh and reload, and invalid dates. A read-only iPhone WebKit check against the local database confirmed that today had no samples, December 8, 2026 displayed published coverage, and refreshing kept December 8 selected.
+- **Developer sign-off** — The developer checked published coverage on several historical dates and confirmed the default date correctly showed no observations. The developer approved T002 on 2026-12-09.
+- **Review and merge** — Epic 6 is ready for approval. The PR from `epic/vtl-e06-dashboard-foundation` to `main` is pending. Physical iOS device verification remains in the release acceptance plan.
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **15 / 34 × 100 = 44.1%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **16 / 34 × 100 = 47.1%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

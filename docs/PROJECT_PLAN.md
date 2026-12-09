@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-09 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 15/34 (44.1%).**
+**Approved baseline · updated 2026-12-09 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 16/34 (47.1%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -74,7 +74,7 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | COMPLETED |
 | VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | COMPLETED |
 | VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | COMPLETED |
-| VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | IN_PROGRESS |
+| VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | READY_FOR_APPROVAL |
 | VTL-E07 | Heart and cardiovascular analytics | `epic/vtl-e07-heart` | LOCKED |
 | VTL-E08 | Sleep analytics | `epic/vtl-e08-sleep` | LOCKED |
 | VTL-E09 | Activity and workouts | `epic/vtl-e09-activity-workouts` | LOCKED |
@@ -323,7 +323,7 @@ Serve date ranges and local-day buckets consistently across modules.
 | Entry criteria | E05 OpenAPI contracts available with synthetic cases. |
 | Exit criteria | Responsive overview and data-management view pass keyboard, contrast and viewport checks. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Medium / `IN_PROGRESS`. The developer authorized Epic 6 after the Epic 5 merge. |
+| Complexity / status | Medium / `READY_FOR_APPROVAL`. Both tasks are complete. Epic review and merge are pending. |
 
 #### VTL-E06-T001 · Build the responsive application shell
 
@@ -350,8 +350,8 @@ Show today's data availability, import time, status, report and coverage. Add he
 | Expected files or modules | apps/dashboard/app, components, tests/ui |
 | Acceptance | A morning import moves from processing to current data. Stale, missing and failed states are distinct and understandable. |
 | Tests | Test synthetic successful, partial, failed and empty mornings plus narrow layout and refresh. |
-| Documentation | Document the morning workflow and freshness labels. |
-| Status | `NOT_STARTED` |
+| Documentation | [Dashboard design and workflow](DASHBOARD_DESIGN.md) documents routes, morning workflow and freshness labels. |
+| Status | `COMPLETED`. The production build, browser checks and read-only local review passed. The developer verified historical coverage and signed off on 2026-12-09. |
 
 ### VTL-E07 · Heart and cardiovascular analytics
 

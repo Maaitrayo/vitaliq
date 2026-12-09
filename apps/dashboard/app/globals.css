@@ -65,7 +65,7 @@ body {
   @apply border border-transparent text-muted hover:bg-card hover:text-ink lg:justify-start;
 }
 
-.shell-header nav a[aria-current="page"] {
+.shell-header nav a[aria-current] {
   @apply border-border bg-selected text-accent;
 }
 
@@ -139,6 +139,93 @@ form .action {
 
 .main-content:focus {
   outline-offset: -3px;
+}
+
+.dashboard-heading {
+  @apply flex max-w-none flex-wrap items-end justify-between gap-4;
+}
+
+.dashboard-grid {
+  @apply grid items-start gap-4 md:grid-cols-2;
+}
+
+.dashboard-grid [data-slot="card"] {
+  @apply min-w-0 max-w-none;
+}
+
+.action.action-secondary {
+  @apply border border-border bg-transparent text-ink hover:bg-selected;
+}
+
+.coverage-date-form {
+  @apply mb-4 flex flex-wrap items-end gap-2;
+}
+
+.coverage-date-field {
+  @apply grid min-w-0 max-w-full gap-1 text-sm font-semibold;
+}
+
+.coverage-date-field input {
+  @apply min-h-11 min-w-0 max-w-full rounded-lg border border-muted bg-canvas px-3 text-ink;
+}
+
+.coverage-date-form .action {
+  @apply mt-0;
+}
+
+.text-action {
+  @apply inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline underline-offset-4;
+}
+
+.main-content > .text-action {
+  @apply mb-5;
+}
+
+.status-list,
+.data-list,
+.history-list {
+  @apply grid divide-y divide-border;
+}
+
+.status-list > div,
+.data-list > div,
+.history-list > li {
+  @apply py-3 first:pt-0;
+}
+
+.status-list dt,
+.data-list dt {
+  @apply font-semibold;
+}
+
+.status-list dd,
+.history-list .status {
+  @apply mt-2;
+}
+
+.data-list > div {
+  @apply flex flex-wrap justify-between gap-x-4 gap-y-1;
+}
+
+.data-list dd {
+  @apply text-muted;
+}
+
+.stale-label,
+.status[data-state="pending"] {
+  @apply text-caution;
+}
+
+.inline-actions {
+  @apply mt-4 flex flex-wrap gap-2;
+}
+
+.report-summary {
+  @apply mb-6 max-w-xl;
+}
+
+.report-counts dt::first-letter {
+  text-transform: uppercase;
 }
 
 .skip-link {

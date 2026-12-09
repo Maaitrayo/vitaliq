@@ -1,3 +1,8 @@
 export default function Loading() {
-  return <p className="status message">Checking service status…</p>;
+  return (
+    <>
+      <header className="page-heading"><h1>Data management</h1></header>
+      <p className="status message" role="status">Checking service status…</p>
+    </>
+  );
 }

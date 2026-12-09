@@ -330,3 +330,37 @@
 **Execution model:** The Next.js dashboard is a separate loopback process. The backend and importer execution models remain unchanged.
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-09 — Connect the morning overview and import management
+**Task:** Implement VTL-E06-T002 using the existing local read APIs for today’s coverage, import history and reports.
+
+**Changed:**
+- `apps/dashboard/app/` and `apps/dashboard/components/` — Show today’s sample availability and import status, retain links to successful reports, and add paginated history and run details.
+- `apps/dashboard/lib/` — Share private loopback reads, validate consumed API responses and use the laptop’s local calendar day for coverage and freshness.
+- `apps/dashboard/playwright.config.ts` and `apps/dashboard/tests/ui/` — Cover synthetic import transitions, partial and empty coverage, report lookup and failure states.
+- `docs/DASHBOARD_DESIGN.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Document the workflow and record verification for review.
+
+**Verification:** The production build and 12 Playwright tests passed. A read-only iPhone WebKit check against the local FastAPI and PostgreSQL services verified the overview, coverage, report, history and narrow layout with existing imports.
+
+**Unchanged:** FastAPI, ingestion and database schema.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-09 — Select an overview coverage date
+**Task:** Add historical daily coverage selection to VTL-E06-T002, with today as the default.
+
+**Changed:**
+- `apps/dashboard/app/page.tsx` and `apps/dashboard/app/globals.css` — Add the calendar picker, show the selected day and retain it on refresh.
+- `apps/dashboard/lib/local-day.ts` and `apps/dashboard/lib/backend-api.ts` — Validate the selected date and use the existing one-day API window.
+- `apps/dashboard/tests/ui/` — Verify the default day, older coverage, invalid dates and refresh behavior.
+- `docs/DASHBOARD_DESIGN.md` and `docs/PROJECT_STATUS.md` — Document the date picker and record verification.
+
+**Verification:** The production build and all 13 Playwright tests passed. The local iPhone WebKit check showed no observations for today and published coverage for December 8, 2026. Refresh retained the historical selection.
+
+**Developer sign-off:** The developer checked historical coverage and the empty default day in the local dashboard, then approved VTL-E06-T002 on 2026-12-09.
+
+**Unchanged:** Backend, import history and publication freshness rules.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

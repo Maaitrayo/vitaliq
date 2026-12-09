@@ -4,10 +4,19 @@
 
 | Route | Purpose |
 |---|---|
-| `/` | Overview and entry point to Data management. |
-| `/data-management` | Local data service readiness. The page shows loading, ready or unavailable and supports an explicit recheck. |
+| `/` | Morning overview with daily sample availability, the latest import attempt and the last successful report. Use `?date=YYYY-MM-DD` to reopen a selected day. |
+| `/data-management` | Local service readiness and paginated import history. Check again refreshes the current history page. |
+| `/data-management/imports/[runId]` | Staged category counts, promotion results and sanitized validation issues for a run. |
 
-The Next.js server calls FastAPI at `127.0.0.1:8000/ready`. Set `VITALIQ_API_PORT` in the dashboard process environment if FastAPI uses a different loopback port. Each check has a five-second timeout. The dashboard fetches readiness on demand with `no-store` and sends a private, non-cacheable page response.
+The Next.js server calls FastAPI at `127.0.0.1:8000` using `/ready`, `/imports`, `/imports/{runId}` and `/api/v1/overview`. Set `VITALIQ_API_PORT` in the dashboard process environment if FastAPI uses a different loopback port. Readiness, history and coverage requests each have a five-second timeout. Report details have a 15-second timeout to allow for the API’s staged-count query. The dashboard requests data on demand with `no-store` and sends private, non-cacheable responses.
+
+## Morning workflow
+
+1. Place the expanded export in the inbox and run the local import workflow in the [import walkthrough](IMPORT_WALKTHROUGH.md).
+2. Open **Overview**. **Latest attempt** shows processing, staged and awaiting publication, published, or failed. **Last successful import** shows when the last publication finished and links to its report. That link stays available while a newer run processes or fails.
+3. Overview starts with today’s coverage. To see earlier published data, choose a **Coverage date** and select **View date**. **Refresh overview** reloads the selected date and the latest import status. Open **Data Management** to browse older runs and review staged counts, promotion results and validation issues.
+
+**Stale** means the last successful publication finished before today in the laptop’s time zone. The coverage card lists published sample counts for heart rate, sleep and steps on the selected local date. It groups observations by their local start date and counts samples across sources. **No observations** means there are no samples for that metric on the selected date. **Coverage is unavailable** means the API could not supply the coverage result. The selected date filters coverage. Latest attempt and publication freshness continue to reflect current import status.
 
 ## Design tokens
 
@@ -44,7 +53,7 @@ npm ci
 npm run dev
 ```
 
-In the dashboard directory, build and test against a synthetic loopback service. Playwright starts its own production server and exercises desktop Chromium and iPhone and iPad profiles in WebKit.
+In the dashboard directory, build and test against a synthetic loopback service. Playwright starts its own production server. It covers the morning workflow in Chromium and exercises the shell on desktop Chromium and iPhone and iPad profiles in WebKit.
 
 ```powershell
 npx playwright install chromium webkit
