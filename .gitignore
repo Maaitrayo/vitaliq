@@ -245,5 +245,10 @@ __pycache__/
 # Next.js
 node_modules/
 .next/
+next-env.d.ts
+*.tsbuildinfo
+apps/dashboard/playwright-report/
+apps/dashboard/test-results/
+!apps/dashboard/lib/
 
 .vscode/
