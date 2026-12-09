@@ -300,3 +300,33 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-09 — Epic 6 dashboard overview
+**Task:** Explain the planned dashboard and assess Apple Health and Fitness coverage.
+
+**Changed:**
+- `docs/VTL-E06-responsive-overview-and-design-system.md` — Added a screen sketch, architecture diagram, scope comparison and review criteria.
+
+**Unchanged:** Approved project plan and application code.
+**Execution model:** unchanged
+**Breaking changes:** none
+**New dependencies:** none
+
+## 2026-12-09 — Build the responsive application shell
+**Task:** Implement VTL-E06-T001, the responsive dashboard shell and accessible navigation.
+
+**Changed:**
+- `apps/dashboard/app/` and `apps/dashboard/components/` — Add the Overview and Data Management routes, graphite and teal design tokens, and keyboard-accessible navigation.
+- `apps/dashboard/lib/backend-readiness.ts` — Read the local backend readiness endpoint through Next.js with a bounded timeout and no-store fetching.
+- `apps/dashboard/package.json`, `apps/dashboard/tsconfig.json`, `apps/dashboard/postcss.config.mjs` and `.gitignore` — Add dashboard build and run setup and ignore generated files.
+- `apps/dashboard/playwright.config.ts` and `apps/dashboard/tests/ui/` — Check the production shell at desktop, iPhone and iPad profiles using synthetic readiness responses.
+- `docs/DASHBOARD_DESIGN.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Document the design and local review workflow, record the Epic 5 merge and open Epic 6.
+
+**Verification:** The production build and seven Playwright tests passed. The suite verified layout, contrast and focus across all three profiles and synthetic readiness through failure and recovery. Sequential Tab order was verified in Chromium. The WebKit profiles verified focus, Enter activation and touch navigation.
+
+**Developer sign-off:** The developer confirmed the local Data Management readiness recheck returned Ready and approved T001 on 2026-12-09.
+
+**Unchanged:** FastAPI, ingestion and database schema.
+**Execution model:** The Next.js dashboard is a separate loopback process. The backend and importer execution models remain unchanged.
+**Breaking changes:** None
+**New dependencies:** None
