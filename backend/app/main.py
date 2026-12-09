@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 
 from backend.app.api.imports import router as imports_router
+from backend.app.api.metrics import router as metrics_router
 from backend.app.database import database_url
 
 
@@ -35,6 +36,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(imports_router)
+app.include_router(metrics_router)
 
 
 @app.get("/health")

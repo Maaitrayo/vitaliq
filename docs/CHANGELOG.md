@@ -280,3 +280,23 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-09 — Expose metric and overview query contracts
+
+**Task:** Implement VTL-E05-T002 versioned read APIs for metric metadata, observations, and daily coverage.
+
+**Changed:**
+- `backend/app/api/metrics.py` and `backend/app/main.py` — Register the metric catalog, cursor-paginated observations, and daily overview.
+- `backend/app/schemas/metrics.py` and `backend/app/services/metrics.py` — Define the response contract and query published observations by metric and local date window.
+- `backend/app/api/read_route.py` and `backend/app/api/imports.py` — Share the existing error redaction and cache control for local read routes.
+- `tests/test_api_metrics.py` — Cover revisions, sparse and multi-source windows, pagination, daylight-saving transitions, and indexed queries.
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Document the API and record T002 completion.
+
+**Verification:** 62 tests passed with two skips. Both queries used the existing metric/start-time index on 100,000 synthetic observations. Read-only local checks returned HTTP 200 for the observation page and the 31-day overview.
+
+**Developer sign-off:** The developer checked pagination, daily coverage, and the out-of-window sleep-goal result, and approved T002 on 2026-12-09.
+
+**Unchanged:** Database schema, staging, and promotion.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

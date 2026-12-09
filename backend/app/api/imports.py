@@ -1,13 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query, Request, Response
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
-from fastapi.routing import APIRoute
+from fastapi import APIRouter, HTTPException, Path, Query, Request
 from sqlalchemy import func, select, text
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import aliased
 
+from backend.app.api.read_route import PrivateReadRoute
 from backend.app.ingestion.xml import TOP_LEVEL
 from backend.app.models import ImportRun, PromotionAttempt, StagedElement
 from backend.app.schemas.imports import (
@@ -35,24 +32,8 @@ PROMOTION_REJECTIONS = (
 )
 
 
-class ImportRoute(APIRoute):
-    def get_route_handler(self):
-        handler = super().get_route_handler()
-
-        async def handle(request: Request) -> Response:
-            try:
-                response = await handler(request)
-            except RequestValidationError as error:
-                response = JSONResponse(status_code=422, content={"detail": [
-                    {key: item[key] for key in ("loc", "msg", "type")}
-                    for item in error.errors()
-                ]})
-            except SQLAlchemyError:
-                response = JSONResponse(status_code=503, content={"detail": "Import data unavailable"})
-            response.headers["Cache-Control"] = "no-store"
-            return response
-
-        return handle
+class ImportRoute(PrivateReadRoute):
+    unavailable_detail = "Import data unavailable"
 
 
 router = APIRouter(prefix="/imports", tags=["imports"], route_class=ImportRoute,
