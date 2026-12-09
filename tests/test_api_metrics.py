@@ -1,0 +1,133 @@
+import json
+from datetime import UTC, date, datetime
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import insert, text
+
+from backend.app import main
+from backend.app.models import Observation, ObservationRevision, Source
+from backend.app.schemas.metrics import DateWindow
+from backend.app.services import metrics
+from test_export_intake import staging_engine
+
+
+HEART = "HKQuantityTypeIdentifierHeartRate"
+DISTANCE = "HKQuantityTypeIdentifierDistanceWalkingRunning"
+OBSERVATIONS = f"/api/v1/metrics/{HEART}/observations"
+PERIOD = {"start_date": "2026-03-07", "end_date": "2026-03-10", "timezone": "America/New_York"}
+
+
+@pytest.fixture
+def client(staging_engine, monkeypatch):
+    monkeypatch.setattr(main, "create_engine", lambda *args, **kwargs: staging_engine)
+    with TestClient(main.app) as client:
+        yield client
+
+
+def test_empty_catalog_coverage_and_invalid_parameters(client):
+    catalog = {metric["id"]: metric for metric in client.get("/api/v1/metrics").json()}
+    assert catalog[DISTANCE]["unit"] == "m"
+    assert catalog["HKCategoryTypeIdentifierSleepAnalysis"]["value_kind"] == "category"
+    assert client.get(OBSERVATIONS, params=PERIOD).json()["samples"] == []
+    response = client.get("/api/v1/overview", params={**PERIOD, "metric_id": [DISTANCE, HEART]})
+    assert response.status_code == 200
+    assert [item["metric"]["id"] for item in response.json()["metrics"]] == [DISTANCE, HEART]
+    assert response.json()["metrics"][0]["days"][0] == {
+        "date": "2026-03-07", "sample_count": 0, "null_reason": "no_observations",
+    }
+    assert response.headers["Cache-Control"] == "no-store"
+    for update in ({"end_date": "2026-03-07"}, {"end_date": "2026-03-06"},
+                   {"end_date": "2026-04-08"}, {"timezone": "private-zone"},
+                   {"limit": 501}, {"after_id": 1},
+                   {"after_start_at": "2026-03-07T05:00:00", "after_id": 1}):
+        invalid = client.get(OBSERVATIONS, params={**PERIOD, **update})
+        assert invalid.status_code == 422
+        assert "private-zone" not in invalid.text
+    assert client.get("/api/v1/metrics/unknown/observations", params=PERIOD).status_code == 404
+    assert client.get("/api/v1/overview", params={**PERIOD, "metric_id": "unknown"}).status_code == 422
+    assert client.get("/api/v1/overview", params={
+        **PERIOD, "metric_id": [HEART] * 9,
+    }).status_code == 422
+
+
+def test_page_ties_latest_revision_and_local_day_boundaries(client, staging_engine):
+    moments = (
+        "2026-03-07T04:59:59+00:00", "2026-03-08T04:59:59+00:00",
+        "2026-03-08T05:00:00+00:00", "2026-03-08T05:00:00+00:00",
+        "2026-03-09T03:59:59+00:00", "2026-03-10T04:00:00+00:00",
+    )
+    with staging_engine.begin() as connection:
+        connection.execute(insert(Source), [
+            {"id": i, "name": f"Synthetic {i}", "identity_key": f"{i:064x}"}
+            for i in (1, 2)
+        ])
+        for i, moment in enumerate(moments, 1):
+            instant = datetime.fromisoformat(moment)
+            connection.execute(insert(Observation).values(
+                id=i, source_id=2 if i == 4 else 1, identity_key=f"{i:064x}",
+                metric_type=HEART, start_at=instant, end_at=instant,
+                start_offset_minutes=0, end_offset_minutes=0,
+            ))
+            connection.execute(insert(ObservationRevision).values(
+                observation_id=i, revision_number=1, content_key=f"{i:064x}",
+                value="63", unit="count/min", details={"canonical_value": "63"},
+            ))
+        connection.execute(insert(ObservationRevision).values(
+            observation_id=3, revision_number=7, content_key="a" * 64,
+            value="0", unit="count/min", details={"canonical_value": "0"},
+        ))
+
+    page = client.get(OBSERVATIONS, params={**PERIOD, "limit": 2}).json()
+    assert [sample["id"] for sample in page["samples"]] == [2, 3]
+    assert page["samples"][1]["value"] == "0"
+    cursor = page["next_cursor"]
+    page = client.get(OBSERVATIONS, params={
+        **PERIOD, "limit": 2, "after_start_at": cursor["start_at"], "after_id": cursor["id"],
+    }).json()
+    assert [sample["id"] for sample in page["samples"]] == [4, 5]
+    assert page["samples"][0]["source_id"] == 2
+    assert page["next_cursor"] is None
+    report = client.get("/api/v1/overview", params={**PERIOD, "metric_id": HEART}).json()
+    assert report["metrics"][0]["days"] == [
+        {"date": "2026-03-07", "sample_count": 1, "null_reason": None},
+        {"date": "2026-03-08", "sample_count": 3, "null_reason": None},
+        {"date": "2026-03-09", "sample_count": 0, "null_reason": "no_observations"},
+    ]
+    assert metrics.window_bounds(DateWindow(
+        start_date=date(2026, 11, 1), end_date=date(2026, 11, 2), timezone="America/New_York",
+    )) == (datetime(2026, 11, 1, 4, tzinfo=UTC), datetime(2026, 11, 2, 5, tzinfo=UTC))
+
+
+def test_query_plan_on_representative_volume(staging_engine):
+    window = DateWindow(start_date=date(2026, 1, 20), end_date=date(2026, 1, 21), timezone="UTC")
+    bounds = metrics.window_bounds(window)
+    with staging_engine.begin() as connection:
+        connection.execute(insert(Source).values(id=1, name="Synthetic", identity_key="a" * 64))
+        connection.execute(text("""
+            INSERT INTO observation
+                (id, source_id, identity_key, metric_type, start_at, end_at,
+                 start_offset_minutes, end_offset_minutes)
+            SELECT g, 1, lpad(g::text, 64, '0'), CASE WHEN g % 3 = 0 THEN :heart ELSE :distance END,
+                at_time, at_time, 0, 0
+            FROM generate_series(1, 100000) AS series(g)
+            CROSS JOIN LATERAL (
+                SELECT '2026-01-01T00:00:00Z'::timestamptz + g * interval '1 minute' AS at_time
+            ) AS times
+        """), {"heart": HEART, "distance": DISTANCE})
+        connection.execute(text("""
+            INSERT INTO observation_revision (observation_id, revision_number, content_key,
+                                              value, details)
+            SELECT id, 1, identity_key, '63', '{"canonical_value":"63"}'::jsonb FROM observation
+        """))
+        connection.execute(text("ANALYZE observation"))
+        connection.execute(text("ANALYZE observation_revision"))
+        for label, query in (
+            ("observation page", metrics.observation_page(HEART, bounds, None, 100)),
+            ("daily coverage", metrics.daily_counts([HEART], bounds, window.timezone)),
+        ):
+            sql = query.compile(staging_engine, compile_kwargs={"literal_binds": True})
+            result = connection.exec_driver_sql(f"EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) {sql}")
+            plan = result.scalar()[0]
+            assert "ix_observation_metric_type_start_at" in json.dumps(plan)
+            print(f"{label}: {plan['Execution Time']:.3f} ms, observation metric/date index used")

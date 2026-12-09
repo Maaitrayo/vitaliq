@@ -1,0 +1,95 @@
+from datetime import date, datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
+from pydantic import AwareDatetime
+
+from backend.app.api.read_route import PrivateReadRoute
+from backend.app.schemas.metrics import (
+    DateWindow, Metric, ObservationCursor, ObservationPage, Overview, Sample,
+)
+from backend.app.services import metrics
+
+
+Period = tuple[DateWindow, tuple[datetime, datetime]]
+
+
+class MetricRoute(PrivateReadRoute):
+    unavailable_detail = "Metric data unavailable"
+
+
+router = APIRouter(prefix="/api/v1", tags=["metrics"], route_class=MetricRoute,
+                   responses={503: {"description": "Metric data unavailable"}})
+
+
+def bad_request(message):
+    return HTTPException(422, message, headers={"Cache-Control": "no-store"})
+
+
+def request_window(
+    start_date: Annotated[date, Query(description="First local day, inclusive")],
+    end_date: Annotated[date, Query(description="Last boundary, exclusive")],
+    timezone: Annotated[str, Query(min_length=1, max_length=100, examples=["Asia/Kolkata"])],
+) -> Period:
+    window = DateWindow(start_date=start_date, end_date=end_date, timezone=timezone)
+    try:
+        return window, metrics.window_bounds(window)
+    except ValueError as error:
+        raise bad_request(str(error)) from None
+
+
+@router.get("/metrics")
+def catalog() -> list[Metric]:
+    return list(metrics.METRICS.values())
+
+
+@router.get("/metrics/{metric_id}/observations", responses={404: {"description": "Unknown metric"}},
+            description="Pass the next_cursor start_at and id as after_start_at and after_id.")
+def observations(
+    request: Request,
+    metric_id: Annotated[str, Path(examples=["HKQuantityTypeIdentifierHeartRate"])],
+    period: Annotated[Period, Depends(request_window)],
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    after_start_at: AwareDatetime | None = None,
+    after_id: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None,
+) -> ObservationPage:
+    metric = metrics.METRICS.get(metric_id)
+    if metric is None:
+        raise HTTPException(404, "Unknown metric", headers={"Cache-Control": "no-store"})
+    window, bounds = period
+    if (after_start_at is None) != (after_id is None):
+        raise bad_request("Supply after_start_at and after_id together")
+    cursor = None
+    if after_start_at is not None:
+        if not bounds[0] <= after_start_at < bounds[1]:
+            raise bad_request("Cursor must fall within the requested window")
+        cursor = after_start_at, after_id
+    with request.app.state.sessions.begin() as session:
+        rows = session.execute(metrics.observation_page(metric_id, bounds, cursor, limit))
+        samples = [Sample.model_validate(row) for row in rows.mappings()]
+    next_cursor = None
+    if len(samples) > limit:
+        last = samples[limit - 1]
+        next_cursor = ObservationCursor(id=last.id, start_at=last.start_at)
+    return ObservationPage(window=window, metric=metric, samples=samples[:limit],
+                           next_cursor=next_cursor)
+
+
+@router.get("/overview", description=(
+    "Repeat metric_id for up to eight metrics. Each local day reports its sample count "
+    "and the no_observations reason when empty."
+))
+def overview(
+    request: Request,
+    period: Annotated[Period, Depends(request_window)],
+    metric_id: Annotated[list[str], Query(min_length=1, max_length=8,
+                                          examples=[["HKQuantityTypeIdentifierHeartRate"]])],
+) -> Overview:
+    metric_ids = list(dict.fromkeys(metric_id))
+    if any(key not in metrics.METRICS for key in metric_ids):
+        raise bad_request("Unknown metric in overview request")
+    window, bounds = period
+    with request.app.state.sessions.begin() as session:
+        rows = session.execute(metrics.daily_counts(metric_ids, bounds, window.timezone))
+        coverage = metrics.coverage(metric_ids, window, rows)
+    return Overview(window=window, metrics=coverage)

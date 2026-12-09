@@ -1,21 +1,21 @@
 # VITALIQ project status
 
-**2026-12-08 · Normalization and import management · 35.3% approved**
+**2026-12-09 · Data access and local APIs · 41.2% approved**
 
 | Item | Current state |
 |---|---|
-| Active epic | VTL-E04 is READY_FOR_APPROVAL on `epic/vtl-e04-import-management`. |
-| Active task | None. Both VTL-E04 tasks are COMPLETED. |
-| Completed epics | 3 of 14 |
-| Task review | The developer signed off on both VTL-E04 tasks on 2026-12-08. The final suite passed 56 tests with two skips. |
-| Remaining epics | VTL-E04 through VTL-E14. VTL-E05 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
-| Last completed milestone | VTL-E03 approved and merged into `main` in PR #3 at `c1c836b`. |
+| Active epic | VTL-E05 is READY_FOR_APPROVAL on `epic/vtl-e05-data-api`. |
+| Active task | None. Both VTL-E05 tasks are COMPLETED. |
+| Completed epics | 4 of 14 |
+| Task review | The developer signed off on both VTL-E05 tasks on 2026-12-09 after checking the local APIs. |
+| Remaining epics | VTL-E05 through VTL-E14. VTL-E06 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
+| Last completed milestone | VTL-E04 merged into `main` in PR #4 at `b1935bc`. |
 | T001 verification | Alembic identified one head (`2a412d4bfa46`) and rendered upgrade and downgrade SQL. Migration replay, model parity and synthetic constraint checks passed on a temporary PostgreSQL 18 cluster and on the local `vitaliq_test` database in a disposable schema |
 | Local database connectivity | After an initial authentication failure, both `vitaliq` and `vitaliq_test` accepted the configured app credentials on port 5432. The cause of the first failure was unconfirmed |
 | T002 verification | Seven API and storage tests passed. Uvicorn on loopback returned liveness 200 and readiness 503 before migration. Readiness returned 200 against a disposable PostgreSQL test schema at head. The developer applied the baseline to the local app database, confirmed readiness 200, and approved T002 |
 | Intake prerequisite | Both expanded exports are in `data/inbox/apple-health/`. Primary XML sizes are 601,666,490 bytes in `apple_health_export_051226` and 607,847,280 bytes in `apple_health_export_081226`. |
 | T002 benchmark | 283.92 s elapsed, 92.9 MiB peak importer working set, and 836.1 MiB staging relation growth. |
-| Next action | Open the Epic 4 PR for review and merge. |
+| Next action | Open the Epic 5 PR for review and merge. |
 
 ## Epic 2 implementation report
 
@@ -43,9 +43,14 @@
 - **Local rebuild verified** — After a full reset, the developer staged and promoted December 8 as run 1, then December 5 as run 2. Both promotion reports matched the disposable replay. Run 1 added 1,271,751 observations and run 2 added 1, for a combined 1,271,752. The developer signed off on T002 on 2026-12-08.
 - **Follow-up** — Walking double support awaits verification of its XML percentage scale.
 
+## Epic 5 implementation report
+
+- **VTL-E05-T001 verification** — The full suite passed 59 tests with two skips using a writable pytest temporary directory. Contract checks ran against disposable PostgreSQL schemas. A read-only detail request over more than one million top-level positions initially hit the two-second timeout. It returned HTTP 200 in 3.95 seconds after the count query received a transaction-local 10-second limit.
+- **VTL-E05-T002 verification** — The full suite passed 62 tests with two skips after creating the pytest temporary directory's parent. PostgreSQL used the existing metric/start-time index for both queries on 100,000 synthetic observations. The one-day observation page and daily coverage queries took 0.615 ms and 0.370 ms in the focused run. Read-only local checks returned HTTP 200 for a 100-sample observation page in 0.394 seconds and a 31-day, two-metric overview in 0.278 seconds. The local check recorded only status and timing.
+
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **12 / 34 × 100 = 35.3%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **14 / 34 × 100 = 41.2%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 
