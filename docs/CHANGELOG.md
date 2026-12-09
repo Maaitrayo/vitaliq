@@ -261,3 +261,22 @@
 **Execution model:** Unchanged
 **Breaking changes:** A confirmed reset permanently clears all application data and import history.
 **New dependencies:** None
+
+## 2026-12-09 — Expose import status and coverage
+
+**Task:** Implement the VTL-E05-T001 read-only import history and coverage APIs.
+
+**Changed:**
+- `backend/app/api/imports.py` and `backend/app/main.py` — Serve cursor-paginated history, global attempt and publication status, and per-run staged counts with sanitized validation summaries.
+- `backend/app/schemas/imports.py` — Define typed responses and synthetic OpenAPI examples.
+- `tests/test_api_imports.py` — Cover empty history, pagination, running and failed attempts, staged counts, and error redaction.
+- `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Record the Epic 4 merge and T001 completion.
+
+**Verification:** The full suite passed 59 tests with two skips using a writable pytest temporary directory. A read-only detail request over more than one million top-level positions returned HTTP 200 in 3.95 seconds with a transaction-local 10-second limit for the count query.
+
+**Developer sign-off:** The developer verified pagination, the latest successful publication, and run detail against the local imports and approved T001 on 2026-12-09.
+
+**Unchanged:** Database schema, staging, and promotion.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

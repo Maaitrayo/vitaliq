@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-08 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 12/34 (35.3%).**
+**Approved baseline · updated 2026-12-09 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 13/34 (38.2%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -72,8 +72,8 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | VTL-E01 | Environment and repository foundation | `epic/vtl-e01-foundation` | COMPLETED |
 | VTL-E02 | Database and backend foundation | `epic/vtl-e02-database-backend` | COMPLETED |
 | VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | COMPLETED |
-| VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | READY_FOR_APPROVAL |
-| VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | LOCKED |
+| VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | COMPLETED |
+| VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | IN_PROGRESS |
 | VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | LOCKED |
 | VTL-E07 | Heart and cardiovascular analytics | `epic/vtl-e07-heart` | LOCKED |
 | VTL-E08 | Sleep analytics | `epic/vtl-e08-sleep` | LOCKED |
@@ -232,7 +232,7 @@ Make startup process a newly placed export while keeping ingestion on the laptop
 | Entry criteria | E03 staging contract and counts available. |
 | Exit criteria | Replay, failure, concurrency and overlapping-export checks pass. Previous committed data remains readable. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `READY_FOR_APPROVAL`. Both tasks are complete. Epic review and merge are pending. |
+| Complexity / status | Large / `COMPLETED`. Both tasks are complete. PR #4 merged into `main` at `b1935bc`. |
 
 #### VTL-E04-T001 · Normalize measurements and identities
 
@@ -273,7 +273,7 @@ Support exact replay, overlapping exports and reports without hiding legitimate 
 | Entry criteria | Committed import and validation contracts available. |
 | Exit criteria | Validated APIs return bounded, documented responses for complete, partial and empty histories. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Medium / `LOCKED` |
+| Complexity / status | Medium / `IN_PROGRESS` |
 
 #### VTL-E05-T001 · Expose import status and coverage
 
@@ -286,8 +286,12 @@ Show whether a morning export is processing, current, stale or failed.
 | Expected files or modules | backend/app/api/imports, backend/app/schemas |
 | Acceptance | Clients can distinguish latest attempt from last successful data and see unsupported categories. |
 | Tests | Contract tests cover failed latest attempt, empty history, pagination bounds and sanitized errors. |
-| Documentation | Document OpenAPI examples using synthetic metadata. |
-| Status | `NOT_STARTED` |
+| Documentation | OpenAPI includes synthetic empty-history and run-detail examples. |
+| Status | `COMPLETED`. The developer verified the local API against the existing imports and signed off on 2026-12-09. |
+
+`GET /imports` returns up to 20 runs by default and accepts limits from 1 to 100. Pass the returned `next_before_id` as `before_id` to fetch older runs. Each page includes the global latest attempt and latest successful publication. Clients can use the publication's finish time to assess freshness.
+
+`GET /imports/{run_id}` returns top-level staged counts by category once staging succeeds, plus allowlisted issue and promotion counts. Unsupported measurements are represented by the `unsupported_type` count. Missing runs return 404, invalid parameters return 422, and database errors return 503. Import responses use `Cache-Control: no-store`.
 
 #### VTL-E05-T002 · Expose metric and overview query contracts
 
