@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-09 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 16/34 (47.1%).**
+**Approved baseline · updated 2026-12-09 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 17/34 (50.0%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -74,8 +74,8 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | VTL-E03 | Export inspection and streaming intake | `epic/vtl-e03-export-intake` | COMPLETED |
 | VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | COMPLETED |
 | VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | COMPLETED |
-| VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | READY_FOR_APPROVAL |
-| VTL-E07 | Heart and cardiovascular analytics | `epic/vtl-e07-heart` | LOCKED |
+| VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | COMPLETED |
+| VTL-E07 | Heart and cardiovascular analytics | `epic/vtl-e07-heart` | IN_PROGRESS |
 | VTL-E08 | Sleep analytics | `epic/vtl-e08-sleep` | LOCKED |
 | VTL-E09 | Activity and workouts | `epic/vtl-e09-activity-workouts` | LOCKED |
 | VTL-E10 | Recovery, readiness and training load | `epic/vtl-e10-recovery-load` | LOCKED |
@@ -323,7 +323,7 @@ Serve date ranges and local-day buckets consistently across modules.
 | Entry criteria | E05 OpenAPI contracts available with synthetic cases. |
 | Exit criteria | Responsive overview and data-management view pass keyboard, contrast and viewport checks. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Medium / `READY_FOR_APPROVAL`. Both tasks are complete. Epic review and merge are pending. |
+| Complexity / status | Medium / `COMPLETED`. Both tasks were approved and PR #6 merged into `main` at `fe6e15d`. |
 
 #### VTL-E06-T001 · Build the responsive application shell
 
@@ -364,7 +364,7 @@ Show today's data availability, import time, status, report and coverage. Add he
 | Entry criteria | E06 overview contract available. |
 | Exit criteria | Heart detail and overview agree on values, units, window and coverage. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Medium / `LOCKED` |
+| Complexity / status | Medium / `IN_PROGRESS` |
 
 #### VTL-E07-T001 · Calculate daily heart series and baselines
 
@@ -378,7 +378,7 @@ Distinguish sampled heart rate from Apple resting/walking summaries and fitness 
 | Acceptance | Calculations have documented units, source policy, minimum days and missing-data behavior. |
 | Tests | Use hand-calculated synthetic baselines, outliers, missing days, mixed-source samples and zero baseline spread. |
 | Documentation | Document formulas, inclusion windows and limits of inferred intensity. |
-| Status | `NOT_STARTED` |
+| Status | `COMPLETED` · Developer approved on 2026-12-09. |
 
 #### VTL-E07-T002 · Publish cardiovascular views
 

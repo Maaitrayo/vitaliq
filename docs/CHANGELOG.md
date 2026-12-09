@@ -364,3 +364,18 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-09 — Calculate daily heart series and baselines
+**Task:** Implement VTL-E07-T001 daily cardiovascular calculations.
+
+**Changed:**
+- `backend/app/analytics/heart.py` — Calculate per-source daily values, sample counts and prior-only baselines, match SDNN reference hours and expose recorded workout zone definitions.
+- `tests/analytics/test_heart.py` — Verify hand-calculated values, coverage edge cases and zone scope.
+- `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Document formulas, the Epic 6 merge and the results for T001 review.
+
+**Verification:** Eight focused tests passed. The full backend suite passed 70 tests with two skips.
+**Developer sign-off:** The developer approved VTL-E07-T001 on 2026-12-09.
+**Unchanged:** API, dashboard, ingestion and database schema.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

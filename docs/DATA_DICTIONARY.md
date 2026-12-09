@@ -153,6 +153,26 @@ The prefix column expands as Q = `HKQuantityTypeIdentifier`, C = `HKCategoryType
 
 Use offset-aware instants for joins and preserve source-local date semantics for summaries and sleep nights. An offset does not identify an IANA time zone. Distinguish a measured zero, an unsupported metric, a missing interval and a metric suppressed for inadequate coverage. Exact timestamps, GPS paths, ECG data, source labels and profile fields belong outside Git and external AI payloads.
 
+## Daily heart series and baselines · VTL-E07-T001
+
+Use one latest published canonical value per logical observation. Assign each observation to the day of its start time in the selected IANA time zone, matching the overview's date convention. Calculate a series for each stored source ID. Overlapping devices contribute to their own series. Each daily bucket reports the number of observations used, which describes sample support and can vary with wear time and sampling frequency.
+
+| Metric | Canonical unit | Daily calculation per source |
+|---|---|---|
+| Sampled heart rate | `count/min` | Arithmetic mean of samples. Each sample has equal weight. |
+| Resting heart rate | `count/min` | Median of Apple's reported resting summaries. |
+| Walking heart rate average | `count/min` | Median of Apple's reported walking summaries. |
+| Heart rate variability (SDNN) | `ms` | Median of reported SDNN values for each local clock hour. Each hour has its own daily series and comparison history. |
+| VO₂ max | `mL/min·kg` | Median of reported fitness estimates. Days without an estimate remain missing. |
+
+For day D, the reference interval is `[D − 28 calendar days, D)` in the selected zone. Supply that lookback before the first requested day. Include one daily aggregate per observed day for the same metric, source and, for SDNN, local hour. Repeated clock hours during a daylight-saving transition share a bucket. Missing hours have no aggregate. Same-hour matching controls for clock time. Activity, posture and measurement conditions can still differ.
+
+With at least seven observed prior days, the baseline center is the median of those daily aggregates. The median absolute deviation (MAD) is `median(|prior aggregate − center|)`. The standardized deviation is `(today − center) / (1.4826 × MAD)`. A zero MAD preserves the baseline median and leaves the deviation unavailable. With fewer than seven days, report the prior-day count and leave the baseline and deviation unavailable.
+
+For a source and hour seen during the requested range or lookback, emit every requested day and return a null value with a sample count of zero on a missing day. A previously observed series can have a baseline on a missing day. A metric with no observations in the requested range or lookback has no series. A measured zero remains a value.
+
+Workout zone groups retain their recorded attributes, units, boundaries and workout or activity scope. Sparse samples leave time in zone undetermined. Any later duration calculation requires recorded definitions and supported interval coverage.
+
 ## PostgreSQL storage contract · VTL-E02-T001
 
 Alembic revision `2a412d4bfa46` establishes the following contract on PostgreSQL 15 or later. Each table has a generated integer primary key. Fields are required unless described as optional.
