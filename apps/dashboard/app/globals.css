@@ -165,7 +165,8 @@ form .action {
   @apply grid min-w-0 max-w-full gap-1 text-sm font-semibold;
 }
 
-.coverage-date-field input {
+.coverage-date-field input,
+.coverage-date-field select {
   @apply min-h-11 min-w-0 max-w-full rounded-lg border border-muted bg-canvas px-3 text-ink;
 }
 
@@ -226,6 +227,100 @@ form .action {
 
 .report-counts dt::first-letter {
   text-transform: uppercase;
+}
+
+.heart-layout {
+  @apply grid min-w-0 items-start gap-4;
+  grid-template-areas: "trend" "snapshot" "workout";
+}
+
+.heart-layout > [data-slot="card"],
+.heart-overview[data-slot="card"] {
+  @apply min-w-0 max-w-none;
+}
+
+.heart-layout > :nth-child(1) { grid-area: trend; }
+.heart-layout > :nth-child(2) { grid-area: snapshot; }
+.heart-layout > :nth-child(3) { grid-area: workout; }
+
+.heart-overview[data-slot="card"] { @apply md:col-span-2; }
+
+.heart-snapshot {
+  @apply divide-y divide-border;
+}
+
+.heart-snapshot > div {
+  @apply space-y-2 py-3 first:pt-0;
+}
+
+.heart-overview .heart-snapshot {
+  @apply md:grid md:grid-cols-2 md:gap-x-6 md:divide-y-0;
+}
+
+.heart-overview .heart-snapshot > div {
+  @apply md:border-t md:border-border md:pt-3;
+}
+
+.heart-snapshot dt,
+.heart-subheading {
+  @apply font-semibold text-ink;
+}
+
+.heart-snapshot dd,
+.heart-subheading span {
+  @apply text-sm leading-relaxed text-muted;
+}
+
+.heart-reading {
+  @apply flex flex-wrap items-baseline gap-x-2;
+}
+
+.heart-reading strong {
+  @apply text-lg font-semibold tabular-nums text-accent;
+}
+
+.heart-chart {
+  @apply mt-4 h-56 min-w-0 sm:h-64;
+}
+
+.heart-legend {
+  @apply flex flex-wrap gap-4 text-sm text-muted;
+}
+
+.heart-legend span {
+  @apply inline-flex items-center gap-2;
+}
+
+.heart-legend span::before {
+  @apply w-4 border-t-2 border-accent content-[''];
+}
+
+.heart-legend span + span::before {
+  @apply border-dashed border-caution;
+}
+
+.heart-details {
+  @apply mt-3 border-t border-border;
+}
+
+.heart-details summary {
+  @apply min-h-11 cursor-pointer py-3 font-semibold;
+}
+
+.heart-zone-group,
+.heart-zone-list {
+  @apply my-3;
+}
+
+.heart-zone-list {
+  @apply list-disc space-y-1 pl-5 text-sm text-muted;
+}
+
+@media (min-width: 56rem) {
+  .heart-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-areas: "trend snapshot" "workout workout";
+  }
 }
 
 .skip-link {

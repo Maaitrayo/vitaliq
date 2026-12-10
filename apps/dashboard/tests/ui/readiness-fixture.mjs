@@ -1,9 +1,17 @@
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
 
 let mode = "ready";
 const waiting = new Set();
 let scenario = "empty";
 const scenarios = new Set(["empty", "processing", "staged", "successful", "failed", "unavailable", "coverage-error", "historical"]);
+const heart = JSON.parse(readFileSync(new URL("../../../../tests/fixtures/heart.json", import.meta.url), "utf8"));
+const kolkataDate = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: "Asia/Kolkata" });
+const kolkataHour = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", timeZone: "Asia/Kolkata" });
+const heartUnits = {
+  HeartRate: "count/min", RestingHeartRate: "count/min", WalkingHeartRateAverage: "count/min",
+  HeartRateVariabilitySDNN: "ms", VO2Max: "mL/min·kg",
+};
 const metrics = {
   HKQuantityTypeIdentifierHeartRate: ["decimal", "count/min", 5, 8],
   HKCategoryTypeIdentifierSleepAnalysis: ["category", null, 0, 2],
@@ -21,9 +29,9 @@ function sendReadiness(response) {
 }
 
 function timestamp(dayOffset, minute) {
-  const date = new Date();
-  date.setDate(date.getDate() + dayOffset);
-  date.setHours(0, minute, 0, 0);
+  const date = new Date(`${kolkataDate.format(new Date())}T00:00:00+05:30`);
+  date.setUTCDate(date.getUTCDate() + dayOffset);
+  date.setUTCMinutes(date.getUTCMinutes() + minute);
   return date.toISOString();
 }
 
@@ -100,8 +108,7 @@ function sendCoverage(response, url) {
     return;
   }
 
-  const now = new Date();
-  const yesterday = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - 1)).toISOString().slice(0, 10);
+  const yesterday = kolkataDate.format(new Date(timestamp(-1, 0)));
   const noSamples = scenario === "empty" || (scenario === "historical" && startDate !== yesterday);
   sendJson(response, 200, {
     window: { start_date: startDate, end_date: endDate, timezone: zone },
@@ -114,6 +121,61 @@ function sendCoverage(response, url) {
           null_reason: samples === 0 ? "no_observations" : null }],
       };
     }),
+  });
+}
+
+function offsetDate(day, count) {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
+}
+
+function heartFixtureDays(metric) {
+  return heart.expected_points.filter((point) => point.metric === metric).flatMap(({ metric, ...expected }) => {
+    const days = [];
+    for (let date = heart.window.start_date; date < heart.window.end_date; date = offsetDate(date, 1)) {
+      const observations = heart.observations.filter(([kind, time, source]) => kind === metric &&
+        source === expected.source_id && kolkataDate.format(new Date(time)) === date &&
+        (expected.local_hour === null || Number(kolkataHour.format(new Date(time))) === expected.local_hour));
+      // The fixture supplies exact selected-day outputs. Earlier sparse points support the trend UI checks.
+      const value = date === heart.date ? expected.value : observations[0]?.[3] ?? null;
+      const point = {
+        ...expected, value, date, sample_count: date === heart.date ? expected.sample_count : observations.length,
+        baseline_start: offsetDate(date, -28), baseline_days: date === heart.date ? expected.baseline_days : 0,
+        baseline_median: date === heart.date ? expected.baseline_median : null,
+        baseline_mad: date === heart.date ? expected.baseline_mad : null,
+        standardized_deviation: null, null_reason: value === null ? "no_observations" : null,
+        deviation_null_reason: value === null ? "no_observations" : "insufficient_history",
+      };
+      days.push(point);
+    }
+    return days;
+  });
+}
+
+function sendHeart(response, url) {
+  const window = Object.fromEntries(url.searchParams);
+  if (window.timezone !== "Asia/Kolkata") {
+    sendJson(response, 422, { detail: "Invalid synthetic reporting zone" });
+    return;
+  }
+  if (window.end_date === "2026-12-07") {
+    sendJson(response, 503, { detail: "private-fixture-export.xml" });
+    return;
+  }
+  const hasData = window.start_date === heart.window.start_date &&
+    window.end_date === heart.window.end_date;
+  sendJson(response, 200, {
+    window,
+    metrics: Object.entries(heartUnits).map(([name, unit]) => ({
+      metric: { id: `HKQuantityTypeIdentifier${name}`, unit, value_kind: "decimal" },
+      days: hasData ? heartFixtureDays(name) : [],
+    })),
+    workouts: hasData ? [heart.expected_workout, {
+      ...heart.expected_workout, id: 2, running_heart_rate: [],
+      zone_groups: [{ activity_position: null, covered_seconds: null, scope_seconds: null, zones: [],
+        reason: "insufficient_interval_coverage" }],
+    }] : [],
   });
 }
 
@@ -150,7 +212,11 @@ createServer((request, response) => {
       return;
     }
   }
-  if (url.pathname === "/api/v1/overview" || url.pathname === "/imports" || url.pathname.startsWith("/imports/")) {
+  if (url.pathname === "/api/v1/heart") {
+    sendHeart(response, url);
+    return;
+  }
+  if (["/api/v1/overview", "/imports"].includes(url.pathname) || url.pathname.startsWith("/imports/")) {
     if (scenario === "unavailable") sendJson(response, 503, { detail: "private-fixture-export.xml" });
     else if (url.pathname === "/api/v1/overview") sendCoverage(response, url);
     else sendImports(response, url);

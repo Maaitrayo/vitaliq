@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, ArrowUpRight, Database, RefreshCw } from "lucide-react";
+import { Activity, ArrowUpRight, Database, HeartPulse, RefreshCw } from "lucide-react";
 import { ImportStatus } from "../components/import-status";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
-import { getDailyCoverage, getImportHistory } from "../lib/backend-api";
+import { getDailyCoverage, getHeartReport, getImportHistory } from "../lib/backend-api";
 import { formatCalendarDate, formatImportTime, localDay, selectLocalDay } from "../lib/local-day";
+import { HeartSnapshot } from "./heart/heart-metrics";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -15,7 +16,7 @@ export default async function OverviewPage({ searchParams }: {
   const today = localDay();
   const selection = selectLocalDay(date, today);
   const day = selection ?? today;
-  const [history, coverage] = await Promise.all([getImportHistory(), getDailyCoverage(day)]);
+  const [history, coverage, heart] = await Promise.all([getImportHistory(), getDailyCoverage(day), getHeartReport(day)]);
   const latest = history.kind === "ok" ? history.data.latest_attempt : null;
   const publication = history.kind === "ok" ? history.data.latest_successful_import : null;
   const stale = publication && localDay(new Date(publication.finished_at)).date < today.date;
@@ -52,7 +53,7 @@ export default async function OverviewPage({ searchParams }: {
                         <ImportStatus attempt={latest.attempt} phase={latest.phase} awaitingPublication />
                         <p className="message">
                           Run #{latest.run_id} · {latest.phase}<br />
-                          Started <time dateTime={latest.attempt.started_at}>{formatImportTime(latest.attempt.started_at)}</time>
+                          Started <time dateTime={latest.attempt.started_at}>{formatImportTime(latest.attempt.started_at, today.timeZone)}</time>
                         </p>
                         {latest.run_id !== publication?.run_id && (
                           <Link className="text-action" href={`/data-management/imports/${latest.run_id}`} prefetch={false}>
@@ -69,7 +70,7 @@ export default async function OverviewPage({ searchParams }: {
                     {publication ? (
                       <>
                         <p className="message">
-                          <time dateTime={publication.finished_at}>{formatImportTime(publication.finished_at)}</time>
+                          <time dateTime={publication.finished_at}>{formatImportTime(publication.finished_at, today.timeZone)}</time>
                           {stale && <span className="stale-label"> · Stale</span>}
                         </p>
                         <Link className="text-action" href={`/data-management/imports/${publication.run_id}`} prefetch={false}>
@@ -111,6 +112,18 @@ export default async function OverviewPage({ searchParams }: {
                 ))}
               </dl>
             )}
+          </CardContent>
+        </Card>
+        <Card className="heart-overview">
+          <CardHeader>
+            <span className="panel-icon" aria-hidden="true"><HeartPulse size={22} /></span>
+            <CardTitle>Cardiovascular</CardTitle>
+            <CardDescription>{formatCalendarDate(day.date)} · {day.timeZone}. Daily values derived from published samples and Apple summaries.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {heart.kind === "ok" ? <HeartSnapshot report={heart.data} date={day.date} />
+              : <p className="message">Cardiovascular data is unavailable.</p>}
+            <Link className="text-action" href={`/heart?date=${day.date}`} prefetch={false}>View heart trends</Link>
           </CardContent>
         </Card>
       </div>

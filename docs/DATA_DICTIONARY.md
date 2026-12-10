@@ -173,6 +173,14 @@ For a source and hour seen during the requested range or lookback, emit every re
 
 Workout zone groups retain their recorded attributes, units, boundaries and workout or activity scope. Sparse samples leave time in zone undetermined. Any later duration calculation requires recorded definitions and supported interval coverage.
 
+### Cardiovascular report · VTL-E07-T002
+
+`GET /api/v1/heart` accepts an inclusive start date, an exclusive end date and `timezone=Asia/Kolkata`. Its response includes the requested dates and canonical units. Daily series read the latest published revision of each observation in one PostgreSQL snapshot. Source IDs stay separate and the API omits stored source names. The dashboard requests 28 days ending on the selected date. Each daily point has its own prior-only reference period, with the first day requiring up to 28 additional days of source observations.
+
+Workout coverage includes workouts whose start falls in the reporting window. An explicit heart rate zone group must have a `count/min` unit and contiguous, ordered boundaries. The first zone can omit its lower bound and the last zone can omit its upper bound. Published durations use seconds, converted from recorded seconds or minutes. The total must be positive and within the recorded scope duration and workout elapsed time. A supported group can cover only part of its scope. Uncovered time has no zone assignment. Unsupported definitions or coverage carry a reason and omit durations. Separate groups keep their workout or activity scope and remain independent.
+
+Running heart rate is the mean of explicitly linked published heart rate samples, grouped by source. A sample must start inside the run and the report period, and end within the run. The count describes the linked samples used. This result depends on the source export preserving workout associations.
+
 ## PostgreSQL storage contract · VTL-E02-T001
 
 Alembic revision `2a412d4bfa46` establishes the following contract on PostgreSQL 15 or later. Each table has a generated integer primary key. Fields are required unless described as optional.

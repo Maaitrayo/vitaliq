@@ -379,3 +379,19 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-10 — Publish cardiovascular views
+**Task:** Implement VTL-E07-T002 so Heart and Overview agree on daily values and coverage.
+
+**Changed:**
+- `backend/app/api/metrics.py`, `backend/app/schemas/metrics.py` and `backend/app/services/metrics.py` — Publish private cardiovascular series, reference periods and supported workout coverage from the latest revisions.
+- `apps/dashboard/app/heart/` and the Overview page — Add date-linked trends and daily readings with separate sources and fixed `Asia/Kolkata` reporting.
+- `tests/fixtures/heart.json`, API tests and browser tests — Cross-check both views against the same synthetic measurements and workout coverage.
+- `docs/DASHBOARD_DESIGN.md`, `docs/DATA_DICTIONARY.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Document reporting windows, metric limits and verification.
+
+**Verification:** The backend suite passed 72 tests with two existing skips. The production dashboard build and all 19 Playwright checks passed. Two read-only windows against locally published data returned HTTP 200 within the database timeout.
+**Developer sign-off:** The developer approved VTL-E07-T002 on 2026-12-10.
+**Unchanged:** Ingestion and database schema.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

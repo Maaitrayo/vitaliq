@@ -117,7 +117,7 @@ test("coverage defaults to today and keeps a historical date across refresh", as
   await useScenario(request, "historical");
   const now = new Date();
   const today = localDay(now).date;
-  const yesterday = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)).date;
+  const yesterday = localDay(new Date(now.getTime() - 86400000)).date;
   await page.goto("/");
   const picker = page.getByLabel("Coverage date");
   await expect(picker).toHaveValue(today);
@@ -144,9 +144,10 @@ test("coverage defaults to today and keeps a historical date across refresh", as
 });
 
 test("local-day windows roll across years and reject invalid calendar dates", () => {
-  const today = localDay(new Date(2026, 11, 31, 23, 30));
+  const today = localDay(new Date("2026-12-31T18:00:00Z"));
   expect(today.date).toBe("2026-12-31");
   expect(today.nextDate).toBe("2027-01-01");
+  expect(localDay(new Date("2026-12-31T18:30:00Z")).date).toBe("2027-01-01");
   expect(selectLocalDay("2024-02-29", today)).toEqual({ date: "2024-02-29", nextDate: "2024-03-01", timeZone: today.timeZone });
   for (const invalid of ["2024-02-30", "2027-01-01", "0000-01-01", ["2024-02-29"]]) {
     expect(selectLocalDay(invalid, today)).toBeNull();
