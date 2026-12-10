@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Database, LayoutDashboard } from "lucide-react";
+import { Database, HeartPulse, LayoutDashboard } from "lucide-react";
 
 const pages = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/data-management", label: "Data management", icon: Database },
+  { href: "/heart", label: "Heart", icon: HeartPulse },
 ];
 
 export function AppNavigation() {

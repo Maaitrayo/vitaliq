@@ -1,7 +1,10 @@
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
+
+from backend.app.analytics.heart import HeartDay
 
 
 HEART_RATE_EXAMPLE = {
@@ -67,3 +70,42 @@ class Overview(BaseModel):
 
     window: DateWindow
     metrics: list[MetricCoverage]
+
+
+class HeartSeries(BaseModel):
+    metric: Metric
+    days: list[HeartDay]
+
+
+class WorkoutHeartRate(BaseModel):
+    source_id: int
+    value: Decimal
+    sample_count: int
+
+
+class HeartZone(BaseModel):
+    minimum: Decimal | None
+    maximum: Decimal | None
+    seconds: Decimal
+
+
+class HeartZoneGroup(BaseModel):
+    activity_position: int | None
+    zones: list[HeartZone]
+    covered_seconds: Decimal | None = None
+    scope_seconds: Decimal | None = None
+    reason: Literal["invalid_zone_definition", "insufficient_interval_coverage"] | None = None
+
+
+class WorkoutHeartCoverage(BaseModel):
+    id: int
+    date: date
+    activity_type: str
+    running_heart_rate: list[WorkoutHeartRate]
+    zone_groups: list[HeartZoneGroup]
+
+
+class HeartReport(BaseModel):
+    window: DateWindow
+    metrics: list[HeartSeries]
+    workouts: list[WorkoutHeartCoverage]

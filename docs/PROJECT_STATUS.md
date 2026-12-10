@@ -1,21 +1,15 @@
 # VITALIQ project status
 
-**2026-12-09 · Responsive overview and design system · 47.1% approved**
+**2026-12-10 · Heart and cardiovascular analytics · 52.9% approved**
 
 | Item | Current state |
 |---|---|
-| Active epic | VTL-E06 is READY_FOR_APPROVAL on `epic/vtl-e06-dashboard-foundation`. |
-| Active task | None. Both VTL-E06 tasks are COMPLETED. |
-| Completed epics | 5 of 14 |
-| Task review | The developer signed off on both VTL-E06 tasks on 2026-12-09. |
-| Remaining epics | VTL-E06 through VTL-E14. VTL-E07 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
-| Last completed milestone | VTL-E05 merged into `main` in PR #5 at `d7eb664`. |
-| T001 verification | Alembic identified one head (`2a412d4bfa46`) and rendered upgrade and downgrade SQL. Migration replay, model parity and synthetic constraint checks passed on a temporary PostgreSQL 18 cluster and on the local `vitaliq_test` database in a disposable schema |
-| Local database connectivity | After an initial authentication failure, both `vitaliq` and `vitaliq_test` accepted the configured app credentials on port 5432. The cause of the first failure was unconfirmed |
-| T002 verification | Seven API and storage tests passed. Uvicorn on loopback returned liveness 200 and readiness 503 before migration. Readiness returned 200 against a disposable PostgreSQL test schema at head. The developer applied the baseline to the local app database, confirmed readiness 200, and approved T002 |
-| Intake prerequisite | Both expanded exports are in `data/inbox/apple-health/`. Primary XML sizes are 601,666,490 bytes in `apple_health_export_051226` and 607,847,280 bytes in `apple_health_export_081226`. |
-| T002 benchmark | 283.92 s elapsed, 92.9 MiB peak importer working set, and 836.1 MiB staging relation growth. |
-| Next action | Open the Epic 6 PR for review and merge before starting Epic 7. |
+| Active epic | VTL-E07 is READY_FOR_APPROVAL on `epic/vtl-e07-heart`. |
+| Task status | VTL-E07-T001 and VTL-E07-T002 are COMPLETED. |
+| Completed epics | 6 of 14 |
+| Remaining epics | VTL-E07 through VTL-E14. VTL-E08 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
+| Last completed milestone | VTL-E06 merged into `main` in PR #6 at `fe6e15d`. |
+| Next action | Open the Epic 7 PR for review and merge before starting Epic 8. |
 
 ## Epic 2 implementation report
 
@@ -58,11 +52,21 @@
 - **Read-only local check** — The iPhone WebKit profile opened the Overview, followed the last successful report, and returned to Data Management. Today’s coverage, staged counts, history and readiness rendered against the local FastAPI service and PostgreSQL. The check used existing imports and recorded only pass/fail outcomes.
 - **Historical coverage** — The production build and all 13 Playwright tests passed after adding the date picker. Checks covered the default date, previous-day samples, selection across refresh and reload, and invalid dates. A read-only iPhone WebKit check against the local database confirmed that today had no samples, December 8, 2026 displayed published coverage, and refreshing kept December 8 selected.
 - **Developer sign-off** — The developer checked published coverage on several historical dates and confirmed the default date correctly showed no observations. The developer approved T002 on 2026-12-09.
-- **Review and merge** — Epic 6 is ready for approval. The PR from `epic/vtl-e06-dashboard-foundation` to `main` is pending. Physical iOS device verification remains in the release acceptance plan.
+- **Review and merge** — PR #6 merged Epic 6 into `main` at `fe6e15d`. Physical iOS device verification remains in the release acceptance plan.
+
+## Epic 7 implementation report
+
+- **VTL-E07-T001** — The developer approved the plan and authorized test execution. The calculation uses the selected time zone, keeps stored sources separate, and matches SDNN history by local hour. The [data dictionary](DATA_DICTIONARY.md#daily-heart-series-and-baselines--vtl-e07-t001) records the units, formulas and coverage rules.
+- **Verification** — All 8 synthetic heart tests passed, including the 28-day cutoff, exclusion of current and future values, outliers, missing days, mixed sources, zero baseline spread, local date assignment and workout zone scope. The full backend suite passed 70 tests with 2 skips for the opt-in export benchmark and Windows symlink permissions. A writable temporary directory and disabled pytest cache resolved a workspace cache warning.
+- **Developer sign-off** — The developer approved VTL-E07-T001 on 2026-12-09. The developer confirmed separate source series and fixed `Asia/Kolkata` reporting for the heart and overview views in VTL-E07-T002.
+- **VTL-E07-T002** — The Heart page and cardiovascular overview use the same private API, source series and `Asia/Kolkata` reporting dates. Trend details show the prior reference period and missing observations. Workout details report supported recorded zone time and the sample count for linked running heart rate.
+- **Backend verification** — The full suite passed 72 tests with two existing skips. Initial checks on published data hit the two-second statement timeout. The latest-revision query now uses a lateral lookup per filtered observation. The two retested local windows returned HTTP 200 in 1.36 and 0.87 seconds, and one window exercised both supported and insufficient zone coverage. The local checks recorded timings and aggregate status only.
+- **Dashboard verification** — The production build and all 19 Playwright checks passed. Desktop Chromium and the iPhone and iPad WebKit profiles verified date navigation, matching values and reference windows, sparse fitness data, workout coverage, service failure and narrow layouts. The cross-view check used the same synthetic fixture as the backend contract tests. Physical-device checks remain in the release acceptance plan.
+- **Developer sign-off** — The developer approved VTL-E07-T002 on 2026-12-10. Both tasks are complete. Epic review and the pull request from `epic/vtl-e07-heart` to `main` are pending.
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **16 / 34 × 100 = 47.1%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **18 / 34 × 100 = 52.9%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

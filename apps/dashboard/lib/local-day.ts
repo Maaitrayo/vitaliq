@@ -1,16 +1,17 @@
 export type LocalDay = { date: string; nextDate: string; timeZone: string };
 
-export function localDay(now = new Date()): LocalDay {
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const date = now.getDate();
+const reportingTimeZone = "Asia/Kolkata";
+const reportingDate = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: reportingTimeZone });
 
-  // Use UTC for calendar arithmetic so DST cannot change the date boundary.
-  return {
-    date: new Date(Date.UTC(year, month, date)).toISOString().slice(0, 10),
-    nextDate: new Date(Date.UTC(year, month, date + 1)).toISOString().slice(0, 10),
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-  };
+export function localDay(now = new Date()): LocalDay {
+  const date = reportingDate.format(now);
+  return { date, nextDate: shiftCalendarDate(date, 1), timeZone: reportingTimeZone };
+}
+
+export function shiftCalendarDate(value: string, days: number) {
+  const date = new Date(`${value}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
 }
 
 export function selectLocalDay(value: string | string[] | undefined, today: LocalDay): LocalDay | null {
@@ -21,17 +22,20 @@ export function selectLocalDay(value: string | string[] | undefined, today: Loca
   const date = new Date(`${value}T00:00:00Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return null;
 
-  date.setUTCDate(date.getUTCDate() + 1);
-  return { date: value, nextDate: date.toISOString().slice(0, 10), timeZone: today.timeZone };
+  return { date: value, nextDate: shiftCalendarDate(value, 1), timeZone: today.timeZone };
 }
 
 const calendarDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
 const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const reportingDateTime = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium", timeStyle: "short", timeZone: reportingTimeZone,
+});
 
 export function formatCalendarDate(date: string) {
   return calendarDate.format(new Date(`${date}T00:00:00Z`));
 }
 
-export function formatImportTime(timestamp: string) {
-  return dateTime.format(new Date(timestamp));
+export function formatImportTime(timestamp: string, timeZone?: string) {
+  const formatter = timeZone === reportingTimeZone ? reportingDateTime : dateTime;
+  return formatter.format(new Date(timestamp));
 }

@@ -1,12 +1,14 @@
 import json
+from copy import deepcopy
 from datetime import UTC, date, datetime
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import insert, text
 
 from backend.app import main
-from backend.app.models import Observation, ObservationRevision, Source
+from backend.app.models import Observation, ObservationRevision, Source, Workout, WorkoutChild
 from backend.app.schemas.metrics import DateWindow
 from backend.app.services import metrics
 from test_export_intake import staging_engine
@@ -16,6 +18,7 @@ HEART = "HKQuantityTypeIdentifierHeartRate"
 DISTANCE = "HKQuantityTypeIdentifierDistanceWalkingRunning"
 OBSERVATIONS = f"/api/v1/metrics/{HEART}/observations"
 PERIOD = {"start_date": "2026-03-07", "end_date": "2026-03-10", "timezone": "America/New_York"}
+HEART_FIXTURE = json.loads((Path(__file__).with_name("fixtures") / "heart.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture
@@ -49,6 +52,85 @@ def test_empty_catalog_coverage_and_invalid_parameters(client):
     assert client.get("/api/v1/overview", params={
         **PERIOD, "metric_id": [HEART] * 9,
     }).status_code == 422
+
+
+def test_heart_report_matches_dashboard_fixture(client, staging_engine):
+    fixture = HEART_FIXTURE
+    date_start = datetime.fromisoformat("2026-12-08T03:00:00Z")
+    date_end = datetime.fromisoformat("2026-12-08T03:10:00Z")
+    with staging_engine.begin() as connection:
+        connection.execute(insert(Source), [
+            {"id": i, "name": f"private-fixture-source-{i}", "identity_key": f"{i:064x}"}
+            for i in (1, 2)
+        ])
+        for workout_id, duration in ((1, "10"), (2, "1"), (3, "10")):
+            connection.execute(insert(Workout).values(
+                id=workout_id, source_id=1, identity_key=f"{workout_id:064x}",
+                start_at=date_start, end_at=date_end, start_offset_minutes=330, end_offset_minutes=330,
+                activity_type="HKWorkoutActivityTypeRunning", duration=duration, duration_unit="min",
+            ))
+            definition = deepcopy(fixture["zone_definition"])
+            if workout_id == 3:
+                definition["children"][1]["attributes"]["minimum"] = "130"
+                definition = {"attributes": {"duration": "10", "durationUnit": "min"},
+                              "children": [{"kind": "WorkoutZoneGroup", **definition}]}
+            connection.execute(insert(WorkoutChild).values(
+                workout_id=workout_id, kind="WorkoutActivity" if workout_id == 3 else "WorkoutZoneGroup",
+                position=1, details=definition,
+            ))
+
+        for observation_id, (metric, timestamp, source, value, *workout) in enumerate(fixture["observations"], 1):
+            moment = datetime.fromisoformat(timestamp)
+            metric_id = f"HKQuantityTypeIdentifier{metric}"
+            connection.execute(insert(Observation).values(
+                id=observation_id, source_id=source, identity_key=f"{observation_id:064x}", metric_type=metric_id,
+                start_at=moment, end_at=moment, start_offset_minutes=330, end_offset_minutes=330,
+                workout_id=workout[0] if workout else None,
+            ))
+            # Each older revision would skew the dashboard value and sample count if read.
+            for revision, sample in ((1, "999"), (2, value)):
+                connection.execute(insert(ObservationRevision).values(
+                    observation_id=observation_id, revision_number=revision,
+                    content_key=f"{observation_id * 2 + revision:064x}", value=sample,
+                    unit=metrics.METRICS[metric_id].unit, details={"canonical_value": sample},
+                ))
+
+    response = client.get("/api/v1/heart", params=fixture["window"])
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert "private-fixture" not in response.text
+    report = response.json()
+    assert report["window"] == fixture["window"]
+    entries = {entry["metric"]["id"]: entry for entry in report["metrics"]}
+    for expected in fixture["expected_points"]:
+        expected = expected.copy()
+        entry = entries[f"HKQuantityTypeIdentifier{expected.pop('metric')}"]
+        point, = [p for p in entry["days"] if p["date"] == fixture["date"] and
+                  p["source_id"] == expected["source_id"] and p["local_hour"] == expected["local_hour"]]
+        assert {key: point[key] for key in expected} == expected
+        assert point["baseline_start"] == "2026-11-10"
+    heart, = [p for p in entries[HEART]["days"] if p["date"] == fixture["date"]]
+    assert (heart["value"], heart["sample_count"]) == ("152", 3)
+    first, over_scope, invalid = report["workouts"]
+    assert first == fixture["expected_workout"]
+    assert over_scope["running_heart_rate"] == []
+    assert over_scope["zone_groups"][0]["reason"] == "insufficient_interval_coverage"
+    assert over_scope["zone_groups"][0]["zones"] == []
+    assert invalid["zone_groups"][0]["reason"] == "invalid_zone_definition"
+    assert invalid["zone_groups"][0]["activity_position"] == 1
+
+
+def test_heart_report_empty_and_validates_window(client):
+    window = HEART_FIXTURE["window"]
+    response = client.get("/api/v1/heart", params=window)
+    assert response.status_code == 200
+    assert len(response.json()["metrics"]) == 5
+    assert all(not entry["days"] for entry in response.json()["metrics"])
+    assert response.json()["workouts"] == []
+    for invalid in ({"timezone": "UTC"}, {"start_date": "2026-11-01"}):
+        response = client.get("/api/v1/heart", params={**window, **invalid})
+        assert response.status_code == 422
+        assert response.headers["cache-control"] == "no-store"
 
 
 def test_page_ties_latest_revision_and_local_day_boundaries(client, staging_engine):

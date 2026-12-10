@@ -4,11 +4,12 @@
 
 | Route | Purpose |
 |---|---|
-| `/` | Morning overview with daily sample availability, the latest import attempt and the last successful report. Use `?date=YYYY-MM-DD` to reopen a selected day. |
+| `/` | Morning overview with daily sample availability, cardiovascular values by source, the latest import attempt and the last successful report. Use `?date=YYYY-MM-DD` to reopen a selected day. |
+| `/heart` | Daily cardiovascular values, a 28-day trend ending on the selected date and workout heart rate coverage. Use the metric and source controls to inspect a series. |
 | `/data-management` | Local service readiness and paginated import history. Check again refreshes the current history page. |
 | `/data-management/imports/[runId]` | Staged category counts, promotion results and sanitized validation issues for a run. |
 
-The Next.js server calls FastAPI at `127.0.0.1:8000` using `/ready`, `/imports`, `/imports/{runId}` and `/api/v1/overview`. Set `VITALIQ_API_PORT` in the dashboard process environment if FastAPI uses a different loopback port. Readiness, history and coverage requests each have a five-second timeout. Report details have a 15-second timeout to allow for the API’s staged-count query. The dashboard requests data on demand with `no-store` and sends private, non-cacheable responses.
+The Next.js server calls FastAPI at `127.0.0.1:8000` using `/ready`, `/imports`, `/imports/{runId}`, `/api/v1/overview` and `/api/v1/heart`. Set `VITALIQ_API_PORT` in the dashboard process environment if FastAPI uses a different loopback port. Readiness, history and analytics requests each have a five-second timeout. Import report details have a 15-second timeout for the API’s staged-count query. The dashboard requests data on demand with `no-store` and sends private, non-cacheable responses.
 
 ## Morning workflow
 
@@ -16,7 +17,11 @@ The Next.js server calls FastAPI at `127.0.0.1:8000` using `/ready`, `/imports`,
 2. Open **Overview**. **Latest attempt** shows processing, staged and awaiting publication, published, or failed. **Last successful import** shows when the last publication finished and links to its report. That link stays available while a newer run processes or fails.
 3. Overview starts with today’s coverage. To see earlier published data, choose a **Coverage date** and select **View date**. **Refresh overview** reloads the selected date and the latest import status. Open **Data Management** to browse older runs and review staged counts, promotion results and validation issues.
 
-**Stale** means the last successful publication finished before today in the laptop’s time zone. The coverage card lists published sample counts for heart rate, sleep and steps on the selected local date. It groups observations by their local start date and counts samples across sources. **No observations** means there are no samples for that metric on the selected date. **Coverage is unavailable** means the API could not supply the coverage result. The selected date filters coverage. Latest attempt and publication freshness continue to reflect current import status.
+**Stale** means the last successful publication finished before today in `Asia/Kolkata`. The coverage card lists published sample counts for heart rate, sleep and steps on the selected reporting date. It groups observations by their start date in that zone and counts samples across sources. **No observations** means the metric has no samples for that date. **Coverage is unavailable** means the API could not supply the coverage result. Latest attempt and publication freshness reflect current import status.
+
+Open **View heart trends** to carry the selected date from Overview to Heart. Both cardiovascular views use `Asia/Kolkata` and the same reporting window. They show the daily value, source, sample count and prior reference period for sampled heart rate, resting heart rate, walking heart rate, SDNN and VO₂ max. The trend chart leaves gaps where daily observations are missing. Its daily values and reference periods are also available as text. For SDNN, each selectable series represents one source and local hour. See the [metric definitions](DATA_DICTIONARY.md#daily-heart-series-and-baselines--vtl-e07-t001) for input provenance, aggregation and baseline limits.
+
+Workout coverage lists reported zone durations only when the recorded definitions, units and durations support them. The total beside each group describes recorded coverage of the workout or activity. Running heart rate shows the mean and count of published samples linked to that workout and falling inside the reporting window. Each missing result has a reason in the workout details.
 
 ## Design tokens
 
@@ -53,7 +58,7 @@ npm ci
 npm run dev
 ```
 
-In the dashboard directory, build and test against a synthetic loopback service. Playwright starts its own production server. It covers the morning workflow in Chromium and exercises the shell on desktop Chromium and iPhone and iPad profiles in WebKit.
+In the dashboard directory, build and test against a synthetic loopback service. Playwright starts its own production server. It covers the morning workflow in Chromium and exercises navigation and cardiovascular views on desktop Chromium and iPhone and iPad profiles in WebKit.
 
 ```powershell
 npx playwright install chromium webkit

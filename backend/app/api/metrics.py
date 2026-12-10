@@ -6,7 +6,7 @@ from pydantic import AwareDatetime
 
 from backend.app.api.read_route import PrivateReadRoute
 from backend.app.schemas.metrics import (
-    DateWindow, Metric, ObservationCursor, ObservationPage, Overview, Sample,
+    DateWindow, HeartReport, Metric, ObservationCursor, ObservationPage, Overview, Sample,
 )
 from backend.app.services import metrics
 
@@ -93,3 +93,13 @@ def overview(
         rows = session.execute(metrics.daily_counts(metric_ids, bounds, window.timezone))
         coverage = metrics.coverage(metric_ids, window, rows)
     return Overview(window=window, metrics=coverage)
+
+
+@router.get("/heart", description="Daily cardiovascular series and recorded workout coverage in Asia/Kolkata.")
+def heart(request: Request, period: Annotated[Period, Depends(request_window)]) -> HeartReport:
+    window, bounds = period
+    if window.timezone != metrics.REPORT_TIME_ZONE:
+        raise bad_request("Heart reporting uses Asia/Kolkata")
+    with request.app.state.sessions.begin() as session:
+        session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+        return metrics.heart_report(session, window, bounds)

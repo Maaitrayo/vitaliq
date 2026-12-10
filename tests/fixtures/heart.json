@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-08",
+  "window": {"start_date": "2026-11-11", "end_date": "2026-12-09", "timezone": "Asia/Kolkata"},
+  "observations": [
+    ["RestingHeartRate", "2026-11-28T01:00:00Z", 1, "54"],
+    ["RestingHeartRate", "2026-11-29T01:00:00Z", 1, "55"],
+    ["RestingHeartRate", "2026-11-30T01:00:00Z", 1, "56"],
+    ["RestingHeartRate", "2026-12-01T01:00:00Z", 1, "57"],
+    ["RestingHeartRate", "2026-12-02T01:00:00Z", 1, "58"],
+    ["RestingHeartRate", "2026-12-03T01:00:00Z", 1, "59"],
+    ["RestingHeartRate", "2026-12-04T01:00:00Z", 1, "60"],
+    ["RestingHeartRate", "2026-12-07T20:00:00Z", 1, "63"],
+    ["RestingHeartRate", "2026-12-08T01:00:00Z", 1, "65"],
+    ["RestingHeartRate", "2026-12-08T02:00:00Z", 2, "72"],
+    ["WalkingHeartRateAverage", "2026-12-08T03:00:00Z", 1, "83"],
+    ["HeartRateVariabilitySDNN", "2026-12-08T01:05:00Z", 1, "40"],
+    ["HeartRateVariabilitySDNN", "2026-12-08T02:00:00Z", 1, "52"],
+    ["VO2Max", "2026-12-01T03:00:00Z", 1, "43.5"],
+    ["HeartRate", "2026-12-08T03:05:00Z", 1, "126", 1],
+    ["HeartRate", "2026-12-08T03:06:00Z", 1, "130", 1],
+    ["HeartRate", "2026-12-08T03:20:00Z", 1, "200"],
+    ["HeartRate", "2026-12-08T18:30:00Z", 1, "220"]
+  ],
+  "expected_points": [
+    {"metric": "HeartRate", "source_id": 1, "local_hour": null, "value": "152", "sample_count": 3, "baseline_days": 0, "baseline_median": null, "baseline_mad": null},
+    {"metric": "RestingHeartRate", "source_id": 1, "local_hour": null, "value": "64", "sample_count": 2, "baseline_days": 7, "baseline_median": "57", "baseline_mad": "2"},
+    {"metric": "RestingHeartRate", "source_id": 2, "local_hour": null, "value": "72", "sample_count": 1, "baseline_days": 0, "baseline_median": null, "baseline_mad": null},
+    {"metric": "WalkingHeartRateAverage", "source_id": 1, "local_hour": null, "value": "83", "sample_count": 1, "baseline_days": 0, "baseline_median": null, "baseline_mad": null},
+    {"metric": "HeartRateVariabilitySDNN", "source_id": 1, "local_hour": 6, "value": "40", "sample_count": 1, "baseline_days": 0, "baseline_median": null, "baseline_mad": null},
+    {"metric": "HeartRateVariabilitySDNN", "source_id": 1, "local_hour": 7, "value": "52", "sample_count": 1, "baseline_days": 0, "baseline_median": null, "baseline_mad": null},
+    {"metric": "VO2Max", "source_id": 1, "local_hour": null, "value": null, "sample_count": 0, "baseline_days": 1, "baseline_median": null, "baseline_mad": null}
+  ],
+  "zone_definition": {
+    "attributes": {"type": "HKQuantityTypeIdentifierHeartRate", "unit": "count/min", "source": "private-fixture-label"},
+    "children": [
+      {"kind": "WorkoutZone", "attributes": {"maximum": "125", "duration": "1.5", "durationUnit": "min"}, "children": []},
+      {"kind": "WorkoutZone", "attributes": {"minimum": "125", "duration": "120", "durationUnit": "s"}, "children": []}
+    ]
+  },
+  "expected_workout": {
+    "id": 1, "date": "2026-12-08", "activity_type": "HKWorkoutActivityTypeRunning",
+    "running_heart_rate": [{"source_id": 1, "value": "128", "sample_count": 2}],
+    "zone_groups": [{"activity_position": null, "zones": [
+      {"minimum": null, "maximum": "125", "seconds": "90.0"},
+      {"minimum": "125", "maximum": null, "seconds": "120"}
+    ], "covered_seconds": "210.0", "scope_seconds": "600", "reason": null}]
+  }
+}
