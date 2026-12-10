@@ -323,6 +323,86 @@ form .action {
   }
 }
 
+.sleep-layout {
+  @apply grid min-w-0 items-start gap-4;
+}
+
+.sleep-layout > [data-slot="card"],
+.sleep-overview[data-slot="card"] {
+  @apply min-w-0 max-w-none;
+}
+
+.sleep-overview[data-slot="card"] { @apply md:col-span-2; }
+
+.sleep-values dt {
+  @apply inline-flex items-baseline gap-2;
+}
+
+.sleep-values dd {
+  @apply text-right tabular-nums;
+}
+
+.sleep-timeline {
+  @apply mt-5 flex h-14 items-end overflow-hidden rounded-md border border-border;
+}
+
+.sleep-timeline span,
+.sleep-swatch {
+  background: var(--sleep-stage, #536174);
+}
+
+.sleep-timeline span {
+  @apply block h-full min-w-0 basis-0;
+  height: var(--sleep-level, 100%);
+}
+
+.sleep-swatch {
+  @apply inline-block size-2.5 shrink-0 rounded-sm;
+}
+
+[data-state="deep"] { --sleep-stage: #6c63ad; --sleep-level: 28%; }
+[data-state="core"] { --sleep-stage: #4274a8; --sleep-level: 50%; }
+[data-state="rem"] { --sleep-stage: #267e87; --sleep-level: 75%; }
+[data-state="awake"] { --sleep-stage: #a66426; --sleep-level: 100%; }
+[data-state="asleep_unspecified"] { --sleep-stage: #567493; --sleep-level: 42%; }
+[data-state="unobserved"] { --sleep-stage: #8191a3; --sleep-level: 12%; }
+[data-state="asleep_stage_conflict"],
+[data-state="awake_asleep_conflict"],
+.sleep-timeline [data-conflict="true"] {
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(0 0 0 / 35%) 4px 6px);
+}
+
+.sleep-timeline-labels {
+  @apply mt-2 flex justify-between gap-3 text-xs text-muted;
+}
+
+.sleep-timeline-labels span:last-child { @apply text-right; }
+
+.sleep-intervals {
+  @apply grid gap-2 divide-y divide-border text-sm text-muted;
+}
+
+.sleep-intervals li { @apply grid gap-1 py-2; }
+.sleep-intervals strong { @apply font-semibold text-ink; }
+
+.sleep-duration-chart {
+  @apply mb-4 flex h-24 min-w-0 gap-1 border-b border-border;
+}
+
+.sleep-duration-chart span {
+  @apply flex min-w-0 flex-1 items-end;
+}
+
+.sleep-duration-chart i {
+  @apply block w-full rounded-t-sm bg-accent/55;
+}
+
+.sleep-duration-chart [data-selected="true"] i { @apply bg-accent; }
+
+@media (width >= 64rem) {
+  .sleep-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+
 .skip-link {
   @apply fixed z-10 -top-24 left-4 rounded-lg bg-accent px-4 py-3 font-semibold text-canvas focus:top-4;
 }

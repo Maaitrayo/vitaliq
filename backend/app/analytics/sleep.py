@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from enum import StrEnum
 from itertools import groupby
+from statistics import pstdev
 from zoneinfo import ZoneInfo
 
 
@@ -45,6 +46,8 @@ CATEGORY_STATES = {
     }.items()
 }
 EPISODE_GAP = timedelta(minutes=90)
+TREND_DAYS = 7
+MIN_CONSISTENCY_NIGHTS = 3
 
 
 @dataclass(frozen=True)
@@ -78,6 +81,51 @@ class SleepEpisode:
 class SleepReconciliation:
     segments: tuple[SleepSegment, ...]
     episodes: tuple[SleepEpisode, ...]
+
+
+@dataclass(frozen=True)
+class SleepTrend:
+    start_date: date
+    observed_nights: int
+    onset_spread_seconds: float | None
+    wake_spread_seconds: float | None
+    shortfall_nights: int
+    shortfall_seconds: float | None
+    shortfall_null_reason: str | None
+
+
+def sleep_trend(
+    primary_nights: dict[date, SleepEpisode],
+    day: date,
+    timezone: ZoneInfo,
+    target_minutes: int | None,
+) -> SleepTrend:
+    start = date.fromordinal(max(1, day.toordinal() - TREND_DAYS + 1))
+    nights = [
+        night for ordinal in range(start.toordinal(), day.toordinal() + 1)
+        if (night := primary_nights.get(date.fromordinal(ordinal))) is not None
+    ]
+    onset_spread = wake_spread = None
+    if len(nights) >= MIN_CONSISTENCY_NIGHTS:
+        onsets, wakes = [], []
+        for night in nights:
+            midnight = datetime.combine(night.wake_date, time.min, tzinfo=timezone)
+            onsets.append((night.sleep_start_at.astimezone(timezone) - midnight).total_seconds())
+            wakes.append((night.wake_at.astimezone(timezone) - midnight).total_seconds())
+        onset_spread, wake_spread = pstdev(onsets), pstdev(wakes)
+
+    qualified = [night for night in nights if night.duration_by_state.keys() <= CLASSIFIED]
+    shortfall = None
+    reason = "target_not_set"
+    if target_minutes is not None:
+        reason = "insufficient_coverage"
+        if qualified:
+            shortfall = sum(
+                max(0.0, target_minutes * 60 - night.asleep_duration.total_seconds())
+                for night in qualified
+            )
+            reason = None
+    return SleepTrend(start, len(nights), onset_spread, wake_spread, len(qualified), shortfall, reason)
 
 
 def _resolve_segment(start, end, active, priority):

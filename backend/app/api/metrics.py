@@ -3,10 +3,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from pydantic import AwareDatetime
+from sqlalchemy import text
 
 from backend.app.api.read_route import PrivateReadRoute
 from backend.app.schemas.metrics import (
-    DateWindow, HeartReport, Metric, ObservationCursor, ObservationPage, Overview, Sample,
+    DateWindow, HeartReport, Metric, ObservationCursor, ObservationPage, Overview, Sample, SleepReport,
 )
 from backend.app.services import metrics
 
@@ -103,3 +104,17 @@ def heart(request: Request, period: Annotated[Period, Depends(request_window)]) 
     with request.app.state.sessions.begin() as session:
         session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
         return metrics.heart_report(session, window, bounds)
+
+
+@router.get("/sleep", description="Nightly sleep totals and trends by wake date in Asia/Kolkata.")
+def sleep(
+    request: Request, period: Annotated[Period, Depends(request_window)], detail_date: date | None = None,
+) -> SleepReport:
+    window, _ = period
+    if window.timezone != metrics.REPORT_TIME_ZONE:
+        raise bad_request("Sleep reporting uses Asia/Kolkata")
+    if detail_date is not None and not window.start_date <= detail_date < window.end_date:
+        raise bad_request("Sleep detail date must fall within the requested window")
+    with request.app.state.sessions.begin() as session:
+        session.execute(text("SET LOCAL statement_timeout = '3500ms'"))
+        return metrics.sleep_report(session, window, detail_date, request.app.state.sleep_target_minutes)

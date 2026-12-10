@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from backend.app.analytics.sleep import EpisodeKind, SleepState, reconcile_sleep
+from backend.app.analytics.sleep import EpisodeKind, SleepState, reconcile_sleep, sleep_trend
 from backend.app.ingestion.normalization import normalize_record
 
 
@@ -233,3 +233,31 @@ def test_rejects_reversed_and_naive_intervals():
         reconcile_sleep([
             (datetime(2026, 12, 4, 22), datetime(2026, 12, 5, tzinfo=UTC), 1, PREFIX + "Asleep"),
         ], UTC_ZONE)
+
+
+def test_rolling_sleep_trend_ignores_old_future_and_non_primary_episodes():
+    result = reconcile_sleep([
+        interval(1, 1, 8, "Asleep"),  # Outside the trailing seven days.
+        interval(4, 23, 30, "Asleep"),
+        interval(5, 12, 13, "Asleep"),  # A nap does not enter the trend.
+        interval(5, 23, 25, "Asleep"),
+        interval(5, 26, 30, "Asleep"),  # Unobserved hour suppresses this night's shortfall.
+        interval(7, 24, 32, "Asleep"),
+        interval(9, 24, 29, "Asleep"),  # Future relative to the selected day.
+    ], KOLKATA)
+    primary = {episode.wake_date: episode for episode in result.episodes if episode.kind == EpisodeKind.NIGHT}
+    trend = sleep_trend(primary, date(2026, 12, 8), KOLKATA, target_minutes=480)
+    assert trend.start_date == date(2026, 12, 2)
+    assert trend.observed_nights == 3
+    assert trend.shortfall_nights == 2
+    assert trend.shortfall_seconds == 3600
+    assert trend.onset_spread_seconds == pytest.approx(1697.05627)
+
+
+def test_shortfall_distinguishes_zero_from_insufficient_coverage():
+    result = reconcile_sleep([interval(4, 22, 30, "Asleep")], KOLKATA)
+    night, = result.episodes
+    assert sleep_trend({night.wake_date: night}, night.wake_date, KOLKATA, 480).shortfall_seconds == 0
+    missing = sleep_trend({}, night.wake_date, KOLKATA, 480)
+    assert missing.shortfall_seconds is None
+    assert missing.shortfall_null_reason == "insufficient_coverage"

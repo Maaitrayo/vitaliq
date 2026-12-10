@@ -1,15 +1,15 @@
 # VITALIQ project status
 
-**2026-12-10 · Sleep analytics · 55.9% approved**
+**2026-12-10 · Sleep analytics · 58.8% approved**
 
 | Item | Current state |
 |---|---|
-| Active epic | VTL-E08 is IN_PROGRESS on `epic/vtl-e08-sleep`. |
-| Task status | VTL-E08-T001 is COMPLETED. VTL-E08-T002 is NOT_STARTED. |
+| Active epic | VTL-E08 is READY_FOR_APPROVAL on `epic/vtl-e08-sleep`. |
+| Task status | VTL-E08-T001 and VTL-E08-T002 are COMPLETED. |
 | Completed epics | 7 of 14 |
 | Remaining epics | VTL-E08 through VTL-E14. VTL-E09 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
 | Last completed milestone | VTL-E07 merged into `main` in PR #7 at `b1adfb6`. |
-| Next action | Review the VTL-E08-T002 implementation plan for nightly and longitudinal sleep views. |
+| Next action | Review Epic 8 and merge its pull request into `main` before starting VTL-E09. |
 
 ## Epic 2 implementation report
 
@@ -70,10 +70,14 @@
 - **Focused verification** — All 12 synthetic sleep tests passed. Cases cover published category normalization, cross-midnight attribution, DST transitions, duplicate and conflicting stages, source precedence, naps, multi-day gaps and in-bed denominator requirements.
 - **Backend verification** — The full suite passed 84 tests with two skips for Windows symlink permissions and the opt-in export benchmark. The first run could not create pytest's temporary directory under `.pytest_cache`. The rerun used a fresh ignored directory under `data/processed`.
 - **Developer sign-off** — The developer approved VTL-E08-T001 on 2026-12-10.
+- **VTL-E08-T002** — The developer approved the plan and authorized test execution. Sleep and Overview share the selected wake date. Sleep adds a stage timeline, episode and coverage details, 28 days of duration history, and seven-day timing variation. Optional shortfall uses an owner-set target. The [data dictionary](DATA_DICTIONARY.md#nightly-and-longitudinal-sleep-report--vtl-e08-t002) records the formulas and evidence requirements.
+- **Backend verification** — The full suite passed 94 tests with two existing skips for Windows symlink permissions and the opt-in export benchmark. The first historical request hit the two-second database limit. The query plan used the existing metric index and latest-revision index, and Sleep now has a transaction-local 3.5-second query limit. Retested historical timeline, Overview summary and latest timeline requests returned HTTP 200 in 1.36, 0.97 and 0.93 seconds respectively, with private cache headers. The historical night matched the Overview summary. The read-only check recorded aggregate outcomes only.
+- **Dashboard verification** — The production build and all 25 Playwright tests passed across desktop Chromium and the iPhone and iPad WebKit profiles. Playwright used the installed project-local browser cache. A read-only iPhone WebKit check against the local publication confirmed matching sleep duration, an accessible timeline, private cache policy and no horizontal overflow.
+- **Developer sign-off** — The developer approved VTL-E08-T002 on 2026-12-10. Both tasks are complete. Epic review and the pull request from `epic/vtl-e08-sleep` to `main` are pending.
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **19 / 34 × 100 = 55.9%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **20 / 34 × 100 = 58.8%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

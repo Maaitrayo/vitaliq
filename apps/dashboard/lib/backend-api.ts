@@ -78,6 +78,47 @@ export type HeartReport = {
   metrics: { definition: typeof heartMetrics[number]; days: HeartDay[] }[];
   workouts: HeartWorkout[];
 };
+
+export const sleepStateLabels = {
+  deep: "Deep",
+  core: "Core",
+  rem: "REM",
+  asleep_unspecified: "Asleep, stage unspecified",
+  asleep_stage_conflict: "Asleep, conflicting stages",
+  awake: "Recorded awake",
+  awake_asleep_conflict: "Conflicting awake and asleep records",
+  in_bed: "In bed, sleep state unknown",
+  unknown: "Unknown classification",
+  unobserved: "No observation",
+} as const;
+type SleepState = keyof typeof sleepStateLabels;
+export type SleepEpisode = {
+  kind: "night" | "nap" | "other_overnight";
+  sleep_start_at: string;
+  wake_at: string;
+  seconds_by_state: Partial<Record<SleepState, number>>;
+  asleep_seconds: number;
+  in_bed_seconds: number | null;
+  efficiency: number | null;
+  efficiency_null_reason: "missing_in_bed" | "shared_in_bed_window" | "incomplete_sleep_wake_coverage" | null;
+};
+type SleepTrend = {
+  start_date: string;
+  observed_nights: number;
+  onset_spread_seconds: number | null;
+  wake_spread_seconds: number | null;
+  shortfall_nights: number;
+  shortfall_seconds: number | null;
+  shortfall_null_reason: "target_not_set" | "insufficient_coverage" | null;
+};
+export type SleepDay = {
+  date: string;
+  primary: SleepEpisode | null;
+  other_episodes: SleepEpisode[];
+  trend: SleepTrend;
+};
+export type SleepSegment = { start_at: string; end_at: string; state: SleepState; has_conflict: boolean };
+export type SleepReport = { days: SleepDay[]; timeline: SleepSegment[]; target_minutes: number | null };
 type ApiResult<T> = { kind: "ok"; data: T } | { kind: "missing" | "unavailable" };
 
 function isObject(value: unknown): value is JsonObject {
@@ -285,5 +326,73 @@ export function getHeartReport(day: LocalDay) {
       metrics.push({ definition, days: entry.days });
     }
     return { startDate, metrics, workouts: value.workouts };
+  });
+}
+
+function isNonnegative(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+}
+
+function isSleepState(value: unknown): value is SleepState {
+  return typeof value === "string" && Object.hasOwn(sleepStateLabels, value);
+}
+
+function isSleepEpisode(value: unknown): value is SleepEpisode {
+  return isObject(value) &&
+    (value.kind === "night" || value.kind === "nap" || value.kind === "other_overnight") &&
+    isTimestamp(value.sleep_start_at) && isTimestamp(value.wake_at) &&
+    Date.parse(value.sleep_start_at) <= Date.parse(value.wake_at) &&
+    isNonnegative(value.asleep_seconds) && value.asleep_seconds > 0 &&
+    isObject(value.seconds_by_state) &&
+    Object.entries(value.seconds_by_state).every(([state, seconds]) => isSleepState(state) && isNonnegative(seconds)) &&
+    (value.in_bed_seconds === null || isNonnegative(value.in_bed_seconds)) &&
+    (value.efficiency === null
+      ? value.efficiency_null_reason === "missing_in_bed" ||
+        value.efficiency_null_reason === "shared_in_bed_window" ||
+        value.efficiency_null_reason === "incomplete_sleep_wake_coverage"
+      : isNonnegative(value.efficiency) && value.efficiency <= 1 && value.efficiency_null_reason === null);
+}
+
+function isSleepTrend(value: unknown): value is SleepTrend {
+  return isObject(value) && isCalendarDate(value.start_date) &&
+    isCount(value.observed_nights) && value.observed_nights <= 7 &&
+    isCount(value.shortfall_nights) && value.shortfall_nights <= value.observed_nights &&
+    (value.observed_nights < 3
+      ? value.onset_spread_seconds === null && value.wake_spread_seconds === null
+      : isNonnegative(value.onset_spread_seconds) && isNonnegative(value.wake_spread_seconds)) &&
+    (value.shortfall_seconds === null
+      ? value.shortfall_null_reason === "target_not_set" || value.shortfall_null_reason === "insufficient_coverage"
+      : isNonnegative(value.shortfall_seconds) && value.shortfall_null_reason === null);
+}
+
+function isSleepDay(value: unknown): value is SleepDay {
+  return isObject(value) && isCalendarDate(value.date) &&
+    (value.primary === null || isSleepEpisode(value.primary) && value.primary.kind === "night") &&
+    Array.isArray(value.other_episodes) &&
+    value.other_episodes.every((episode) => isSleepEpisode(episode) && episode.kind !== "night") &&
+    isSleepTrend(value.trend);
+}
+
+function isSleepSegment(value: unknown): value is SleepSegment {
+  return isObject(value) && isTimestamp(value.start_at) && isTimestamp(value.end_at) &&
+    Date.parse(value.start_at) <= Date.parse(value.end_at) &&
+    isSleepState(value.state) && typeof value.has_conflict === "boolean";
+}
+
+export function getSleepReport(day: LocalDay, detailed = false) {
+  const startDate = !detailed ? day.date : day.date < "0001-01-29" ? "0001-01-02" : shiftCalendarDate(day.date, -27);
+  const detailDate = detailed ? day.date : null;
+  const params = new URLSearchParams({ start_date: startDate, end_date: day.nextDate, timezone: day.timeZone });
+  if (detailDate) params.set("detail_date", detailDate);
+  return readBackend(`/api/v1/sleep?${params}`, (value): SleepReport | undefined => {
+    if (!isObject(value) || !isObject(value.window) || value.window.start_date !== startDate ||
+        value.window.end_date !== day.nextDate || value.window.timezone !== day.timeZone ||
+        value.detail_date !== detailDate || !Array.isArray(value.days) || value.days.at(-1)?.date !== day.date ||
+        value.days.length > 28 || !value.days.every((entry, index) =>
+          isSleepDay(entry) && entry.date === shiftCalendarDate(startDate, index)) ||
+        !Array.isArray(value.timeline) || !value.timeline.every(isSleepSegment) ||
+        (!detailDate && value.timeline.length !== 0) ||
+        !(value.target_minutes === null || isId(value.target_minutes) && value.target_minutes <= 1440)) return undefined;
+    return { days: value.days, timeline: value.timeline, target_minutes: value.target_minutes };
   });
 }

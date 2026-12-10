@@ -9,17 +9,20 @@ from sqlalchemy import Date, cast, func, select, true, tuple_
 from backend.app.analytics.heart import (
     BASELINE_DAYS, HEART_RATE, HEART_UNITS, daily_heart_series, recorded_workout_zone_groups,
 )
+from backend.app.analytics.sleep import EpisodeKind, SleepEpisode, reconcile_sleep, sleep_trend
 from backend.app.ingestion.normalization import NUMBER, SCALES, UNITS
 from backend.app.models import Observation, ObservationRevision, Workout, WorkoutChild
 from backend.app.schemas.metrics import (
     DailyCoverage, HeartReport, HeartSeries, HeartZone, HeartZoneGroup, Metric, MetricCoverage,
-    WorkoutHeartCoverage, WorkoutHeartRate,
+    SleepDay, SleepEpisodeSummary, SleepReport, SleepTimelineSegment, WorkoutHeartCoverage,
+    WorkoutHeartRate,
 )
 
 
 MAX_DAYS = 31
 REPORT_TIME_ZONE = "Asia/Kolkata"
 RUNNING = "HKWorkoutActivityTypeRunning"
+SLEEP = "HKCategoryTypeIdentifierSleepAnalysis"
 
 METRICS = {
     key: Metric(id=key, value_kind="category" if unit is None else "decimal",
@@ -46,18 +49,17 @@ def _utc_midnight(day, zone):
     return datetime.combine(day, time.min, zone).astimezone(UTC)
 
 
-def _latest_observations(metric_ids, bounds):
+def _latest_observations(metric_ids, bounds=None):
     latest = (select(ObservationRevision.details["canonical_value"].as_string().label("value"))
               .where(ObservationRevision.observation_id == Observation.id)
               .order_by(ObservationRevision.revision_number.desc()).limit(1).lateral())
-    return select(
+    query = select(
         Observation.id, Observation.start_at, Observation.end_at, Observation.source_id,
         Observation.metric_type, Observation.workout_id, latest.c.value,
-    ).join(latest, true()).where(
-        Observation.metric_type.in_(metric_ids),
-        Observation.start_at >= bounds[0],
-        Observation.start_at < bounds[1],
-    )
+    ).join(latest, true()).where(Observation.metric_type.in_(metric_ids))
+    if bounds is not None:
+        query = query.where(Observation.start_at >= bounds[0], Observation.start_at < bounds[1])
+    return query
 
 
 def observation_page(metric_id, bounds, cursor, limit):
@@ -198,3 +200,56 @@ def heart_report(session, window, bounds):
             metric, observations[metric], window.start_date, window.end_date, zone,
         )) for metric in HEART_UNITS
     ], workouts=workout_reports)
+
+
+def _sleep_summary(episode: SleepEpisode) -> SleepEpisodeSummary:
+    return SleepEpisodeSummary(
+        kind=episode.kind,
+        sleep_start_at=episode.sleep_start_at,
+        wake_at=episode.wake_at,
+        seconds_by_state={state: duration.total_seconds() for state, duration in episode.duration_by_state.items()},
+        asleep_seconds=episode.asleep_duration.total_seconds(),
+        in_bed_seconds=episode.in_bed_duration.total_seconds() if episode.in_bed_duration is not None else None,
+        efficiency=episode.efficiency,
+        efficiency_null_reason=episode.efficiency_null_reason,
+    )
+
+
+def sleep_report(session, window, detail_date, target_minutes) -> SleepReport:
+    zone = ZoneInfo(window.timezone)
+    # shortcut: read all SleepAnalysis revisions needed for complete episodes; bound the context if history outgrows the query budget.
+    rows = session.execute(_latest_observations((SLEEP,)))
+    reconciliation = reconcile_sleep(
+        ((row.start_at, row.end_at, row.source_id, row.value) for row in rows if row.value is not None),
+        zone,
+    )
+    primary = {}
+    other = defaultdict(list)
+    for episode in reconciliation.episodes:
+        if episode.kind == EpisodeKind.NIGHT:
+            primary[episode.wake_date] = episode
+        elif window.start_date <= episode.wake_date < window.end_date:
+            other[episode.wake_date].append(_sleep_summary(episode))
+
+    days = []
+    for ordinal in range(window.start_date.toordinal(), window.end_date.toordinal()):
+        day = date.fromordinal(ordinal)
+        days.append(SleepDay(
+            date=day,
+            primary=_sleep_summary(primary[day]) if day in primary else None,
+            other_episodes=other[day],
+            trend=sleep_trend(primary, day, zone, target_minutes),
+        ))
+
+    episode = primary.get(detail_date)
+    timeline = [
+        SleepTimelineSegment(
+            start_at=segment.start_at, end_at=segment.end_at, state=segment.state,
+            has_conflict=bool(segment.conflicting_labels),
+        )
+        for segment in reconciliation.segments
+        if episode is not None and episode.sleep_start_at <= segment.start_at < episode.wake_at
+    ]
+    return SleepReport(
+        window=window, days=days, detail_date=detail_date, timeline=timeline, target_minutes=target_minutes,
+    )
