@@ -395,3 +395,18 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-10 — Reconcile sleep intervals into nights
+**Task:** Implement VTL-E08-T001 nightly sleep reconciliation.
+
+**Changed:**
+- `backend/app/analytics/sleep.py` — Reconcile Apple Health sleep intervals into wake-dated nights with stage totals, conflict flags, nap classification and coverage-aware efficiency.
+- `tests/analytics/test_sleep.py` — Verify synthetic source overlaps, local midnight and DST, gaps, naps and in-bed coverage.
+- `docs/DATA_DICTIONARY.md`, `docs/DECISIONS.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Record the reconciliation policy, Epic 7 merge, and T001 review and verification.
+
+**Verification:** All 12 focused tests passed. The full backend suite passed 84 tests with two existing skips.
+**Developer sign-off:** The developer approved VTL-E08-T001 on 2026-12-10.
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
