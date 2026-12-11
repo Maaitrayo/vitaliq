@@ -34,7 +34,7 @@ STAND_VALUES = {
     "HKCategoryValueAppleStandHourIdle": Decimal(0),
 }
 DEVICE_HARDWARE = re.compile(r"(?:^|,)\s*hardware:\s*(Watch|iPhone)\d")
-SOURCE_PRIORITY = {"Watch": 0, "iPhone": 1}
+SOURCE_PRIORITY = {"watch": 0, "iphone": 1, "other": 2}
 DAY = timedelta(days=1)
 HOUR = timedelta(hours=1)
 
@@ -78,9 +78,9 @@ class _Interval:
         return self.end - self.start
 
 
-def _source_rank(device: str | None) -> int:
+def device_family(device: str | None) -> str:
     hardware = DEVICE_HARDWARE.search(device or "")
-    return SOURCE_PRIORITY[hardware.group(1)] if hardware else len(SOURCE_PRIORITY)
+    return hardware.group(1).lower() if hardware else "other"
 
 
 def _nonnegative(value: str) -> Decimal | None:
@@ -188,7 +188,7 @@ def reconcile_activity(
     if start_date >= end_date:
         raise ValueError("Activity end date must follow its start date")
 
-    source_ranks = {source: _source_rank(device) for source, device in source_devices.items()}
+    source_ranks = {source: SOURCE_PRIORITY[device_family(device)] for source, device in source_devices.items()}
     intervals = defaultdict(list)
     flags = defaultdict(set)
     for observation in observations:
@@ -218,7 +218,7 @@ def reconcile_activity(
         elif start == end and metric != STAND_HOUR and value:
             flags[key].add("zero_duration")
         else:
-            rank = source_ranks.get(observation.source_id, len(SOURCE_PRIORITY))
+            rank = source_ranks.get(observation.source_id, SOURCE_PRIORITY["other"])
             intervals[key].append(_Interval(start, end, value, rank, observation.source_id))
 
     ring_summaries = defaultdict(list)

@@ -3,10 +3,11 @@ import Link from "next/link";
 import { Activity, ArrowUpRight, Database, HeartPulse, Moon, RefreshCw } from "lucide-react";
 import { ImportStatus } from "../components/import-status";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
-import { getDailyCoverage, getHeartReport, getImportHistory, getSleepReport } from "../lib/backend-api";
+import { getActivityReport, getDailyCoverage, getHeartReport, getImportHistory, getSleepReport } from "../lib/backend-api";
 import { formatCalendarDate, formatImportTime, localDay, selectLocalDay } from "../lib/local-day";
 import { HeartSnapshot } from "./heart/heart-metrics";
 import { SleepSnapshot } from "./sleep/sleep-metrics";
+import { ActivitySnapshot } from "./activity/activity-metrics";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -17,8 +18,8 @@ export default async function OverviewPage({ searchParams }: {
   const today = localDay();
   const selection = selectLocalDay(date, today);
   const day = selection ?? today;
-  const [history, coverage, heart, sleep] = await Promise.all([
-    getImportHistory(), getDailyCoverage(day), getHeartReport(day), getSleepReport(day),
+  const [history, coverage, heart, sleep, activity] = await Promise.all([
+    getImportHistory(), getDailyCoverage(day), getHeartReport(day), getSleepReport(day), getActivityReport(day),
   ]);
   const latest = history.kind === "ok" ? history.data.latest_attempt : null;
   const publication = history.kind === "ok" ? history.data.latest_successful_import : null;
@@ -139,6 +140,18 @@ export default async function OverviewPage({ searchParams }: {
             {sleep.kind === "ok" ? <SleepSnapshot day={sleep.data.days[0]} timeZone={day.timeZone} />
               : <p className="message">Sleep data is unavailable.</p>}
             <Link className="text-action" href={`/sleep?date=${day.date}`} prefetch={false}>View sleep trends</Link>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <span className="panel-icon" aria-hidden="true"><Activity size={22} /></span>
+            <CardTitle>Activity summary</CardTitle>
+            <CardDescription>{formatCalendarDate(day.date)} · {day.timeZone}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {activity.kind === "ok" ? <ActivitySnapshot report={activity.data} />
+              : <p className="message">Activity data is unavailable.</p>}
+            <Link className="text-action" href={`/activity?date=${day.date}`} prefetch={false}>View activity and workouts</Link>
           </CardContent>
         </Card>
       </div>

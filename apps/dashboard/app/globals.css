@@ -399,8 +399,24 @@ form .action {
 
 .sleep-duration-chart [data-selected="true"] i { @apply bg-accent; }
 
+.activity-layout {
+  @apply grid items-start gap-5;
+}
+
+.activity-note { @apply mt-1 block text-xs text-muted; }
+
+.activity-workouts { @apply divide-y divide-border; }
+
+.activity-workouts summary {
+  @apply min-h-11 cursor-pointer rounded py-3 text-sm;
+}
+
+.activity-workouts summary span { @apply mt-1 block text-muted; }
+.activity-workouts details[open] { @apply pb-3; }
+
 @media (width >= 64rem) {
   .sleep-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .activity-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .skip-link {

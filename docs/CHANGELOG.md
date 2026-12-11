@@ -441,3 +441,19 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-11 — Deliver workout history and activity views
+**Task:** Implement VTL-E09-T002 daily and period movement reporting, workout history, and the Overview activity summary.
+
+**Changed:**
+- `backend/app/api/metrics.py`, `backend/app/schemas/activity.py`, `backend/app/services/activity.py`, `backend/app/services/metrics.py` and `backend/app/analytics/activity.py` — Publish private activity and workout reports using latest observations, reconciled daily values, and parent-linked workout details.
+- `apps/dashboard/app/activity/`, the Overview page, navigation, styles, and backend client — Add date-linked movement summaries and workout history with device filtering and pagination.
+- Backend and dashboard tests and `tests/fixtures/activity.json` — Check daily and period consistency, workout detail provenance, missing values, and stable pagination with a shared synthetic fixture.
+- `docs/DATA_DICTIONARY.md`, `docs/DASHBOARD_DESIGN.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Record reporting windows, device filters, verification and review status.
+
+**Verification:** The backend suite passed 108 tests with two existing skips. The production dashboard build and all 31 Playwright tests passed. The Windows test servers needed to be stopped after all browser tests finished. Local published-data checks confirmed matching daily values and counts across scopes, and iPhone WebKit confirmed the date-linked view on the local publication.
+**Developer sign-off:** The developer approved VTL-E09-T002 on 2026-12-11.
+**Unchanged:** Ingestion and database schema.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

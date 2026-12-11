@@ -1,15 +1,15 @@
 # VITALIQ project status
 
-**2026-12-11 · Activity and workouts · 61.8% approved**
+**2026-12-11 · Activity and workouts · 64.7% approved**
 
 | Item | Current state |
 |---|---|
-| Active epic | VTL-E09 is IN_PROGRESS on `epic/vtl-e09-activity-workouts`. |
-| Task status | VTL-E09-T001 is COMPLETED. VTL-E09-T002 is NOT_STARTED. |
+| Active epic | VTL-E09 is READY_FOR_APPROVAL on `epic/vtl-e09-activity-workouts`. |
+| Task status | VTL-E09-T001 and VTL-E09-T002 are COMPLETED. |
 | Completed epics | 8 of 14 |
 | Remaining epics | VTL-E09 through VTL-E14. VTL-E10 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
 | Last completed milestone | VTL-E08 merged into `main` in PR #8 at `e83ff70`. |
-| Next action | Plan VTL-E09-T002, workout history and activity views. |
+| Next action | Approve Epic 9 and merge its pull request to `main` before authorizing VTL-E10. |
 
 ## Epic 2 implementation report
 
@@ -81,10 +81,14 @@
 - **Focused verification** — All 13 synthetic activity tests passed. They cover source precedence, disjoint and partially overlapping intervals, midnight boundaries, measured zero, separate units, repeated stand hours and ring comparison outcomes. The local export was checked for ring field names and the active-energy unit.
 - **Backend verification** — The full suite passed 107 tests with two skips for the opt-in export benchmark and Windows symlink permissions.
 - **Developer sign-off** — The developer approved VTL-E09-T001 on 2026-12-11.
+- **VTL-E09-T002** — The developer approved implementation and test execution on 2026-12-11. Activity and Overview share the selected day's reconciled movement totals. Activity also shows week-to-date and month-to-date coverage and paginated workouts with recorded duration, elapsed time, statistics, effort provenance, and device filters.
+- **Backend verification** — The full suite passed 108 tests with two skips for the opt-in export benchmark and Windows symlink permissions. Initial longer requests hit the two-second PostgreSQL timeout. A set-based latest-revision lookup reduced the measured November query from about 1.57 to 0.78 seconds. Retests against published data returned HTTP 200 for both daily and period scopes. The full November period request took 3.75 seconds end to end. Selected-day totals and workout counts agreed between scopes on each checked date, and the responses used `no-store`.
+- **Dashboard verification** — The production build and all 31 Playwright tests passed across Chromium and the iPhone and iPad WebKit profiles. On Windows, the two Playwright test servers needed to be stopped after the tests finished before the runner returned its summary. A read-only iPhone WebKit check against published data confirmed matching daily steps, visible period summaries, workout history availability and no horizontal overflow.
+- **Developer sign-off** — The developer approved VTL-E09-T002 on 2026-12-11. Both tasks are complete. Epic approval and the pull request from `epic/vtl-e09-activity-workouts` to `main` are pending.
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **21 / 34 × 100 = 61.8%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **22 / 34 × 100 = 64.7%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

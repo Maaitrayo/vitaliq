@@ -119,6 +119,41 @@ export type SleepDay = {
 };
 export type SleepSegment = { start_at: string; end_at: string; state: SleepState; has_conflict: boolean };
 export type SleepReport = { days: SleepDay[]; timeline: SleepSegment[]; target_minutes: number | null };
+
+export const activityMetrics = {
+  HKQuantityTypeIdentifierStepCount: "Steps",
+  HKQuantityTypeIdentifierDistanceWalkingRunning: "Walking and running distance",
+  HKQuantityTypeIdentifierActiveEnergyBurned: "Active energy",
+  HKQuantityTypeIdentifierBasalEnergyBurned: "Basal energy",
+  HKQuantityTypeIdentifierAppleExerciseTime: "Exercise time",
+  HKQuantityTypeIdentifierAppleStandTime: "Stand time",
+  HKCategoryTypeIdentifierAppleStandHour: "Standing hours",
+} as const;
+export const workoutDevices = { watch: "Apple Watch", iphone: "iPhone", other: "Other or unidentified" } as const;
+type WorkoutDevice = keyof typeof workoutDevices;
+export type WorkoutSource = "all" | WorkoutDevice;
+type ActivityValue = { value: string | null; unit: string };
+type RingCheck = { values: string[]; difference: string | null; status: string };
+type DailyActivity = ActivityValue & { flags: string[]; ring_check: RingCheck | null };
+type PeriodActivity = ActivityValue & { observed_days: number; flagged_days: number };
+export type ActivityPeriod = {
+  start_date: string; end_date: string; workout_count: number; measures: Record<string, PeriodActivity>;
+};
+export type ActivityReport = {
+  date: string; timezone: string; measures: Record<string, DailyActivity>; workout_count: number;
+  week: ActivityPeriod | null; month: ActivityPeriod | null;
+};
+export type WorkoutStatistic = {
+  activity_position: number | null; type: string; unit: string; values: Record<string, string>;
+};
+type WorkoutEffort = { kind: "recorded" | "estimated"; value: string; devices: WorkoutDevice[] };
+export type WorkoutSession = {
+  id: number; activity_type: string; start_at: string; end_at: string; device: WorkoutDevice;
+  duration: string | null; duration_unit: string | null; elapsed_seconds: number;
+  statistics: WorkoutStatistic[]; efforts: WorkoutEffort[];
+};
+export type WorkoutCursor = { start_at: string; id: number };
+type WorkoutHistory = { workouts: WorkoutSession[]; next_cursor: WorkoutCursor | null };
 type ApiResult<T> = { kind: "ok"; data: T } | { kind: "missing" | "unavailable" };
 
 function isObject(value: unknown): value is JsonObject {
@@ -268,6 +303,97 @@ function isCalendarDate(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function isActivityValue(value: unknown): value is ActivityValue {
+  return isObject(value) && isNullableDecimal(value.value) && typeof value.unit === "string";
+}
+
+function isRingCheck(value: unknown): value is RingCheck {
+  return isObject(value) && Array.isArray(value.values) && value.values.every(isDecimal) &&
+    isNullableDecimal(value.difference) && typeof value.status === "string";
+}
+
+function isDailyActivity(value: unknown): value is DailyActivity {
+  return isObject(value) && Array.isArray(value.flags) && value.flags.every((flag) => typeof flag === "string") &&
+    (value.ring_check === null || isRingCheck(value.ring_check)) && isActivityValue(value);
+}
+
+function isPeriodActivity(value: unknown): value is PeriodActivity {
+  return isObject(value) && isCount(value.observed_days) && isCount(value.flagged_days) && isActivityValue(value);
+}
+
+function activityValues<T>(value: unknown, isMeasure: (measure: unknown) => measure is T): value is Record<string, T> {
+  return isObject(value) && Object.keys(activityMetrics).every((key) => isMeasure(value[key]));
+}
+
+function isActivityPeriod(value: unknown): value is ActivityPeriod {
+  return isObject(value) && isCalendarDate(value.start_date) && isCalendarDate(value.end_date) &&
+    isCount(value.workout_count) && activityValues(value.measures, isPeriodActivity);
+}
+
+export function getActivityReport(day: LocalDay, periods = false, source: WorkoutSource = "all") {
+  const params = new URLSearchParams({ date: day.date, scope: periods ? "periods" : "day", source });
+  return readBackend(`/api/v1/activity?${params}`, (value): ActivityReport | undefined => {
+    if (isObject(value) && value.date === day.date && value.timezone === day.timeZone &&
+        isCount(value.workout_count) && activityValues(value.measures, isDailyActivity) &&
+        (periods ? isActivityPeriod(value.week) && isActivityPeriod(value.month) :
+          value.week === null && value.month === null)) {
+      return {
+        date: day.date, timezone: day.timeZone, measures: value.measures, workout_count: value.workout_count,
+        week: isActivityPeriod(value.week) ? value.week : null,
+        month: isActivityPeriod(value.month) ? value.month : null,
+      };
+    }
+  });
+}
+
+function isWorkoutDevice(value: unknown): value is WorkoutDevice {
+  return typeof value === "string" && Object.hasOwn(workoutDevices, value);
+}
+
+export function workoutSource(value: unknown): WorkoutSource {
+  return isWorkoutDevice(value) ? value : "all";
+}
+
+function isWorkoutStatistic(value: unknown): value is WorkoutStatistic {
+  return isObject(value) && (value.activity_position === null || isId(value.activity_position)) &&
+    typeof value.type === "string" && typeof value.unit === "string" &&
+    isObject(value.values) && Object.values(value.values).every(isDecimal);
+}
+
+function isWorkoutEffort(value: unknown): value is WorkoutEffort {
+  return isObject(value) && (value.kind === "recorded" || value.kind === "estimated") &&
+    isDecimal(value.value) && Array.isArray(value.devices) && value.devices.every(isWorkoutDevice);
+}
+
+function isWorkoutSession(value: unknown): value is WorkoutSession {
+  return isObject(value) && isId(value.id) && typeof value.activity_type === "string" &&
+    isTimestamp(value.start_at) && isTimestamp(value.end_at) && isWorkoutDevice(value.device) &&
+    isNullableDecimal(value.duration) && (typeof value.duration_unit === "string" || value.duration_unit === null) &&
+    typeof value.elapsed_seconds === "number" && Number.isFinite(value.elapsed_seconds) && value.elapsed_seconds >= 0 &&
+    Array.isArray(value.statistics) && value.statistics.every(isWorkoutStatistic) &&
+    Array.isArray(value.efforts) && value.efforts.every(isWorkoutEffort);
+}
+
+function isWorkoutCursor(value: unknown): value is WorkoutCursor {
+  return isObject(value) && isTimestamp(value.start_at) && isId(value.id);
+}
+
+export function getWorkoutHistory(day: LocalDay, source: WorkoutSource, afterStart?: string, afterId?: string) {
+  const params = new URLSearchParams({
+    start_date: `${day.date.slice(0, 7)}-01`, end_date: day.nextDate, timezone: day.timeZone, source,
+  });
+  if (isTimestamp(afterStart) && isIdParameter(afterId)) {
+    params.set("after_start_at", afterStart);
+    params.set("after_id", afterId);
+  }
+  return readBackend(`/api/v1/workouts?${params}`, (value): WorkoutHistory | undefined => {
+    if (isObject(value) && Array.isArray(value.workouts) && value.workouts.every(isWorkoutSession) &&
+        (value.next_cursor === null || isWorkoutCursor(value.next_cursor))) {
+      return { workouts: value.workouts, next_cursor: value.next_cursor };
+    }
+  });
 }
 
 function isHeartDay(value: unknown): value is HeartDay {

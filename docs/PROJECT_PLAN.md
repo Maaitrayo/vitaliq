@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-11 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 21/34 (61.8%).**
+**Approved baseline · updated 2026-12-11 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 22/34 (64.7%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -77,7 +77,7 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | COMPLETED |
 | VTL-E07 | Heart and cardiovascular analytics | `epic/vtl-e07-heart` | COMPLETED |
 | VTL-E08 | Sleep analytics | `epic/vtl-e08-sleep` | COMPLETED |
-| VTL-E09 | Activity and workouts | `epic/vtl-e09-activity-workouts` | IN_PROGRESS |
+| VTL-E09 | Activity and workouts | `epic/vtl-e09-activity-workouts` | READY_FOR_APPROVAL |
 | VTL-E10 | Recovery, readiness and training load | `epic/vtl-e10-recovery-load` | LOCKED |
 | VTL-E11 | Long-term trends and associations | `epic/vtl-e11-trends` | LOCKED |
 | VTL-E12 | Optional AI health intelligence | `epic/vtl-e12-optional-ai` | LOCKED |
@@ -446,7 +446,7 @@ Show duration, stages, awake time, timing, consistency and optional sleep-debt e
 | Entry criteria | Sleep and prior API/UI foundations approved. |
 | Exit criteria | Daily, weekly and monthly totals reconcile to a documented source policy. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `IN_PROGRESS` |
+| Complexity / status | Large / `READY_FOR_APPROVAL`. Both tasks are complete. Epic approval and merge are pending. |
 
 #### VTL-E09-T001 · Reconcile activity intervals and summaries
 
@@ -473,8 +473,8 @@ Expose type, duration, recorded statistics, effort source and weekly/monthly con
 | Expected files or modules | backend/app/api, apps/dashboard/app/activity, overview |
 | Acceptance | Session counts and period summaries match the fixture and preserve missing effort or intensity. |
 | Tests | Test duplicate efforts, multisession days, partial periods, absent statistics and iPhone filtering. |
-| Documentation | Document session fields, workout filters and aggregation windows. |
-| Status | `NOT_STARTED` |
+| Documentation | See [activity and workout reports](DATA_DICTIONARY.md#activity-and-workout-reports--vtl-e09-t002) and the [dashboard workflow](DASHBOARD_DESIGN.md#morning-workflow). |
+| Status | `COMPLETED` · Developer approved on 2026-12-11. |
 
 ### VTL-E10 · Recovery, readiness and training load
 

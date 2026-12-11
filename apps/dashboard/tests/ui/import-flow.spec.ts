@@ -1,9 +1,14 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { localDay, selectLocalDay } from "../../lib/local-day";
 
 async function useScenario(request: APIRequestContext, scenario: string) {
   const response = await request.post(`http://127.0.0.1:8106/scenario/${scenario}`);
   expect(response.status()).toBe(204);
+}
+
+function unobservedCoverage(page: Page) {
+  return page.locator('[data-slot="card"]').filter({ has: page.getByLabel("Coverage date") })
+    .getByText("No observations", { exact: true });
 }
 
 test.afterEach(async ({ request }) => {
@@ -19,7 +24,7 @@ test("processing keeps the previous publication available until refresh shows th
   await expect(previous).toHaveAttribute("href", "/data-management/imports/2");
   await expect(page.getByText("5 samples", { exact: true })).toBeVisible();
   await expect(page.getByText("1 sample", { exact: true })).toBeVisible();
-  await expect(page.getByText("No observations", { exact: true })).toHaveCount(1);
+  await expect(unobservedCoverage(page)).toHaveCount(1);
 
   await previous.click();
   await expect(page.getByRole("heading", { name: "Import report" })).toBeVisible();
@@ -41,7 +46,7 @@ test("processing keeps the previous publication available until refresh shows th
   await expect(page.getByText("Published", { exact: true })).toBeVisible();
   await expect(previous).toHaveAttribute("href", "/data-management/imports/3");
   await expect(page.getByText("8 samples", { exact: true })).toBeVisible();
-  await expect(page.getByText("No observations", { exact: true })).toHaveCount(0);
+  await expect(unobservedCoverage(page)).toHaveCount(0);
   await expect(page.getByText("Stale")).toHaveCount(0);
 });
 
@@ -89,7 +94,7 @@ test("empty data, invalid coverage, and unavailable APIs have distinct states", 
   await page.goto("/");
   await expect(page.getByText("No import attempts yet.")).toBeVisible();
   await expect(page.getByText("No successful imports yet.")).toBeVisible();
-  await expect(page.getByText("No observations", { exact: true })).toHaveCount(3);
+  await expect(unobservedCoverage(page)).toHaveCount(3);
   await page.getByRole("link", { name: "Check service status" }).click();
   await expect(page.getByText("No import runs on this page.")).toBeVisible();
 
@@ -122,7 +127,7 @@ test("coverage defaults to today and keeps a historical date across refresh", as
   const picker = page.getByLabel("Coverage date");
   await expect(picker).toHaveValue(today);
   await expect(picker).toHaveAttribute("max", today);
-  await expect(page.getByText("No observations", { exact: true })).toHaveCount(3);
+  await expect(unobservedCoverage(page)).toHaveCount(3);
 
   await picker.fill(yesterday);
   await page.getByRole("button", { name: "View date" }).click();

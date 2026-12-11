@@ -8,7 +8,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import insert, text
 
 from backend.app import main
-from backend.app.models import Observation, ObservationRevision, Source, Workout, WorkoutChild
+from backend.app.analytics.activity import EXERCISE, STEPS
+from backend.app.models import ActivitySummary, Observation, ObservationRevision, Source, Workout, WorkoutChild
 from backend.app.schemas.metrics import DateWindow
 from backend.app.services import metrics
 from test_export_intake import staging_engine
@@ -20,6 +21,7 @@ OBSERVATIONS = f"/api/v1/metrics/{HEART}/observations"
 PERIOD = {"start_date": "2026-03-07", "end_date": "2026-03-10", "timezone": "America/New_York"}
 HEART_FIXTURE = json.loads((Path(__file__).with_name("fixtures") / "heart.json").read_text(encoding="utf-8"))
 SLEEP_FIXTURE = json.loads((Path(__file__).with_name("fixtures") / "sleep.json").read_text(encoding="utf-8"))
+ACTIVITY_FIXTURE = json.loads((Path(__file__).with_name("fixtures") / "activity.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture
@@ -28,6 +30,109 @@ def client(staging_engine, monkeypatch):
     monkeypatch.setattr(main, "create_engine", lambda *args, **kwargs: staging_engine)
     with TestClient(main.app) as client:
         yield client
+
+
+def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
+    fixture = ACTIVITY_FIXTURE
+    watch, phone = fixture["watch"], fixture["phone"]
+    with staging_engine.begin() as connection:
+        connection.execute(insert(Source), [
+            {"id": source, "name": "private-fixture-source", "identity_key": f"{source:064x}",
+             "device": f"<<HKDevice: 0xFE>, hardware:{hardware}>"}
+            for source, hardware in ((1, "Watch7,5"), (2, "iPhone16,1"))
+        ])
+        for session, source in (
+            ({**watch, "id": 1, "start_at": "2026-11-30T05:00:00Z", "end_at": "2026-11-30T06:00:00Z"}, 1),
+            ({**watch, "id": 2, "start_at": "2026-12-01T05:00:00Z", "end_at": "2026-12-01T06:00:00Z"}, 1),
+            (watch, 1), (phone, 2),
+            ({**watch, "id": 5, "start_at": "2026-12-02T19:00:00Z", "end_at": "2026-12-02T20:00:00Z"}, 1),
+        ):
+            connection.execute(insert(Workout).values(
+                id=session["id"], source_id=source, identity_key=f"{session['id']:064x}",
+                activity_type=session["activity_type"], start_at=datetime.fromisoformat(session["start_at"]),
+                end_at=datetime.fromisoformat(session["end_at"]), start_offset_minutes=0, end_offset_minutes=0,
+                duration=session["duration"], duration_unit=session["duration_unit"],
+            ))
+        connection.execute(insert(WorkoutChild), [
+            {"workout_id": 3, "kind": "WorkoutStatistics", "position": 1, "details": {
+                "attributes": {"type": HEART, "unit": "count/min", "average": "130"}, "children": [],
+            }},
+            {"workout_id": 3, "kind": "WorkoutActivity", "position": 1, "details": {
+                "attributes": {}, "children": [{"kind": "WorkoutStatistics", "attributes": {
+                    "type": DISTANCE, "unit": "km", "sum": "3.5",
+                }, "children": []}],
+            }},
+        ])
+        start, end, *_ = fixture["steps_input"][-1]
+        rows = [(STEPS, t0, t1, source, value, None) for t0, t1, source, value in fixture["steps_input"]]
+        rows.append((EXERCISE, start, end, 1, "4", None))
+        for metric, source, value, parent in [
+            ("WorkoutEffortScore", 1, "7", 3), ("WorkoutEffortScore", 2, "7", 3),
+            ("EstimatedWorkoutEffortScore", 1, "5", 3), ("WorkoutEffortScore", 1, "10", None),
+        ]:
+            rows.append((f"HKQuantityTypeIdentifier{metric}", watch["start_at"], watch["end_at"], source, value, parent))
+        for identity, (metric, t0, t1, source, value, parent) in enumerate(rows, 1):
+            connection.execute(insert(Observation).values(
+                id=identity, source_id=source, workout_id=parent, identity_key=f"{identity:064x}", metric_type=metric,
+                start_at=datetime.fromisoformat(t0), end_at=datetime.fromisoformat(t1),
+                start_offset_minutes=0, end_offset_minutes=0,
+            ))
+            connection.execute(insert(ObservationRevision).values(
+                observation_id=identity, content_key=f"{identity:064x}", revision_number=1,
+                value="1" if identity == 4 else value, details={"canonical_value": "1" if identity == 4 else value},
+            ))
+            if identity == 4:
+                connection.execute(insert(ObservationRevision).values(
+                    observation_id=identity, content_key="a" * 64, revision_number=2, value=value,
+                    details={"canonical_value": value},
+                ))
+        connection.execute(insert(ActivitySummary).values(
+            local_date=date.fromisoformat(fixture["date"]), measures={"appleExerciseTime": "6"},
+        ))
+
+    response = client.get("/api/v1/activity", params={"date": fixture["date"], "scope": "periods"})
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    report = response.json()
+    daily = client.get("/api/v1/activity", params={"date": fixture["date"]}).json()
+    assert report["measures"] == daily["measures"]
+    assert daily["week"] is None and daily["month"] is None
+    assert report["measures"][STEPS]["value"] == fixture["steps"]
+    assert report["measures"][EXERCISE]["ring_check"] == {
+        "values": ["6"], "status": "discrepancy", "difference": "-2",
+    }
+    assert daily["workout_count"] == fixture["daily_workouts"]
+    for key, name, observed in [("week", "weekly", 3), ("month", "monthly", 2)]:
+        assert report[key]["start_date"] == fixture[f"{key}_start"]
+        assert report[key]["end_date"] == fixture["end_date"]
+        assert report[key]["workout_count"] == fixture[f"{name}_workouts"]
+        assert report[key]["measures"][STEPS] == {
+            "unit": "count", "value": fixture[f"{name}_steps"], "observed_days": observed, "flagged_days": observed,
+        }
+    first_day = client.get("/api/v1/activity", params={"date": fixture["week_start"]}).json()
+    assert "cross_midnight" in first_day["measures"][STEPS]["flags"]
+
+    window = {"start_date": fixture["month_start"], "end_date": fixture["end_date"], "timezone": fixture["timezone"]}
+    response = client.get("/api/v1/workouts", params={**window, "limit": 1})
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    assert "private-fixture" not in response.text
+    first = response.json()
+    assert first["workouts"] == [phone]
+    cursor = first["next_cursor"]
+    second = client.get("/api/v1/workouts", params={
+        **window, "limit": 1, "after_start_at": cursor["start_at"], "after_id": cursor["id"],
+    }).json()
+    assert second["workouts"] == [watch]
+    filtered = client.get("/api/v1/workouts", params={**window, "source": "iphone"}).json()
+    assert filtered == {"workouts": [phone], "next_cursor": None}
+    filtered_report = client.get("/api/v1/activity", params={
+        "date": fixture["date"], "source": "iphone", "scope": "periods",
+    }).json()
+    assert filtered_report["measures"] == report["measures"]
+    assert filtered_report["workout_count"] == filtered_report["month"]["workout_count"] == 1
+    assert client.get("/api/v1/workouts", params={**window, "after_id": 1}).status_code == 422
+    assert client.get("/api/v1/activity", params={"date": fixture["date"], "source": "invalid"}).status_code == 422
 
 
 def test_empty_catalog_coverage_and_invalid_parameters(client):
