@@ -143,10 +143,19 @@ export type ActivityGoal = { kind: "move" | "exercise" | "stand"; unit: string; 
 export type ActivityTrendDay = {
   date: string; steps: string | null; exercise_minutes: string | null; workout_count: number;
 };
+type LoadWindow = { totals: string[]; sessions: number; days: number; weeks: number; devices: WorkoutDevice[] };
+export type LoadSeries = { recent: LoadWindow; prior: LoadWindow; prior_weekly: string[] };
+type ZoneExposure = LoadSeries & { bounds: [string | null, string | null][] };
+export type TrainingLoad = {
+  recent_start: string; prior_start: string; end_date: string;
+  recent_workouts: number; prior_workouts: number;
+  volume: LoadSeries; recorded_effort: LoadSeries; estimated_effort: LoadSeries; zones: ZoneExposure[];
+};
 export type ActivityReport = {
   date: string; timezone: string; measures: Record<string, DailyActivity>; workout_count: number;
   week: ActivityPeriod | null; month: ActivityPeriod | null;
   goals: ActivityGoal[]; trend: ActivityTrendDay[];
+  training_load: TrainingLoad | null;
 };
 export type WorkoutStatistic = {
   activity_position: number | null; type: string; unit: string; values: Record<string, string>;
@@ -348,6 +357,32 @@ function isActivityTrendDay(value: unknown): value is ActivityTrendDay {
     isNullableDecimal(value.exercise_minutes) && isCount(value.workout_count);
 }
 
+function isLoadWindow(value: unknown, size: number): value is LoadWindow {
+  return isObject(value) && isCount(value.sessions) && isCount(value.days) && isCount(value.weeks) &&
+    Array.isArray(value.totals) && value.totals.length === (value.sessions ? size : 0) &&
+    value.totals.every(isDecimal) && Array.isArray(value.devices) && value.devices.every(isWorkoutDevice);
+}
+
+function isLoadSeries(value: unknown, size: number): value is LoadSeries {
+  return isObject(value) && isLoadWindow(value.recent, size) && isLoadWindow(value.prior, size) &&
+    Array.isArray(value.prior_weekly) && value.prior_weekly.length === (value.prior.weeks === 4 ? size : 0) &&
+    value.prior_weekly.every(isDecimal);
+}
+
+function isZoneExposure(value: unknown): value is ZoneExposure {
+  return isObject(value) && Array.isArray(value.bounds) && value.bounds.length > 0 &&
+    value.bounds.every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isNullableDecimal)) &&
+    isLoadSeries(value, value.bounds.length);
+}
+
+function isTrainingLoad(value: unknown, day: LocalDay, source: WorkoutSource): value is TrainingLoad {
+  return isObject(value) && value.method_version === "workout-load-v1" && value.source === source &&
+    value.end_date === day.nextDate && isCalendarDate(value.recent_start) && isCalendarDate(value.prior_start) &&
+    isCount(value.recent_workouts) && isCount(value.prior_workouts) &&
+    isLoadSeries(value.volume, 1) && isLoadSeries(value.recorded_effort, 1) &&
+    isLoadSeries(value.estimated_effort, 1) && Array.isArray(value.zones) && value.zones.every(isZoneExposure);
+}
+
 export function getActivityReport(day: LocalDay, periods = false, source: WorkoutSource = "all") {
   const params = new URLSearchParams({ date: day.date, scope: periods ? "periods" : "day", source });
   return readBackend(`/api/v1/activity?${params}`, (value): ActivityReport | undefined => {
@@ -362,6 +397,7 @@ export function getActivityReport(day: LocalDay, periods = false, source: Workou
         week: isActivityPeriod(value.week) ? value.week : null,
         month: isActivityPeriod(value.month) ? value.month : null,
         goals: value.goals, trend: value.trend,
+        training_load: isTrainingLoad(value.training_load, day, source) ? value.training_load : null,
       };
     }
   }, periods ? 8000 : 5000);

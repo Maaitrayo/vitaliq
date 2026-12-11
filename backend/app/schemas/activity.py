@@ -54,6 +54,38 @@ class ActivityTrendDay(BaseModel):
     workout_count: int
 
 
+class LoadWindow(BaseModel):
+    totals: list[Decimal]
+    sessions: int
+    days: int
+    weeks: int
+    devices: list[DeviceFamily]
+
+
+class LoadSeries(BaseModel):
+    recent: LoadWindow
+    prior: LoadWindow
+    prior_weekly: list[Decimal]
+
+
+class ZoneExposure(LoadSeries):
+    bounds: tuple[tuple[Decimal | None, Decimal | None], ...]
+
+
+class TrainingLoad(BaseModel):
+    method_version: Literal["workout-load-v1"] = "workout-load-v1"
+    source: WorkoutSource
+    recent_start: date
+    prior_start: date
+    end_date: date
+    recent_workouts: int
+    prior_workouts: int
+    volume: LoadSeries
+    recorded_effort: LoadSeries
+    estimated_effort: LoadSeries
+    zones: list[ZoneExposure]
+
+
 class ActivityReport(BaseModel):
     date: date
     timezone: str
@@ -63,6 +95,7 @@ class ActivityReport(BaseModel):
     month: ActivityPeriod | None
     goals: list[ActivityGoal]
     trend: list[ActivityTrendDay]
+    training_load: TrainingLoad | None = None
 
 
 class WorkoutStatistic(BaseModel):

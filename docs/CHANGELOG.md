@@ -486,3 +486,19 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-11 — Estimate training load with workout coverage
+**Task:** Implement VTL-E10-T001 using published workout durations, linked effort and recorded heart-rate zones.
+
+**Changed:**
+- `backend/app/analytics/load.py`, `backend/app/services/activity.py`, `backend/app/services/metrics.py`, and `backend/app/schemas/activity.py` — Report recent volume, separate recorded and estimated effort load, and zone exposure by matching bounds. Include workout, day and week coverage and suppress the prior weekly average for sparse reference periods.
+- `apps/dashboard/app/activity/` and `apps/dashboard/lib/backend-api.ts` — Show the comparison and coverage in the Activity period view using the selected workout device.
+- Backend and browser tests and `tests/fixtures/activity.json` — Verify windows, duration through pauses, effort conflicts and missingness, zone coverage, and the filtered dashboard.
+- `docs/DATA_DICTIONARY.md`, `docs/DASHBOARD_DESIGN.md`, `docs/DECISIONS.md`, `docs/PROJECT_PLAN.md`, and `docs/PROJECT_STATUS.md` — Record the method, coverage limits, Epic 9 merge and T001 review status.
+
+**Verification:** All 18 focused backend tests passed. The full backend suite passed 112 tests with two existing skips. The production build and all 40 Playwright checks passed. On Windows, the two test servers needed to be stopped after the browser checks finished. The first local period request timed out during concurrent verification. Three read-only retests returned HTTP 200 in 0.90–3.73 seconds with private cache headers. An iPhone WebKit read-only check rendered workout volume and recorded zones without horizontal overflow.
+**Developer sign-off:** The developer approved VTL-E10-T001 on 2026-12-11.
+**Unchanged:** Ingestion, database schema, and workout history behavior.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

@@ -254,6 +254,16 @@ function sendActivity(response, url) {
         flagged_days: days }];
     })),
   });
+  const emptyLoadWindow = { totals: [], sessions: 0, days: 0, weeks: 0, devices: [] };
+  const emptyLoadSeries = { recent: emptyLoadWindow, prior: emptyLoadWindow, prior_weekly: [] };
+  const trainingLoad = isSelected && (source === "all" || source === "watch") ? {
+    ...activity.training_load, source, recent_workouts: count(4, 3),
+  } : {
+    method_version: "workout-load-v1", source, end_date: offsetDate(date, 1),
+    recent_start: offsetDate(date, -6), prior_start: offsetDate(date, -34),
+    recent_workouts: count(4, 3), prior_workouts: 0,
+    volume: emptyLoadSeries, recorded_effort: emptyLoadSeries, estimated_effort: emptyLoadSeries, zones: [],
+  };
   sendJson(response, 200, {
     date, timezone: activity.timezone, measures, workout_count: count(activity.daily_workouts, 1),
     week: wantsPeriods ? period("week", "weekly", 3, 3) : null,
@@ -262,6 +272,7 @@ function sendActivity(response, url) {
     trend: wantsPeriods && isSelected ? activity.trend.map((point) => ({
       ...point, workout_count: source === "iphone" ? Number(point.date === date) : point.workout_count,
     })) : [],
+    training_load: wantsPeriods ? trainingLoad : null,
   });
 }
 

@@ -1,15 +1,15 @@
 # VITALIQ project status
 
-**2026-12-11 · Activity and workouts · 65.7% approved**
+**2026-12-11 · Recovery, readiness and training load · 68.6% approved**
 
 | Item | Current state |
 |---|---|
-| Active epic | VTL-E09 is READY_FOR_APPROVAL on `epic/vtl-e09-activity-workouts`. |
-| Task status | VTL-E09-T001 and VTL-E09-T002 are COMPLETED, including both T002 subtasks. |
-| Completed epics | 8 of 14 |
-| Remaining epics | VTL-E09 through VTL-E14. VTL-E10 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
-| Last completed milestone | VTL-E08 merged into `main` in PR #8 at `e83ff70`. |
-| Next action | Approve Epic 9 and merge its pull request to `main` before authorizing VTL-E10. |
+| Active epic | VTL-E10 is IN_PROGRESS on `epic/vtl-e10-recovery-load`. |
+| Task status | VTL-E10-T001 is COMPLETED. VTL-E10-T002 is NOT_STARTED. |
+| Completed epics | 9 of 14 |
+| Remaining epics | VTL-E10 through VTL-E14. VTL-E11 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
+| Last completed milestone | VTL-E09 merged into `main` in PR #9 at `005052b`. |
+| Next action | Plan VTL-E10-T002 when the developer starts the task. |
 
 ## Epic 2 implementation report
 
@@ -90,9 +90,16 @@
 - **Full-month response time** — Local November responses took up to 5.92 seconds before the dashboard timeout was adjusted. Profiling measured about one second for the observation query, with most remaining time spent preparing and reconciling observations. The Activity period request now allows eight seconds, and the November dashboard check passed.
 - **Hydration verification and sign-off** — Activity renders dates and numbers consistently across server and browser locales. All 37 Playwright tests passed, including the locale mismatch regression on desktop, iPhone and iPad profiles. The developer approved S02 and the hydration fix on 2026-12-11.
 
+## Epic 10 implementation report
+
+- **VTL-E10-T001** — The developer approved implementation and test execution. Activity shows observed workout volume, separate recorded and estimated effort load, and zone exposure by matching recorded bands. The [data dictionary](DATA_DICTIONARY.md#training-load--vtl-e10-t001) records the reference windows and coverage rules.
+- **Backend verification** — All 18 focused tests passed. The full suite passed 112 tests with two existing skips for Windows symlink permissions and the opt-in export benchmark. The first local month-end period request timed out during concurrent verification. A follow-up measured 0.12 seconds for training load in isolation. Three read-only period API retests returned HTTP 200 in 0.90–3.73 seconds and sent `no-store`.
+- **Dashboard verification** — The production build and all 40 Playwright checks passed across desktop Chromium and iPhone and iPad WebKit. The Windows test servers needed to be stopped after the browser checks finished. A read-only iPhone WebKit check against the local publication showed workout volume and recorded zone exposure with private cache headers and no horizontal overflow.
+- **Developer sign-off** — The developer approved VTL-E10-T001 on 2026-12-11.
+
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 22 undivided tasks plus 13 subtasks under 6 parent tasks, giving **35 units**. Completed units / total units × 100 = **23 / 35 × 100 = 65.7%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 22 undivided tasks plus 13 subtasks under 6 parent tasks, giving **35 units**. Completed units / total units × 100 = **24 / 35 × 100 = 68.6%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

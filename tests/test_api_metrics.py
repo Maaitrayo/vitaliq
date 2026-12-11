@@ -46,6 +46,8 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
             ({**watch, "id": 2, "start_at": "2026-12-01T05:00:00Z", "end_at": "2026-12-01T06:00:00Z"}, 1),
             (watch, 1), (phone, 2),
             ({**watch, "id": 5, "start_at": "2026-12-02T19:00:00Z", "end_at": "2026-12-02T20:00:00Z"}, 1),
+            ({**watch, "id": 6, "start_at": "2026-11-25T05:00:00Z", "end_at": "2026-11-25T06:00:00Z",
+              "duration": "1200", "duration_unit": "s"}, 1),
         ):
             connection.execute(insert(Workout).values(
                 id=session["id"], source_id=source, identity_key=f"{session['id']:064x}",
@@ -61,6 +63,13 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
                 "attributes": {}, "children": [{"kind": "WorkoutStatistics", "attributes": {
                     "type": DISTANCE, "unit": "km", "sum": "3.5",
                 }, "children": []}],
+            }},
+            {"workout_id": 3, "kind": "WorkoutZoneGroup", "position": 1, "details": {
+                "attributes": {"type": HEART, "unit": "count/min"},
+                "children": [
+                    {"kind": "WorkoutZone", "attributes": {"maximum": "120", "duration": "5", "durationUnit": "min"}},
+                    {"kind": "WorkoutZone", "attributes": {"minimum": "120", "duration": "600", "durationUnit": "s"}},
+                ],
             }},
         ])
         start, end, *_ = fixture["steps_input"][-1]
@@ -98,6 +107,9 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
     assert report["measures"] == daily["measures"]
     assert daily["week"] is None and daily["month"] is None
     assert daily["goals"] == daily["trend"] == []
+    assert daily["training_load"] is None
+    assert report["training_load"] == fixture["training_load"]
+    assert "private-fixture" not in response.text
     assert report["goals"] == fixture["goals"]
     assert report["trend"] == fixture["trend"]
     assert report["measures"][STEPS]["value"] == fixture["steps"]
@@ -138,6 +150,10 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
         {**point, "workout_count": count} for point, count in zip(fixture["trend"], (0, 1), strict=True)
     ]
     assert filtered_report["workout_count"] == filtered_report["month"]["workout_count"] == 1
+    assert filtered_report["training_load"]["recent_workouts"] == 1
+    assert filtered_report["training_load"]["volume"]["recent"]["totals"] == []
+    assert filtered_report["training_load"]["recorded_effort"]["recent"]["sessions"] == 0
+    assert filtered_report["training_load"]["zones"] == []
     assert client.get("/api/v1/workouts", params={**window, "after_id": 1}).status_code == 422
     assert client.get("/api/v1/activity", params={"date": fixture["date"], "source": "invalid"}).status_code == 422
 

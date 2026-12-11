@@ -108,14 +108,14 @@ def _nonnegative_number(raw):
     return number if number is not None and number >= 0 else None
 
 
-def _seconds(raw, unit):
+def recorded_seconds(raw, unit):
     number = _nonnegative_number(raw)
     if number is None or unit not in ("s", "min"):
         return None
     return number * 60 if unit == "min" else number
 
 
-def _heart_zones(activity_position, group, scope_seconds):
+def heart_zones(activity_position, group, scope_seconds):
     invalid = HeartZoneGroup(activity_position=activity_position, zones=[], reason="invalid_zone_definition")
     if group["attributes"].get("unit") != HEART_UNITS[HEART_RATE] or not group["children"]:
         return invalid
@@ -133,7 +133,7 @@ def _heart_zones(activity_position, group, scope_seconds):
                 minimum is None and maximum is None or
                 zones and minimum != zones[-1].maximum):
             return invalid
-        seconds = _seconds(attrs.get("duration"), attrs.get("durationUnit"))
+        seconds = recorded_seconds(attrs.get("duration"), attrs.get("durationUnit"))
         if seconds is None:
             return HeartZoneGroup(activity_position=activity_position, zones=[],
                                   reason="insufficient_interval_coverage")
@@ -180,13 +180,13 @@ def heart_report(session, window, bounds):
             if group["attributes"].get("type") != HEART_RATE:
                 continue
             if position is None:
-                scope = _seconds(workout.duration, workout.duration_unit)
+                scope = recorded_seconds(workout.duration, workout.duration_unit)
             else:
                 attrs = activity_attributes[position]
-                scope = _seconds(attrs.get("duration"), attrs.get("durationUnit"))
+                scope = recorded_seconds(attrs.get("duration"), attrs.get("durationUnit"))
             if scope is not None:
                 scope = min(scope, Decimal(str((workout.end_at - workout.start_at).total_seconds())))
-            groups.append(_heart_zones(position, group, scope))
+            groups.append(heart_zones(position, group, scope))
 
         running = defaultdict(list)
         if workout.activity_type == RUNNING:

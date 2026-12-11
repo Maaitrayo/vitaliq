@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-11 · 14 sequential epics · 28 tasks · 13 subtasks · implementation 23/35 (65.7%).**
+**Approved baseline · updated 2026-12-11 · 14 sequential epics · 28 tasks · 13 subtasks · implementation 24/35 (68.6%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -77,8 +77,8 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | COMPLETED |
 | VTL-E07 | Heart and cardiovascular analytics | `epic/vtl-e07-heart` | COMPLETED |
 | VTL-E08 | Sleep analytics | `epic/vtl-e08-sleep` | COMPLETED |
-| VTL-E09 | Activity and workouts | `epic/vtl-e09-activity-workouts` | READY_FOR_APPROVAL |
-| VTL-E10 | Recovery, readiness and training load | `epic/vtl-e10-recovery-load` | LOCKED |
+| VTL-E09 | Activity and workouts | `epic/vtl-e09-activity-workouts` | COMPLETED |
+| VTL-E10 | Recovery, readiness and training load | `epic/vtl-e10-recovery-load` | IN_PROGRESS |
 | VTL-E11 | Long-term trends and associations | `epic/vtl-e11-trends` | LOCKED |
 | VTL-E12 | Optional AI health intelligence | `epic/vtl-e12-optional-ai` | LOCKED |
 | VTL-E13 | Privacy, reliability and system verification | `epic/vtl-e13-reliability` | LOCKED |
@@ -446,7 +446,7 @@ Show duration, stages, awake time, timing, consistency and optional sleep-debt e
 | Entry criteria | Sleep and prior API/UI foundations approved. |
 | Exit criteria | Daily, weekly and monthly totals reconcile to a documented source policy. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `READY_FOR_APPROVAL`. Both tasks and the visualization subtasks are complete. Epic approval and merge are pending. |
+| Complexity / status | Large / `COMPLETED`. PR #9 merged into `main` at `005052b`. |
 
 #### VTL-E09-T001 · Reconcile activity intervals and summaries
 
@@ -501,7 +501,7 @@ Published daily and period totals, the Overview activity card, and filtered work
 | Entry criteria | Heart, sleep and workout metrics approved with coverage rules. |
 | Exit criteria | Approved methods pass reference calculations and insufficient-history tests. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `LOCKED` |
+| Complexity / status | Large / `IN_PROGRESS`. The owner opened VTL-E10 after the VTL-E09 merge and approved T001 implementation. |
 
 #### VTL-E10-T001 · Estimate load with available effort coverage
 
@@ -515,7 +515,7 @@ Compare duration-only volume, compatible session effort × duration, and recorde
 | Acceptance | Load output identifies method, source, windows, exercise consistency and coverage. Duration-only fallback is labeled volume. |
 | Tests | Test same duration/different effort, missing intensity, paused workouts, gaps and sparse chronic history. |
 | Documentation | Document method selection, assumptions and why load alone cannot establish overtraining. |
-| Status | `NOT_STARTED` |
+| Status | `COMPLETED`. The developer signed off on 2026-12-11. The [data dictionary](DATA_DICTIONARY.md#training-load--vtl-e10-t001) records methods and coverage. |
 
 #### VTL-E10-T002 · Evaluate readiness and recovery indicators
 

@@ -235,6 +235,23 @@ Activity's goal rings use the imported summaries for the selected date. Move use
 
 `scope=periods` supplies the selected date's goals and one trend point per month-to-date calendar day, including the selected date. Steps and exercise use reconciled daily values, so missing observations appear as gaps and measured zeros stay zero. Workout counts include all published sessions that start on that date and match the selected device filter. The filter does not affect movement totals or imported rings.
 
+## Training load · VTL-E10-T001
+
+`GET /api/v1/activity?date=YYYY-MM-DD&scope=periods` returns `training_load` with method version `workout-load-v1`. Workouts are assigned by their start date in `Asia/Kolkata` and use the Activity recording-device filter. The recent window includes the selected date and six preceding local days. The reference uses the preceding four disjoint seven-day blocks. The response dates use inclusive starts and an exclusive end.
+
+| Method | Calculation and units |
+|---|---|
+| Workout volume | Sum recorded workout duration in minutes. Convert supported seconds or minutes and omit missing, invalid, or greater-than-elapsed durations. The calculation uses the export's duration through pauses and has no elapsed-time fallback. |
+| Recorded effort load | For each workout with positive recorded duration, multiply minutes by its single distinct published, linked `WorkoutEffortScore`. Sum in score × minutes. |
+| Estimated effort load | Apply the same calculation separately to published, linked `EstimatedWorkoutEffortScore`. |
+| Recorded heart-rate zone exposure | Sum recorded minutes per band with identical ordered bounds in bpm. Each included workout has one unambiguous workout-level heart-rate zone group that passes the Heart report's definition and duration checks. Nested or conflicting groups are omitted. Uncovered workout time has no zone assignment. |
+
+Equal linked scores for a workout and effort kind contribute once, with all supporting device families. Conflicting scores of that kind and unlinked scores contribute no load. Device families identify the workout recorder for volume and zone exposure and the linked score sources for effort. The workout count describes stored sessions and can include separate records from different devices.
+
+Each method reports observed totals, contributing sessions, distinct workout days, device families and weeks with evidence. The period workout counts give the coverage denominator. For each zone definition, compare summed band minutes with all usable recorded workout minutes in the same window. A window with no usable evidence has an empty totals array. An observed zero is reported as zero.
+
+The prior weekly average is the observed reference total divided by four when every reference week has usable evidence for that method or zone definition. With a gap, the observed totals are still shown and the average is withheld. Even when all four weeks contribute, missed sessions and changes in effort or zone coverage can change the comparison. The report describes observed training and contains no outcome evidence for assessing overtraining.
+
 ## PostgreSQL storage contract · VTL-E02-T001
 
 Alembic revision `2a412d4bfa46` establishes the following contract on PostgreSQL 15 or later. Each table has a generated integer primary key. Fields are required unless described as optional.

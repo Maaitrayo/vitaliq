@@ -10,6 +10,36 @@
   "daily_workouts": 2,
   "weekly_workouts": 4,
   "monthly_workouts": 3,
+  "training_load": {
+    "method_version": "workout-load-v1",
+    "source": "all",
+    "recent_start": "2026-11-26",
+    "prior_start": "2026-10-29",
+    "end_date": "2026-12-03",
+    "recent_workouts": 4,
+    "prior_workouts": 1,
+    "volume": {
+      "recent": {"totals": ["90"], "sessions": 3, "days": 3, "weeks": 1, "devices": ["watch"]},
+      "prior": {"totals": ["20"], "sessions": 1, "days": 1, "weeks": 1, "devices": ["watch"]},
+      "prior_weekly": []
+    },
+    "recorded_effort": {
+      "recent": {"totals": ["210"], "sessions": 1, "days": 1, "weeks": 1, "devices": ["iphone", "watch"]},
+      "prior": {"totals": [], "sessions": 0, "days": 0, "weeks": 0, "devices": []},
+      "prior_weekly": []
+    },
+    "estimated_effort": {
+      "recent": {"totals": ["150"], "sessions": 1, "days": 1, "weeks": 1, "devices": ["watch"]},
+      "prior": {"totals": [], "sessions": 0, "days": 0, "weeks": 0, "devices": []},
+      "prior_weekly": []
+    },
+    "zones": [{
+      "bounds": [[null, "120"], ["120", null]],
+      "recent": {"totals": ["5", "10"], "sessions": 1, "days": 1, "weeks": 1, "devices": ["watch"]},
+      "prior": {"totals": [], "sessions": 0, "days": 0, "weeks": 0, "devices": []},
+      "prior_weekly": []
+    }]
+  },
   "ring_summary": {
     "activeEnergyBurned": "550",
     "activeEnergyBurnedUnit": "kcal",
