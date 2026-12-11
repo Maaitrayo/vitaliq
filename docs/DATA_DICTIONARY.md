@@ -229,6 +229,12 @@ The calculation accepts the latest published SleepAnalysis intervals as start in
 
 Each workout reports the stored activity type, UTC start and end instants, recording device family, recorded duration with its explicit unit, and elapsed seconds calculated from the endpoints. Workout statistics retain their recorded units and available sum, average, minimum, and maximum. Statistics nested under a workout activity carry its one-based stored position. Effort comes from the latest published observations linked to that workout. Equal scores of the same recorded or estimated kind appear together with their contributing device families. Workout statistics and effort can be empty. Session details expose no raw source names or device descriptors. Both APIs use `Cache-Control: no-store`.
 
+#### Activity rings and trends · VTL-E09-T002-S02
+
+Activity's goal rings use the imported summaries for the selected date. Move uses `activeEnergyBurned` and `activeEnergyBurnedGoal` in kcal, Exercise uses `appleExerciseTime` and `appleExerciseTimeGoal` in minutes, and Stand uses `appleStandHours` and `appleStandHoursGoal` in hours. Each field is usable when the valid imported values agree. Goals must be positive and totals can be zero. Missing, invalid or conflicting fields are unavailable. The ring fills at 100% and keeps the measured total visible when it exceeds the goal.
+
+`scope=periods` supplies the selected date's goals and one trend point per month-to-date calendar day, including the selected date. Steps and exercise use reconciled daily values, so missing observations appear as gaps and measured zeros stay zero. Workout counts include all published sessions that start on that date and match the selected device filter. The filter does not affect movement totals or imported rings.
+
 ## PostgreSQL storage contract · VTL-E02-T001
 
 Alembic revision `2a412d4bfa46` establishes the following contract on PostgreSQL 15 or later. Each table has a generated integer primary key. Fields are required unless described as optional.

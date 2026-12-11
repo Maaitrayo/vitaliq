@@ -1,11 +1,11 @@
 # VITALIQ project status
 
-**2026-12-11 · Activity and workouts · 64.7% approved**
+**2026-12-11 · Activity and workouts · 65.7% approved**
 
 | Item | Current state |
 |---|---|
 | Active epic | VTL-E09 is READY_FOR_APPROVAL on `epic/vtl-e09-activity-workouts`. |
-| Task status | VTL-E09-T001 and VTL-E09-T002 are COMPLETED. |
+| Task status | VTL-E09-T001 and VTL-E09-T002 are COMPLETED, including both T002 subtasks. |
 | Completed epics | 8 of 14 |
 | Remaining epics | VTL-E09 through VTL-E14. VTL-E10 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
 | Last completed milestone | VTL-E08 merged into `main` in PR #8 at `e83ff70`. |
@@ -84,11 +84,15 @@
 - **VTL-E09-T002** — The developer approved implementation and test execution on 2026-12-11. Activity and Overview share the selected day's reconciled movement totals. Activity also shows week-to-date and month-to-date coverage and paginated workouts with recorded duration, elapsed time, statistics, effort provenance, and device filters.
 - **Backend verification** — The full suite passed 108 tests with two skips for the opt-in export benchmark and Windows symlink permissions. Initial longer requests hit the two-second PostgreSQL timeout. A set-based latest-revision lookup reduced the measured November query from about 1.57 to 0.78 seconds. Retests against published data returned HTTP 200 for both daily and period scopes. The full November period request took 3.75 seconds end to end. Selected-day totals and workout counts agreed between scopes on each checked date, and the responses used `no-store`.
 - **Dashboard verification** — The production build and all 31 Playwright tests passed across Chromium and the iPhone and iPad WebKit profiles. On Windows, the two Playwright test servers needed to be stopped after the tests finished before the runner returned its summary. A read-only iPhone WebKit check against published data confirmed matching daily steps, visible period summaries, workout history availability and no horizontal overflow.
-- **Developer sign-off** — The developer approved VTL-E09-T002 on 2026-12-11. Both tasks are complete. Epic approval and the pull request from `epic/vtl-e09-activity-workouts` to `main` are pending.
+- **Developer sign-off** — The developer approved the original workout history and activity views on 2026-12-11. This work is now tracked as VTL-E09-T002-S01 at `fc8d004`.
+- **VTL-E09-T002-S02** — The developer approved implementation and verification of imported Move, Exercise and Stand rings, with selectable month-to-date trends.
+- **Visualization verification** — The backend suite passed 109 tests with two existing skips. The production build and all 34 Playwright tests passed across desktop, iPhone and iPad profiles. The Windows test servers needed to be stopped after the tests finished before the runner printed its summary. On the local publication, iPhone WebKit rendered all three imported goals and the 30-day November trend without horizontal overflow.
+- **Full-month response time** — Local November responses took up to 5.92 seconds before the dashboard timeout was adjusted. Profiling measured about one second for the observation query, with most remaining time spent preparing and reconciling observations. The Activity period request now allows eight seconds, and the November dashboard check passed.
+- **Hydration verification and sign-off** — Activity renders dates and numbers consistently across server and browser locales. All 37 Playwright tests passed, including the locale mismatch regression on desktop, iPhone and iPad profiles. The developer approved S02 and the hydration fix on 2026-12-11.
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **22 / 34 × 100 = 64.7%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 22 undivided tasks plus 13 subtasks under 6 parent tasks, giving **35 units**. Completed units / total units × 100 = **23 / 35 × 100 = 65.7%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

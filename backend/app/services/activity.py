@@ -8,11 +8,12 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import Date, cast, func, or_, select, tuple_
 
 from backend.app.analytics.activity import (
-    ACTIVITY_UNITS, DEVICE_HARDWARE, ActivityObservation, device_family, reconcile_activity,
+    ACTIVITY_UNITS, DEVICE_HARDWARE, EXERCISE, STEPS, ActivityObservation, device_family, reconcile_activity,
 )
 from backend.app.models import ActivitySummary, Observation, ObservationRevision, Source, Workout, WorkoutChild
 from backend.app.schemas.activity import (
-    ActivityPeriod, ActivityPeriodMeasure, ActivityReport, DailyActivityMeasure, RingComparison,
+    ActivityGoal, ActivityPeriod, ActivityPeriodMeasure, ActivityReport, ActivityTrendDay, DailyActivityMeasure,
+    RingComparison,
     WorkoutEffort, WorkoutHistory, WorkoutSession, WorkoutStatistic,
 )
 from backend.app.schemas.metrics import ObservationCursor
@@ -26,6 +27,11 @@ EFFORT_TYPES = {
 }
 STATISTIC_TYPE = re.compile(r"HK(?:Quantity|Category)TypeIdentifier[A-Za-z0-9]{1,90}")
 UNIT = re.compile(r"[A-Za-z0-9%°·/. -]{1,32}")
+GOAL_FIELDS = (
+    ("move", "kcal", "activeEnergyBurned"),
+    ("exercise", "min", "appleExerciseTime"),
+    ("stand", "h", "appleStandHours"),
+)
 
 
 def _workout_filters(bounds, source):
@@ -66,6 +72,26 @@ def _activity_observations(bounds, scope):
     ))
 
 
+def _activity_goals(summaries):
+    goals = []
+    for kind, unit, field in GOAL_FIELDS:
+        values, targets = set(), set()
+        for summary in summaries:
+            if kind == "move" and summary.get("activeEnergyBurnedUnit") != unit:
+                continue
+            value = stored_number(summary.get(field))
+            target = stored_number(summary.get(f"{field}Goal"))
+            if value is not None and value >= 0:
+                values.add(value)
+            if target is not None and target > 0:
+                targets.add(target)
+        goals.append(ActivityGoal(
+            kind=kind, unit=unit, value=next(iter(values)) if len(values) == 1 else None,
+            goal=next(iter(targets)) if len(targets) == 1 else None,
+        ))
+    return goals
+
+
 def activity_report(session, day, scope, source):
     end = day + timedelta(days=1)
     monday = day - timedelta(days=day.weekday())
@@ -79,7 +105,7 @@ def activity_report(session, day, scope, source):
     )).all())
     summaries = session.execute(select(ActivitySummary.local_date, ActivitySummary.measures).where(
         ActivitySummary.local_date >= start, ActivitySummary.local_date < end,
-    ))
+    )).all()
     daily = reconcile_activity(inputs, summaries, start, end, ZONE, devices)
     workout_day = cast(func.timezone(REPORT_TIME_ZONE, Workout.start_at), Date)
     counts = dict(session.execute(select(workout_day, func.count()).select_from(Workout).join(Source).where(
@@ -97,6 +123,13 @@ def activity_report(session, day, scope, source):
         date=day, timezone=REPORT_TIME_ZONE, measures=measures, workout_count=counts.get(day, 0),
         week=_period(monday, end, daily, counts) if scope == "periods" else None,
         month=_period(month_start, end, daily, counts) if scope == "periods" else None,
+        goals=_activity_goals([summary for summary_day, summary in summaries if summary_day == day])
+        if scope == "periods" else [],
+        trend=[
+            ActivityTrendDay(date=trend_day, steps=values[STEPS].value, exercise_minutes=values[EXERCISE].value,
+                             workout_count=counts.get(trend_day, 0))
+            for trend_day, values in daily.items() if trend_day >= month_start
+        ] if scope == "periods" else [],
     )
 
 

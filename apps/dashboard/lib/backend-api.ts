@@ -139,9 +139,14 @@ type PeriodActivity = ActivityValue & { observed_days: number; flagged_days: num
 export type ActivityPeriod = {
   start_date: string; end_date: string; workout_count: number; measures: Record<string, PeriodActivity>;
 };
+export type ActivityGoal = { kind: "move" | "exercise" | "stand"; unit: string; value: string | null; goal: string | null };
+export type ActivityTrendDay = {
+  date: string; steps: string | null; exercise_minutes: string | null; workout_count: number;
+};
 export type ActivityReport = {
   date: string; timezone: string; measures: Record<string, DailyActivity>; workout_count: number;
   week: ActivityPeriod | null; month: ActivityPeriod | null;
+  goals: ActivityGoal[]; trend: ActivityTrendDay[];
 };
 export type WorkoutStatistic = {
   activity_position: number | null; type: string; unit: string; values: Record<string, string>;
@@ -332,20 +337,34 @@ function isActivityPeriod(value: unknown): value is ActivityPeriod {
     isCount(value.workout_count) && activityValues(value.measures, isPeriodActivity);
 }
 
+function isActivityGoal(value: unknown): value is ActivityGoal {
+  return isObject(value) && (value.kind === "move" || value.kind === "exercise" || value.kind === "stand") &&
+    typeof value.unit === "string" && isNullableDecimal(value.value) &&
+    (value.goal === null || isDecimal(value.goal) && Number(value.goal) > 0);
+}
+
+function isActivityTrendDay(value: unknown): value is ActivityTrendDay {
+  return isObject(value) && isCalendarDate(value.date) && isNullableDecimal(value.steps) &&
+    isNullableDecimal(value.exercise_minutes) && isCount(value.workout_count);
+}
+
 export function getActivityReport(day: LocalDay, periods = false, source: WorkoutSource = "all") {
   const params = new URLSearchParams({ date: day.date, scope: periods ? "periods" : "day", source });
   return readBackend(`/api/v1/activity?${params}`, (value): ActivityReport | undefined => {
     if (isObject(value) && value.date === day.date && value.timezone === day.timeZone &&
         isCount(value.workout_count) && activityValues(value.measures, isDailyActivity) &&
+        Array.isArray(value.goals) && value.goals.every(isActivityGoal) &&
+        Array.isArray(value.trend) && value.trend.every(isActivityTrendDay) &&
         (periods ? isActivityPeriod(value.week) && isActivityPeriod(value.month) :
           value.week === null && value.month === null)) {
       return {
         date: day.date, timezone: day.timeZone, measures: value.measures, workout_count: value.workout_count,
         week: isActivityPeriod(value.week) ? value.week : null,
         month: isActivityPeriod(value.month) ? value.month : null,
+        goals: value.goals, trend: value.trend,
       };
     }
-  });
+  }, periods ? 8000 : 5000);
 }
 
 function isWorkoutDevice(value: unknown): value is WorkoutDevice {

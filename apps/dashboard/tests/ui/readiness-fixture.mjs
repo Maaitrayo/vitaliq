@@ -258,6 +258,10 @@ function sendActivity(response, url) {
     date, timezone: activity.timezone, measures, workout_count: count(activity.daily_workouts, 1),
     week: wantsPeriods ? period("week", "weekly", 3, 3) : null,
     month: wantsPeriods ? period("month", "monthly", 2, 2) : null,
+    goals: wantsPeriods ? activity.goals.map((goal) => isSelected ? goal : { ...goal, value: null, goal: null }) : [],
+    trend: wantsPeriods && isSelected ? activity.trend.map((point) => ({
+      ...point, workout_count: source === "iphone" ? Number(point.date === date) : point.workout_count,
+    })) : [],
   });
 }
 

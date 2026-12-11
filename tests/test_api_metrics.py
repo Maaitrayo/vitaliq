@@ -87,7 +87,7 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
                     details={"canonical_value": value},
                 ))
         connection.execute(insert(ActivitySummary).values(
-            local_date=date.fromisoformat(fixture["date"]), measures={"appleExerciseTime": "6"},
+            local_date=date.fromisoformat(fixture["date"]), measures=fixture["ring_summary"],
         ))
 
     response = client.get("/api/v1/activity", params={"date": fixture["date"], "scope": "periods"})
@@ -97,6 +97,9 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
     daily = client.get("/api/v1/activity", params={"date": fixture["date"]}).json()
     assert report["measures"] == daily["measures"]
     assert daily["week"] is None and daily["month"] is None
+    assert daily["goals"] == daily["trend"] == []
+    assert report["goals"] == fixture["goals"]
+    assert report["trend"] == fixture["trend"]
     assert report["measures"][STEPS]["value"] == fixture["steps"]
     assert report["measures"][EXERCISE]["ring_check"] == {
         "values": ["6"], "status": "discrepancy", "difference": "-2",
@@ -130,9 +133,38 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
         "date": fixture["date"], "source": "iphone", "scope": "periods",
     }).json()
     assert filtered_report["measures"] == report["measures"]
+    assert filtered_report["goals"] == report["goals"]
+    assert filtered_report["trend"] == [
+        {**point, "workout_count": count} for point, count in zip(fixture["trend"], (0, 1), strict=True)
+    ]
     assert filtered_report["workout_count"] == filtered_report["month"]["workout_count"] == 1
     assert client.get("/api/v1/workouts", params={**window, "after_id": 1}).status_code == 422
     assert client.get("/api/v1/activity", params={"date": fixture["date"], "source": "invalid"}).status_code == 422
+
+
+def test_activity_goals_preserve_zero_and_hide_conflicting_or_invalid_fields(client, staging_engine):
+    day = date(2026, 12, 3)
+    with staging_engine.begin() as connection:
+        connection.execute(insert(Source).values(id=1, name="Synthetic", identity_key="a" * 64))
+        connection.execute(insert(ActivitySummary), [
+            {"local_date": day, "source_id": None, "measures": {
+                "activeEnergyBurned": "500", "activeEnergyBurnedUnit": "kJ", "activeEnergyBurnedGoal": "300",
+                "appleExerciseTime": "0", "appleExerciseTimeGoal": "0",
+                "appleStandHours": "8", "appleStandHoursGoal": "12",
+            }},
+            {"local_date": day, "source_id": 1, "measures": {"appleStandHours": "4", "appleStandHoursGoal": "10"}},
+        ])
+    result = client.get("/api/v1/activity", params={"date": day.isoformat(), "scope": "periods"})
+    assert result.status_code == 200
+    report = result.json()
+    assert report["goals"] == [
+        {"kind": "move", "unit": "kcal", "value": None, "goal": None},
+        {"kind": "exercise", "unit": "min", "value": "0", "goal": None},
+        {"kind": "stand", "unit": "h", "value": None, "goal": None},
+    ]
+    assert report["trend"][-1] == {
+        "date": day.isoformat(), "steps": None, "exercise_minutes": None, "workout_count": 0,
+    }
 
 
 def test_empty_catalog_coverage_and_invalid_parameters(client):

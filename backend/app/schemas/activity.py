@@ -40,6 +40,20 @@ class ActivityPeriod(BaseModel):
     measures: dict[str, ActivityPeriodMeasure]
 
 
+class ActivityGoal(BaseModel):
+    kind: Literal["move", "exercise", "stand"]
+    unit: str
+    value: Decimal | None
+    goal: Decimal | None
+
+
+class ActivityTrendDay(BaseModel):
+    date: date
+    steps: Decimal | None
+    exercise_minutes: Decimal | None
+    workout_count: int
+
+
 class ActivityReport(BaseModel):
     date: date
     timezone: str
@@ -47,6 +61,8 @@ class ActivityReport(BaseModel):
     workout_count: int
     week: ActivityPeriod | None
     month: ActivityPeriod | None
+    goals: list[ActivityGoal]
+    trend: list[ActivityTrendDay]
 
 
 class WorkoutStatistic(BaseModel):

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 import { getActivityReport, getWorkoutHistory, workoutDevices, workoutSource, type WorkoutSession } from "../../lib/backend-api";
 import { formatCalendarDate, formatImportTime, localDay, selectLocalDay } from "../../lib/local-day";
 import { ActivityPeriodTotals, ActivitySnapshot, activityNumber } from "./activity-metrics";
+import { ActivityGoalRings, ActivityTrend } from "./activity-visuals";
 
 export const metadata: Metadata = { title: "Activity" };
 
@@ -106,6 +107,21 @@ export default async function ActivityPage({ searchParams }: {
       </header>
       {!selection && <p className="message">Choose a valid date on or before today. Showing today.</p>}
       <div className="activity-layout">
+        {report && (
+          <>
+            <Card>
+              <CardHeader>
+                <CardTitle>Activity rings</CardTitle>
+                <CardDescription>Totals and goals from the imported Apple Health summary.</CardDescription>
+              </CardHeader>
+              <CardContent><ActivityGoalRings goals={report.goals} /></CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle>Month-to-date trends</CardTitle></CardHeader>
+              <CardContent><ActivityTrend days={report.trend} selectedDate={day.date} /></CardContent>
+            </Card>
+          </>
+        )}
         <Card>
           <CardHeader><CardTitle>Daily activity</CardTitle></CardHeader>
           <CardContent>

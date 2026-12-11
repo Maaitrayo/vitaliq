@@ -1,7 +1,7 @@
 import { activityMetrics, type ActivityPeriod, type ActivityReport } from "../../lib/backend-api";
 import { formatCalendarDate, shiftCalendarDate } from "../../lib/local-day";
 
-const numbers = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+const numbers = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 const labels = Object.entries(activityMetrics);
 const ringStatus: Record<string, string> = {
   agreement: "Matches interval total",

@@ -457,3 +457,32 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-11 — Add activity rings and workout trends
+**Task:** Implement VTL-E09-T002-S02 with selected-day goal rings and month-to-date activity charts.
+
+**Changed:**
+- `backend/app/services/activity.py` and `backend/app/schemas/activity.py` — Return imported Move, Exercise and Stand goals and reconciled daily trend points from the existing activity report.
+- `apps/dashboard/app/activity/`, `apps/dashboard/app/globals.css` and `apps/dashboard/lib/backend-api.ts` — Show goal rings, a selectable chart, and a table of daily values.
+- Backend and dashboard tests and `tests/fixtures/activity.json` — Verify progress above goal, invalid and missing fields, trend gaps, and filtered workout counts.
+- `docs/PROJECT_PLAN.md`, `docs/PROJECT_STATUS.md`, `docs/DATA_DICTIONARY.md` and `docs/DASHBOARD_DESIGN.md` — Record S01 and S02, chart inputs, and dashboard navigation.
+
+**Verification:** The backend suite passed 109 tests with two existing skips. The production build and all 34 Playwright tests passed. A read-only iPhone WebKit check rendered all three imported goals and the 30-day November trend. The Activity period request now allows eight seconds after observed full-month responses exceeded five seconds.
+**Unchanged:** Ingestion, database schema and workout history behavior.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-11 — Fix Activity chart hydration across locales
+**Task:** Fix the date and number formatting mismatch reported during VTL-E09-T002-S02 review.
+
+**Changed:**
+- `apps/dashboard/app/activity/activity-visuals.tsx` and `activity-metrics.tsx` — Use explicit `en-IN` formatting on the server and browser, with UTC for trend dates.
+- `apps/dashboard/tests/ui/activity.spec.ts` — Check that the server-rendered date survives hydration and the trend still updates in a browser using `de-DE`.
+
+**Verification:** Reproduced the mismatch before the fix when the browser changed the server-rendered `1 Dec 2026` to `01.12.2026`. The production build and all 37 Playwright checks passed after the fix. The regression passed in Chromium and the iPhone and iPad WebKit profiles.
+**Developer sign-off:** The developer approved VTL-E09-T002-S02 and the hydration fix on 2026-12-11.
+**Unchanged:** Backend calculations and other dashboard formatting.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

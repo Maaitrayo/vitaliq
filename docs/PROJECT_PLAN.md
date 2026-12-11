@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-11 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 22/34 (64.7%).**
+**Approved baseline · updated 2026-12-11 · 14 sequential epics · 28 tasks · 13 subtasks · implementation 23/35 (65.7%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -446,7 +446,7 @@ Show duration, stages, awake time, timing, consistency and optional sleep-debt e
 | Entry criteria | Sleep and prior API/UI foundations approved. |
 | Exit criteria | Daily, weekly and monthly totals reconcile to a documented source policy. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `READY_FOR_APPROVAL`. Both tasks are complete. Epic approval and merge are pending. |
+| Complexity / status | Large / `READY_FOR_APPROVAL`. Both tasks and the visualization subtasks are complete. Epic approval and merge are pending. |
 
 #### VTL-E09-T001 · Reconcile activity intervals and summaries
 
@@ -474,6 +474,20 @@ Expose type, duration, recorded statistics, effort source and weekly/monthly con
 | Acceptance | Session counts and period summaries match the fixture and preserve missing effort or intensity. |
 | Tests | Test duplicate efforts, multisession days, partial periods, absent statistics and iPhone filtering. |
 | Documentation | See [activity and workout reports](DATA_DICTIONARY.md#activity-and-workout-reports--vtl-e09-t002) and the [dashboard workflow](DASHBOARD_DESIGN.md#morning-workflow). |
+| Status | `COMPLETED` · Both subtasks approved on 2026-12-11. |
+
+##### VTL-E09-T002-S01 · Publish workout history and activity totals
+
+Published daily and period totals, the Overview activity card, and filtered workout history. `COMPLETED` · Developer approved on 2026-12-11 at `fc8d004`.
+
+##### VTL-E09-T002-S02 · Add activity rings and workout trends
+
+| Subtask contract | Details |
+|---|---|
+| Implementation | Show independent Move, Exercise and Stand goal rings from imported summaries and month-to-date charts for steps, exercise minutes and workout counts. |
+| Acceptance | Show actual and goal with units, preserve missing observations and above-goal values, and apply the workout-device filter to workout counts only. Provide a text equivalent for the charts. |
+| Tests | Verify goal conflicts and absent values, recorded zero, date gaps, over-goal progress and filtered counts. |
+| Documentation | See [activity rings and trends](DATA_DICTIONARY.md#activity-rings-and-trends--vtl-e09-t002-s02). |
 | Status | `COMPLETED` · Developer approved on 2026-12-11. |
 
 ### VTL-E10 · Recovery, readiness and training load
@@ -693,4 +707,4 @@ Walk the owner through fresh extracted folder placement, previous snapshot acces
 2. Test each acceptance condition, inspect the diff, update the task and subtask statuses and record verified evidence and failures in status. Update the dictionary for schema/metric changes, decisions for changed assumptions, and [changelog](CHANGELOG.md) for completed milestones.
 3. If an earlier dependency fails, document its ID and impact, pause the dependent task and return to the earlier epic for an approved correction. Assign new permanent IDs to discovered work. Keep existing IDs stable across edits. Record rationale and owner approval for deferrals.
 4. A branch with verified tasks, passing tests, docs, acceptance evidence and an implementation report can enter `READY_FOR_APPROVAL`. The report identifies results, failures, residual risks and the PR. Explicit owner acceptance and merge into main close the epic as `COMPLETED`. Start the next only after authorization. Code changes alone never close a gate.
-5. Task/subtask states are `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `COMPLETED` and `DEFERRED`. Epics additionally support `LOCKED` and `READY_FOR_APPROVAL`. Track counts from verified leaf work only. This revision has 23 undivided tasks and 11 subtasks under 5 other tasks, giving 34 units. All five E01 subtasks have been verified. Planning outputs are outside the denominator.
+5. Task/subtask states are `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `COMPLETED` and `DEFERRED`. Epics additionally support `LOCKED` and `READY_FOR_APPROVAL`. Track counts from verified leaf work only. This revision has 22 undivided tasks and 13 subtasks under 6 other tasks, giving 35 units. All five E01 subtasks have been verified. Planning outputs are outside the denominator.

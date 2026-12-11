@@ -10,6 +10,24 @@
   "daily_workouts": 2,
   "weekly_workouts": 4,
   "monthly_workouts": 3,
+  "ring_summary": {
+    "activeEnergyBurned": "550",
+    "activeEnergyBurnedUnit": "kcal",
+    "activeEnergyBurnedGoal": "500",
+    "appleExerciseTime": "6",
+    "appleExerciseTimeGoal": "30",
+    "appleStandHours": "8",
+    "appleStandHoursGoal": "12"
+  },
+  "goals": [
+    {"kind": "move", "unit": "kcal", "value": "550", "goal": "500"},
+    {"kind": "exercise", "unit": "min", "value": "6", "goal": "30"},
+    {"kind": "stand", "unit": "h", "value": "8", "goal": "12"}
+  ],
+  "trend": [
+    {"date": "2026-12-01", "steps": "60", "exercise_minutes": null, "workout_count": 1},
+    {"date": "2026-12-02", "steps": "150", "exercise_minutes": "4", "workout_count": 2}
+  ],
   "steps_input": [
     ["2026-11-29T18:25:00Z", "2026-11-29T18:35:00Z", 1, "999"],
     ["2026-11-30T03:00:00Z", "2026-11-30T03:05:00Z", 1, "40"],

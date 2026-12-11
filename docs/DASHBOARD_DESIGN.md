@@ -7,11 +7,11 @@
 | `/` | Morning overview with daily sample availability, cardiovascular values by source, sleep and activity summaries, the latest import attempt and the last successful report. Use `?date=YYYY-MM-DD` to reopen a selected day. |
 | `/heart` | Daily cardiovascular values, a 28-day trend ending on the selected date and workout heart rate coverage. Use the metric and source controls to inspect a series. |
 | `/sleep` | Selected-night timing, recorded stage and evidence breakdowns, naps, and 28 days of sleep history with seven-day timing variation. |
-| `/activity` | Selected-day activity and ring comparisons, week-to-date and month-to-date totals, and paginated workout history with a recording-device filter. |
+| `/activity` | Selected-day goal rings and ring comparisons, daily trend charts, period totals, and workout history with a recording-device filter. |
 | `/data-management` | Local service readiness and paginated import history. Check again refreshes the current history page. |
 | `/data-management/imports/[runId]` | Staged category counts, promotion results and sanitized validation issues for a run. |
 
-The Next.js server calls FastAPI at `127.0.0.1:8000` using `/ready`, `/imports`, `/imports/{runId}`, `/api/v1/overview`, `/api/v1/heart`, `/api/v1/sleep`, `/api/v1/activity` and `/api/v1/workouts`. Set `VITALIQ_API_PORT` in the dashboard process environment if FastAPI uses a different loopback port. Readiness, history and analytics requests each have a five-second timeout. Import report details have a 15-second timeout for the API’s staged-count query. The dashboard requests data on demand with `no-store` and sends private, non-cacheable responses.
+The Next.js server calls FastAPI at `127.0.0.1:8000` using `/ready`, `/imports`, `/imports/{runId}`, `/api/v1/overview`, `/api/v1/heart`, `/api/v1/sleep`, `/api/v1/activity` and `/api/v1/workouts`. Set `VITALIQ_API_PORT` in the dashboard process environment if FastAPI uses a different loopback port. Readiness, history and most analytics requests have a five-second timeout. The Activity period report has eight seconds to reconcile a full month. Import report details have 15 seconds for the API’s staged-count query. The dashboard requests data on demand with `no-store` and sends private, non-cacheable responses.
 
 ## Morning workflow
 
@@ -30,6 +30,8 @@ Open **View sleep trends** to carry the selected wake date from Overview to Slee
 To enable the observed shortfall estimate, set `VITALIQ_SLEEP_TARGET_MINUTES` to your chosen whole-minute target in the PowerShell session that starts FastAPI. Restart FastAPI after changing the target. The setting is optional and defaults to empty. The report presents component measurements while sleep score design awaits separate approval.
 
 Open **View activity and workouts** to carry the Overview date into Activity. Both views show the reconciled daily values in `Asia/Kolkata`. On Activity, compare the ring check with the interval totals and use the observed-day count alongside the week-to-date and month-to-date totals. Open a workout to see recorded duration, elapsed time, available statistics, and recorded or estimated effort. **Workout device** filters the history and workout counts. **Older workouts** moves through the selected month, and the date control opens earlier months. [Activity and workout report definitions](DATA_DICTIONARY.md#activity-and-workout-reports--vtl-e09-t002)
+
+The **Activity rings** show the imported Move, Exercise and Stand totals next to their goals. Use **Trend metric** to switch the month-to-date chart between steps, exercise minutes and workout count. **Daily trend values** lists the chart values by date, including missing observations. [Activity rings and trends](DATA_DICTIONARY.md#activity-rings-and-trends--vtl-e09-t002-s02)
 
 ## Design tokens
 
