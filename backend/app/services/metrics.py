@@ -49,21 +49,21 @@ def _utc_midnight(day, zone):
     return datetime.combine(day, time.min, zone).astimezone(UTC)
 
 
-def _latest_observations(metric_ids, bounds=None):
+def latest_observations(metric_ids, bounds=None):
     latest = (select(ObservationRevision.details["canonical_value"].as_string().label("value"))
               .where(ObservationRevision.observation_id == Observation.id)
               .order_by(ObservationRevision.revision_number.desc()).limit(1).lateral())
     query = select(
         Observation.id, Observation.start_at, Observation.end_at, Observation.source_id,
         Observation.metric_type, Observation.workout_id, latest.c.value,
-    ).join(latest, true()).where(Observation.metric_type.in_(metric_ids))
+    ).select_from(Observation).join(latest, true()).where(Observation.metric_type.in_(metric_ids))
     if bounds is not None:
         query = query.where(Observation.start_at >= bounds[0], Observation.start_at < bounds[1])
     return query
 
 
 def observation_page(metric_id, bounds, cursor, limit):
-    query = _latest_observations((metric_id,), bounds)
+    query = latest_observations((metric_id,), bounds)
     if cursor is not None:
         query = query.where(tuple_(Observation.start_at, Observation.id) > cursor)
     return query.order_by(Observation.start_at, Observation.id).limit(limit + 1)
@@ -93,14 +93,19 @@ def coverage(metric_ids, window, rows):
     return result
 
 
-def _nonnegative_number(raw):
+def stored_number(raw):
     if not isinstance(raw, str) or len(raw) > 128 or not NUMBER.fullmatch(raw):
         return None
     try:
         number = Decimal(raw)
     except InvalidOperation:
         return None
-    return number if number >= 0 and abs(number.as_tuple().exponent) <= 128 else None
+    return number if abs(number.as_tuple().exponent) <= 128 else None
+
+
+def _nonnegative_number(raw):
+    number = stored_number(raw)
+    return number if number is not None and number >= 0 else None
 
 
 def _seconds(raw, unit):
@@ -147,7 +152,7 @@ def heart_report(session, window, bounds):
     history_ordinal = window.start_date.toordinal() - BASELINE_DAYS
     history_start = (_utc_midnight(date.fromordinal(history_ordinal), zone)
                      if history_ordinal > 1 else datetime.min.replace(tzinfo=UTC))
-    rows = session.execute(_latest_observations(tuple(HEART_UNITS), (history_start, bounds[1])))
+    rows = session.execute(latest_observations(tuple(HEART_UNITS), (history_start, bounds[1])))
     observations = defaultdict(list)
     linked_heart_rate = defaultdict(list)
     for row in rows:
@@ -218,7 +223,7 @@ def _sleep_summary(episode: SleepEpisode) -> SleepEpisodeSummary:
 def sleep_report(session, window, detail_date, target_minutes) -> SleepReport:
     zone = ZoneInfo(window.timezone)
     # shortcut: read all SleepAnalysis revisions needed for complete episodes; bound the context if history outgrows the query budget.
-    rows = session.execute(_latest_observations((SLEEP,)))
+    rows = session.execute(latest_observations((SLEEP,)))
     reconciliation = reconcile_sleep(
         ((row.start_at, row.end_at, row.source_id, row.value) for row in rows if row.value is not None),
         zone,

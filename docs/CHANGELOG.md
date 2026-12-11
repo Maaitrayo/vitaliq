@@ -426,3 +426,63 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-11 — Reconcile activity intervals and summaries
+**Task:** Implement VTL-E09-T001 daily activity reconciliation across devices with independent ring checks.
+
+**Changed:**
+- `backend/app/analytics/activity.py` — Apply device priority per metric, retain whole disjoint records, distinguish zero from missing evidence, and flag coverage gaps and ring discrepancies.
+- `tests/analytics/test_activity.py` — Verify overlap handling, day boundaries, standing classifications, separate units and ring comparison outcomes.
+- `docs/DATA_DICTIONARY.md`, `docs/DECISIONS.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Document the activity policy, Epic 8 merge, and Epic 9 progress.
+
+**Verification:** All 13 focused tests passed. The full backend suite passed 107 tests with two skips for the opt-in export benchmark and Windows symlink permissions.
+**Developer sign-off:** The developer approved VTL-E09-T001 on 2026-12-11.
+**Unchanged:** Ingestion, storage, API, and dashboard.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-11 — Deliver workout history and activity views
+**Task:** Implement VTL-E09-T002 daily and period movement reporting, workout history, and the Overview activity summary.
+
+**Changed:**
+- `backend/app/api/metrics.py`, `backend/app/schemas/activity.py`, `backend/app/services/activity.py`, `backend/app/services/metrics.py` and `backend/app/analytics/activity.py` — Publish private activity and workout reports using latest observations, reconciled daily values, and parent-linked workout details.
+- `apps/dashboard/app/activity/`, the Overview page, navigation, styles, and backend client — Add date-linked movement summaries and workout history with device filtering and pagination.
+- Backend and dashboard tests and `tests/fixtures/activity.json` — Check daily and period consistency, workout detail provenance, missing values, and stable pagination with a shared synthetic fixture.
+- `docs/DATA_DICTIONARY.md`, `docs/DASHBOARD_DESIGN.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Record reporting windows, device filters, verification and review status.
+
+**Verification:** The backend suite passed 108 tests with two existing skips. The production dashboard build and all 31 Playwright tests passed. The Windows test servers needed to be stopped after all browser tests finished. Local published-data checks confirmed matching daily values and counts across scopes, and iPhone WebKit confirmed the date-linked view on the local publication.
+**Developer sign-off:** The developer approved VTL-E09-T002 on 2026-12-11.
+**Unchanged:** Ingestion and database schema.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-11 — Add activity rings and workout trends
+**Task:** Implement VTL-E09-T002-S02 with selected-day goal rings and month-to-date activity charts.
+
+**Changed:**
+- `backend/app/services/activity.py` and `backend/app/schemas/activity.py` — Return imported Move, Exercise and Stand goals and reconciled daily trend points from the existing activity report.
+- `apps/dashboard/app/activity/`, `apps/dashboard/app/globals.css` and `apps/dashboard/lib/backend-api.ts` — Show goal rings, a selectable chart, and a table of daily values.
+- Backend and dashboard tests and `tests/fixtures/activity.json` — Verify progress above goal, invalid and missing fields, trend gaps, and filtered workout counts.
+- `docs/PROJECT_PLAN.md`, `docs/PROJECT_STATUS.md`, `docs/DATA_DICTIONARY.md` and `docs/DASHBOARD_DESIGN.md` — Record S01 and S02, chart inputs, and dashboard navigation.
+
+**Verification:** The backend suite passed 109 tests with two existing skips. The production build and all 34 Playwright tests passed. A read-only iPhone WebKit check rendered all three imported goals and the 30-day November trend. The Activity period request now allows eight seconds after observed full-month responses exceeded five seconds.
+**Unchanged:** Ingestion, database schema and workout history behavior.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-11 — Fix Activity chart hydration across locales
+**Task:** Fix the date and number formatting mismatch reported during VTL-E09-T002-S02 review.
+
+**Changed:**
+- `apps/dashboard/app/activity/activity-visuals.tsx` and `activity-metrics.tsx` — Use explicit `en-IN` formatting on the server and browser, with UTC for trend dates.
+- `apps/dashboard/tests/ui/activity.spec.ts` — Check that the server-rendered date survives hydration and the trend still updates in a browser using `de-DE`.
+
+**Verification:** Reproduced the mismatch before the fix when the browser changed the server-rendered `1 Dec 2026` to `01.12.2026`. The production build and all 37 Playwright checks passed after the fix. The regression passed in Chromium and the iPhone and iPad WebKit profiles.
+**Developer sign-off:** The developer approved VTL-E09-T002-S02 and the hydration fix on 2026-12-11.
+**Unchanged:** Backend calculations and other dashboard formatting.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

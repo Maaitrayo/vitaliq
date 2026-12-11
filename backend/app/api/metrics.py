@@ -1,15 +1,16 @@
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from pydantic import AwareDatetime
 from sqlalchemy import text
 
 from backend.app.api.read_route import PrivateReadRoute
+from backend.app.schemas.activity import ActivityReport, WorkoutHistory, WorkoutSource
 from backend.app.schemas.metrics import (
     DateWindow, HeartReport, Metric, ObservationCursor, ObservationPage, Overview, Sample, SleepReport,
 )
-from backend.app.services import metrics
+from backend.app.services import activity, metrics
 
 
 Period = tuple[DateWindow, tuple[datetime, datetime]]
@@ -118,3 +119,38 @@ def sleep(
     with request.app.state.sessions.begin() as session:
         session.execute(text("SET LOCAL statement_timeout = '3500ms'"))
         return metrics.sleep_report(session, window, detail_date, request.app.state.sleep_target_minutes)
+
+
+@router.get("/activity", description="Daily activity and optional period totals in Asia/Kolkata.")
+def activity_view(
+    request: Request, day: Annotated[date, Query(alias="date")], scope: Literal["day", "periods"] = "day",
+    source: WorkoutSource = "all",
+) -> ActivityReport:
+    try:
+        with request.app.state.sessions.begin() as session:
+            session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+            return activity.activity_report(session, day, scope, source)
+    except OverflowError:
+        raise bad_request("Date is outside the supported range") from None
+
+
+@router.get("/workouts", description="Workout history by local start date, newest sessions first.")
+def workouts(
+    request: Request, period: Annotated[Period, Depends(request_window)], source: WorkoutSource = "all",
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    after_start_at: AwareDatetime | None = None,
+    after_id: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None,
+) -> WorkoutHistory:
+    window, bounds = period
+    if window.timezone != metrics.REPORT_TIME_ZONE:
+        raise bad_request("Workout reporting uses Asia/Kolkata")
+    if (after_start_at is None) != (after_id is None):
+        raise bad_request("Supply after_start_at and after_id together")
+    cursor = None
+    if after_start_at is not None:
+        if not bounds[0] <= after_start_at < bounds[1]:
+            raise bad_request("Cursor must fall within the requested window")
+        cursor = after_start_at, after_id
+    with request.app.state.sessions.begin() as session:
+        session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+        return activity.workout_history(session, bounds, source, cursor, limit)

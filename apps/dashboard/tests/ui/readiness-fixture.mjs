@@ -7,6 +7,7 @@ let scenario = "empty";
 const scenarios = new Set(["empty", "processing", "staged", "successful", "failed", "unavailable", "coverage-error", "historical"]);
 const heart = JSON.parse(readFileSync(new URL("../../../../tests/fixtures/heart.json", import.meta.url), "utf8"));
 const sleep = JSON.parse(readFileSync(new URL("../../../../tests/fixtures/sleep.json", import.meta.url), "utf8"));
+const activity = JSON.parse(readFileSync(new URL("../../../../tests/fixtures/activity.json", import.meta.url), "utf8"));
 const kolkataDate = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: "Asia/Kolkata" });
 const kolkataHour = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", timeZone: "Asia/Kolkata" });
 const heartUnits = {
@@ -214,6 +215,69 @@ function sendSleep(response, url) {
   });
 }
 
+const activityUnits = {
+  HKQuantityTypeIdentifierStepCount: "count",
+  HKQuantityTypeIdentifierDistanceWalkingRunning: "m",
+  HKQuantityTypeIdentifierActiveEnergyBurned: "kcal",
+  HKQuantityTypeIdentifierBasalEnergyBurned: "kcal",
+  HKQuantityTypeIdentifierAppleExerciseTime: "min",
+  HKQuantityTypeIdentifierAppleStandTime: "min",
+  HKCategoryTypeIdentifierAppleStandHour: "h",
+};
+
+function sendActivity(response, url) {
+  const date = url.searchParams.get("date");
+  const isSelected = date === activity.date;
+  const source = url.searchParams.get("source");
+  const wantsPeriods = url.searchParams.get("scope") === "periods";
+  const count = (all, watch) => !isSelected ? 0 : source === "iphone" ? 1 : source === "watch" ? watch :
+    source === "other" ? 0 : all;
+  const measure = (metric, unit, steps) => ({
+    unit,
+    value: !isSelected ? null : metric.endsWith("StepCount") ? steps :
+      metric.endsWith("AppleExerciseTime") ? "4" : null,
+  });
+  const measures = Object.fromEntries(Object.entries(activityUnits).map(([metric, unit]) => {
+    const value = measure(metric, unit, activity.steps);
+    return [metric, {
+      ...value, flags: [value.value === null ? "no_accepted_observations" : "partial_day"],
+      ring_check: isSelected && metric.endsWith("AppleExerciseTime") ?
+        { values: ["6"], status: "discrepancy", difference: "-2" } : null,
+    }];
+  }));
+  const period = (key, name, days, watch) => ({
+    start_date: isSelected ? activity[`${key}_start`] : date, end_date: offsetDate(date, 1),
+    workout_count: count(activity[`${name}_workouts`], watch),
+    measures: Object.fromEntries(Object.entries(activityUnits).map(([metric, unit]) => {
+      const value = measure(metric, unit, activity[`${name}_steps`]);
+      return [metric, { ...value, observed_days: value.value === null ? 0 : metric.endsWith("StepCount") ? days : 1,
+        flagged_days: days }];
+    })),
+  });
+  sendJson(response, 200, {
+    date, timezone: activity.timezone, measures, workout_count: count(activity.daily_workouts, 1),
+    week: wantsPeriods ? period("week", "weekly", 3, 3) : null,
+    month: wantsPeriods ? period("month", "monthly", 2, 2) : null,
+    goals: wantsPeriods ? activity.goals.map((goal) => isSelected ? goal : { ...goal, value: null, goal: null }) : [],
+    trend: wantsPeriods && isSelected ? activity.trend.map((point) => ({
+      ...point, workout_count: source === "iphone" ? Number(point.date === date) : point.workout_count,
+    })) : [],
+  });
+}
+
+function sendWorkouts(response, url) {
+  const source = url.searchParams.get("source");
+  const after = url.searchParams.get("after_id");
+  const earlier = { ...activity.watch, id: 2, start_at: "2026-12-01T05:00:00Z", end_at: "2026-12-01T06:00:00Z" };
+  const filtered = [activity.phone, activity.watch, earlier].filter((workout) =>
+    url.searchParams.get("end_date") === activity.end_date &&
+    (source === "all" || workout.device === source) && (!after || workout.id < Number(after)));
+  sendJson(response, 200, {
+    workouts: filtered.slice(0, 2),
+    next_cursor: filtered.length > 2 ? { start_at: filtered[1].start_at, id: filtered[1].id } : null,
+  });
+}
+
 createServer((request, response) => {
   if (request.url === "/health") {
     response.end("ok");
@@ -253,6 +317,14 @@ createServer((request, response) => {
   }
   if (url.pathname === "/api/v1/sleep") {
     sendSleep(response, url);
+    return;
+  }
+  if (url.pathname === "/api/v1/activity") {
+    sendActivity(response, url);
+    return;
+  }
+  if (url.pathname === "/api/v1/workouts") {
+    sendWorkouts(response, url);
     return;
   }
   if (["/api/v1/overview", "/imports"].includes(url.pathname) || url.pathname.startsWith("/imports/")) {

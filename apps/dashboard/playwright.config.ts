@@ -16,7 +16,7 @@ export default defineConfig({
   ],
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "iPhone", testMatch: ["**/shell.spec.ts", "**/heart.spec.ts", "**/sleep.spec.ts"], use: { ...devices["iPhone 13"] } },
-    { name: "iPad", testMatch: ["**/shell.spec.ts", "**/heart.spec.ts", "**/sleep.spec.ts"], use: { ...devices["iPad (gen 7)"] } },
+    { name: "iPhone", testMatch: ["**/shell.spec.ts", "**/heart.spec.ts", "**/sleep.spec.ts", "**/activity.spec.ts"], use: { ...devices["iPhone 13"] } },
+    { name: "iPad", testMatch: ["**/shell.spec.ts", "**/heart.spec.ts", "**/sleep.spec.ts", "**/activity.spec.ts"], use: { ...devices["iPad (gen 7)"] } },
   ],
 });

@@ -399,8 +399,60 @@ form .action {
 
 .sleep-duration-chart [data-selected="true"] i { @apply bg-accent; }
 
+.activity-layout {
+  @apply grid items-start gap-5;
+}
+
+.activity-note { @apply mt-1 block text-xs text-muted; }
+
+.activity-rings {
+  @apply grid grid-cols-3 gap-2 text-center sm:gap-4;
+}
+
+.activity-rings li { @apply min-w-0; }
+.activity-rings h3 { @apply mt-3 text-sm font-semibold text-ink; }
+.activity-rings p { @apply mt-1 text-xs text-muted sm:text-sm; }
+
+.activity-ring {
+  --ring-color: #8be1ca;
+  @apply relative mx-auto grid aspect-square w-full max-w-24 place-items-center rounded-full;
+  background: conic-gradient(var(--ring-color) var(--ring-progress), var(--color-border) 0);
+}
+
+.activity-ring::before {
+  @apply absolute inset-[12%] rounded-full bg-card;
+  content: "";
+}
+
+.activity-ring span { @apply relative text-xs font-semibold text-ink sm:text-sm; }
+[data-ring="exercise"] .activity-ring { --ring-color: #f4bf91; }
+[data-ring="stand"] .activity-ring { --ring-color: #b9abf4; }
+
+.activity-trend-control { @apply w-fit; }
+
+.activity-trend-chart {
+  --activity-trend-bar: #4c9e93;
+  @apply mt-3 h-40 min-w-0;
+}
+
+.activity-trend-values summary { @apply min-h-11 cursor-pointer py-3 text-sm font-semibold text-accent; }
+.activity-trend-values table { @apply w-full text-left text-sm; }
+.activity-trend-values th, .activity-trend-values td { @apply border-t border-border py-2; }
+.activity-trend-values tbody th { @apply font-normal; }
+.activity-trend-values [aria-current="date"] { @apply text-accent; }
+
+.activity-workouts { @apply divide-y divide-border; }
+
+.activity-workouts summary {
+  @apply min-h-11 cursor-pointer rounded py-3 text-sm;
+}
+
+.activity-workouts summary span { @apply mt-1 block text-muted; }
+.activity-workouts details[open] { @apply pb-3; }
+
 @media (width >= 64rem) {
   .sleep-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .activity-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .skip-link {

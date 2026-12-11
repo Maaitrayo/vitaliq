@@ -1,15 +1,15 @@
 # VITALIQ project status
 
-**2026-12-10 · Sleep analytics · 58.8% approved**
+**2026-12-11 · Activity and workouts · 65.7% approved**
 
 | Item | Current state |
 |---|---|
-| Active epic | VTL-E08 is READY_FOR_APPROVAL on `epic/vtl-e08-sleep`. |
-| Task status | VTL-E08-T001 and VTL-E08-T002 are COMPLETED. |
-| Completed epics | 7 of 14 |
-| Remaining epics | VTL-E08 through VTL-E14. VTL-E09 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
-| Last completed milestone | VTL-E07 merged into `main` in PR #7 at `b1adfb6`. |
-| Next action | Review Epic 8 and merge its pull request into `main` before starting VTL-E09. |
+| Active epic | VTL-E09 is READY_FOR_APPROVAL on `epic/vtl-e09-activity-workouts`. |
+| Task status | VTL-E09-T001 and VTL-E09-T002 are COMPLETED, including both T002 subtasks. |
+| Completed epics | 8 of 14 |
+| Remaining epics | VTL-E09 through VTL-E14. VTL-E10 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
+| Last completed milestone | VTL-E08 merged into `main` in PR #8 at `e83ff70`. |
+| Next action | Approve Epic 9 and merge its pull request to `main` before authorizing VTL-E10. |
 
 ## Epic 2 implementation report
 
@@ -73,11 +73,26 @@
 - **VTL-E08-T002** — The developer approved the plan and authorized test execution. Sleep and Overview share the selected wake date. Sleep adds a stage timeline, episode and coverage details, 28 days of duration history, and seven-day timing variation. Optional shortfall uses an owner-set target. The [data dictionary](DATA_DICTIONARY.md#nightly-and-longitudinal-sleep-report--vtl-e08-t002) records the formulas and evidence requirements.
 - **Backend verification** — The full suite passed 94 tests with two existing skips for Windows symlink permissions and the opt-in export benchmark. The first historical request hit the two-second database limit. The query plan used the existing metric index and latest-revision index, and Sleep now has a transaction-local 3.5-second query limit. Retested historical timeline, Overview summary and latest timeline requests returned HTTP 200 in 1.36, 0.97 and 0.93 seconds respectively, with private cache headers. The historical night matched the Overview summary. The read-only check recorded aggregate outcomes only.
 - **Dashboard verification** — The production build and all 25 Playwright tests passed across desktop Chromium and the iPhone and iPad WebKit profiles. Playwright used the installed project-local browser cache. A read-only iPhone WebKit check against the local publication confirmed matching sleep duration, an accessible timeline, private cache policy and no horizontal overflow.
-- **Developer sign-off** — The developer approved VTL-E08-T002 on 2026-12-10. Both tasks are complete. Epic review and the pull request from `epic/vtl-e08-sleep` to `main` are pending.
+- **Developer sign-off and merge** — The developer approved VTL-E08-T002 on 2026-12-10. PR #8 merged both approved tasks into `main` at `e83ff70`.
+
+## Epic 9 implementation report
+
+- **VTL-E09-T001** — The developer approved implementation and test execution on 2026-12-11. Daily reconciliation uses device priority independently per metric, reports partial coverage, and compares active energy, exercise minutes and stood hours with imported ring summaries. The [data dictionary](DATA_DICTIONARY.md#daily-activity-reconciliation--vtl-e09-t001) defines the calculation and coverage flags.
+- **Focused verification** — All 13 synthetic activity tests passed. They cover source precedence, disjoint and partially overlapping intervals, midnight boundaries, measured zero, separate units, repeated stand hours and ring comparison outcomes. The local export was checked for ring field names and the active-energy unit.
+- **Backend verification** — The full suite passed 107 tests with two skips for the opt-in export benchmark and Windows symlink permissions.
+- **Developer sign-off** — The developer approved VTL-E09-T001 on 2026-12-11.
+- **VTL-E09-T002** — The developer approved implementation and test execution on 2026-12-11. Activity and Overview share the selected day's reconciled movement totals. Activity also shows week-to-date and month-to-date coverage and paginated workouts with recorded duration, elapsed time, statistics, effort provenance, and device filters.
+- **Backend verification** — The full suite passed 108 tests with two skips for the opt-in export benchmark and Windows symlink permissions. Initial longer requests hit the two-second PostgreSQL timeout. A set-based latest-revision lookup reduced the measured November query from about 1.57 to 0.78 seconds. Retests against published data returned HTTP 200 for both daily and period scopes. The full November period request took 3.75 seconds end to end. Selected-day totals and workout counts agreed between scopes on each checked date, and the responses used `no-store`.
+- **Dashboard verification** — The production build and all 31 Playwright tests passed across Chromium and the iPhone and iPad WebKit profiles. On Windows, the two Playwright test servers needed to be stopped after the tests finished before the runner returned its summary. A read-only iPhone WebKit check against published data confirmed matching daily steps, visible period summaries, workout history availability and no horizontal overflow.
+- **Developer sign-off** — The developer approved the original workout history and activity views on 2026-12-11. This work is now tracked as VTL-E09-T002-S01 at `fc8d004`.
+- **VTL-E09-T002-S02** — The developer approved implementation and verification of imported Move, Exercise and Stand rings, with selectable month-to-date trends.
+- **Visualization verification** — The backend suite passed 109 tests with two existing skips. The production build and all 34 Playwright tests passed across desktop, iPhone and iPad profiles. The Windows test servers needed to be stopped after the tests finished before the runner printed its summary. On the local publication, iPhone WebKit rendered all three imported goals and the 30-day November trend without horizontal overflow.
+- **Full-month response time** — Local November responses took up to 5.92 seconds before the dashboard timeout was adjusted. Profiling measured about one second for the observation query, with most remaining time spent preparing and reconciling observations. The Activity period request now allows eight seconds, and the November dashboard check passed.
+- **Hydration verification and sign-off** — Activity renders dates and numbers consistently across server and browser locales. All 37 Playwright tests passed, including the locale mismatch regression on desktop, iPhone and iPad profiles. The developer approved S02 and the hydration fix on 2026-12-11.
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 23 undivided tasks plus 11 subtasks under 5 parent tasks, giving **34 units**. Completed units / total units × 100 = **20 / 34 × 100 = 58.8%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 22 undivided tasks plus 13 subtasks under 6 parent tasks, giving **35 units**. Completed units / total units × 100 = **23 / 35 × 100 = 65.7%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

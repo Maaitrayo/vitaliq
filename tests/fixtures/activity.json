@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-02",
+  "week_start": "2026-11-30",
+  "month_start": "2026-12-01",
+  "end_date": "2026-12-03",
+  "timezone": "Asia/Kolkata",
+  "steps": "150",
+  "weekly_steps": "250",
+  "monthly_steps": "210",
+  "daily_workouts": 2,
+  "weekly_workouts": 4,
+  "monthly_workouts": 3,
+  "ring_summary": {
+    "activeEnergyBurned": "550",
+    "activeEnergyBurnedUnit": "kcal",
+    "activeEnergyBurnedGoal": "500",
+    "appleExerciseTime": "6",
+    "appleExerciseTimeGoal": "30",
+    "appleStandHours": "8",
+    "appleStandHoursGoal": "12"
+  },
+  "goals": [
+    {"kind": "move", "unit": "kcal", "value": "550", "goal": "500"},
+    {"kind": "exercise", "unit": "min", "value": "6", "goal": "30"},
+    {"kind": "stand", "unit": "h", "value": "8", "goal": "12"}
+  ],
+  "trend": [
+    {"date": "2026-12-01", "steps": "60", "exercise_minutes": null, "workout_count": 1},
+    {"date": "2026-12-02", "steps": "150", "exercise_minutes": "4", "workout_count": 2}
+  ],
+  "steps_input": [
+    ["2026-11-29T18:25:00Z", "2026-11-29T18:35:00Z", 1, "999"],
+    ["2026-11-30T03:00:00Z", "2026-11-30T03:05:00Z", 1, "40"],
+    ["2026-12-01T03:00:00Z", "2026-12-01T03:05:00Z", 1, "60"],
+    ["2026-12-02T03:00:00Z", "2026-12-02T03:05:00Z", 1, "120"],
+    ["2026-12-02T03:00:00Z", "2026-12-02T03:05:00Z", 2, "300"],
+    ["2026-12-02T03:05:00Z", "2026-12-02T03:10:00Z", 2, "30"]
+  ],
+  "phone": {
+    "id": 4,
+    "activity_type": "HKWorkoutActivityTypeWalking",
+    "start_at": "2026-12-02T06:00:00Z",
+    "end_at": "2026-12-02T06:40:00Z",
+    "device": "iphone",
+    "duration": null,
+    "duration_unit": null,
+    "elapsed_seconds": 2400,
+    "statistics": [],
+    "efforts": []
+  },
+  "watch": {
+    "id": 3,
+    "activity_type": "HKWorkoutActivityTypeRunning",
+    "start_at": "2026-12-02T06:00:00Z",
+    "end_at": "2026-12-02T06:40:00Z",
+    "device": "watch",
+    "duration": "30",
+    "duration_unit": "min",
+    "elapsed_seconds": 2400,
+    "statistics": [
+      {"activity_position": null, "type": "HKQuantityTypeIdentifierHeartRate", "unit": "count/min", "values": {"average": "130"}},
+      {"activity_position": 1, "type": "HKQuantityTypeIdentifierDistanceWalkingRunning", "unit": "km", "values": {"sum": "3.5"}}
+    ],
+    "efforts": [
+      {"kind": "recorded", "value": "7", "devices": ["iphone", "watch"]},
+      {"kind": "estimated", "value": "5", "devices": ["watch"]}
+    ]
+  }
+}
