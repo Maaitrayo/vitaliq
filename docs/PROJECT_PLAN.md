@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-10 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 18/34 (52.9%).**
+**Approved baseline · updated 2026-12-10 · 14 sequential epics · 28 tasks · 11 subtasks · implementation 20/34 (58.8%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -75,8 +75,8 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | VTL-E04 | Normalization and import management | `epic/vtl-e04-import-management` | COMPLETED |
 | VTL-E05 | Data access and local APIs | `epic/vtl-e05-data-api` | COMPLETED |
 | VTL-E06 | Responsive overview and design system | `epic/vtl-e06-dashboard-foundation` | COMPLETED |
-| VTL-E07 | Heart and cardiovascular analytics | `epic/vtl-e07-heart` | READY_FOR_APPROVAL |
-| VTL-E08 | Sleep analytics | `epic/vtl-e08-sleep` | LOCKED |
+| VTL-E07 | Heart and cardiovascular analytics | `epic/vtl-e07-heart` | COMPLETED |
+| VTL-E08 | Sleep analytics | `epic/vtl-e08-sleep` | READY_FOR_APPROVAL |
 | VTL-E09 | Activity and workouts | `epic/vtl-e09-activity-workouts` | LOCKED |
 | VTL-E10 | Recovery, readiness and training load | `epic/vtl-e10-recovery-load` | LOCKED |
 | VTL-E11 | Long-term trends and associations | `epic/vtl-e11-trends` | LOCKED |
@@ -364,7 +364,7 @@ Show today's data availability, import time, status, report and coverage. Add he
 | Entry criteria | E06 overview contract available. |
 | Exit criteria | Heart detail and overview agree on values, units, window and coverage. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Medium / `READY_FOR_APPROVAL`. Both tasks are complete. Epic review and merge are pending. |
+| Complexity / status | Medium / `COMPLETED`. Both tasks are complete. PR #7 merged into `main` at `b1adfb6`. |
 
 #### VTL-E07-T001 · Calculate daily heart series and baselines
 
@@ -405,7 +405,7 @@ Add resting HR, HRV, walking HR, fitness and available workout HR-zone summaries
 | Entry criteria | Heart and dashboard contracts approved. Sleep labels documented. |
 | Exit criteria | Nightly stages and durations reconcile on synthetic cross-midnight and overlap cases. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
-| Complexity / status | Large / `LOCKED` |
+| Complexity / status | Large / `READY_FOR_APPROVAL`. Both tasks are complete. Epic review and merge are pending. |
 
 #### VTL-E08-T001 · Reconcile sleep intervals into nights
 
@@ -418,8 +418,8 @@ Resolve source precedence, overlapping stages, awake periods and naps with a doc
 | Expected files or modules | backend/app/analytics/sleep, tests/analytics |
 | Acceptance | No minute is counted twice. Conflicting stages are tagged. Missing in-bed evidence suppresses efficiency. |
 | Tests | Use synthetic midnight, DST, naps, duplicate sources, conflicting stages and multi-day gaps. |
-| Documentation | Document night assignment, conflicts and denominator requirements. |
-| Status | `NOT_STARTED` |
+| Documentation | See [sleep interval reconciliation](DATA_DICTIONARY.md#sleep-interval-reconciliation--vtl-e08-t001) for night assignment, conflicts and denominator requirements. |
+| Status | `COMPLETED` · Developer approved on 2026-12-10. |
 
 #### VTL-E08-T002 · Publish nightly and longitudinal sleep views
 
@@ -432,8 +432,8 @@ Show duration, stages, awake time, timing, consistency and optional sleep-debt e
 | Expected files or modules | backend/app/api, apps/dashboard/app/sleep, overview |
 | Acceptance | Duration and components reconcile. In-bed, efficiency, debt or composite metrics lacking prerequisites show a reason. |
 | Tests | Check single night, incomplete stages, no goal, missing night and transitions across midnight. |
-| Documentation | Explain each indicator, confidence and optional sleep score approval. |
-| Status | `NOT_STARTED` |
+| Documentation | See the [sleep report definitions](DATA_DICTIONARY.md#nightly-and-longitudinal-sleep-report--vtl-e08-t002) and [dashboard workflow](DASHBOARD_DESIGN.md#morning-workflow). |
+| Status | `COMPLETED` · Developer approved on 2026-12-10. |
 
 ### VTL-E09 · Activity and workouts
 

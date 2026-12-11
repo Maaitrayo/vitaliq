@@ -395,3 +395,34 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-10 — Reconcile sleep intervals into nights
+**Task:** Implement VTL-E08-T001 nightly sleep reconciliation.
+
+**Changed:**
+- `backend/app/analytics/sleep.py` — Reconcile Apple Health sleep intervals into wake-dated nights with stage totals, conflict flags, nap classification and coverage-aware efficiency.
+- `tests/analytics/test_sleep.py` — Verify synthetic source overlaps, local midnight and DST, gaps, naps and in-bed coverage.
+- `docs/DATA_DICTIONARY.md`, `docs/DECISIONS.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Record the reconciliation policy, Epic 7 merge, and T001 review and verification.
+
+**Verification:** All 12 focused tests passed. The full backend suite passed 84 tests with two existing skips.
+**Developer sign-off:** The developer approved VTL-E08-T001 on 2026-12-10.
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-10 — Publish nightly and longitudinal sleep views
+**Task:** Implement VTL-E08-T002 so Overview and Sleep agree on the selected wake date.
+
+**Changed:**
+- `backend/app/api/metrics.py`, `backend/app/schemas/metrics.py`, `backend/app/services/metrics.py`, `backend/app/analytics/sleep.py` and `backend/app/main.py` — Publish the private sleep report with coverage, timing variation and optional owner-configured shortfall.
+- `apps/dashboard/app/sleep/`, Overview and main navigation — Add a date-linked sleep summary, stage timeline and duration history with text equivalents.
+- Backend and browser tests and `tests/fixtures/sleep.json` — Verify the API and dashboard against shared synthetic sleep records.
+- `docs/DATA_DICTIONARY.md`, `docs/DASHBOARD_DESIGN.md`, `docs/DECISIONS.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Document formulas, limits, configuration and verification.
+
+**Verification:** The backend suite passed 94 tests with two existing skips. The production build and all 25 Playwright checks passed. Local sleep requests returned HTTP 200 within the dashboard timeout, and a read-only iPhone WebKit check confirmed that the selected night matched the Overview summary.
+**Developer sign-off:** The developer approved VTL-E08-T002 on 2026-12-10.
+**Unchanged:** N/A
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

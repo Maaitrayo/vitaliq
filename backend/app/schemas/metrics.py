@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from backend.app.analytics.heart import HeartDay
+from backend.app.analytics.sleep import EpisodeKind, SleepState, SleepTrend
 
 
 HEART_RATE_EXAMPLE = {
@@ -109,3 +110,36 @@ class HeartReport(BaseModel):
     window: DateWindow
     metrics: list[HeartSeries]
     workouts: list[WorkoutHeartCoverage]
+
+
+class SleepEpisodeSummary(BaseModel):
+    kind: EpisodeKind
+    sleep_start_at: datetime
+    wake_at: datetime
+    seconds_by_state: dict[SleepState, float]
+    asleep_seconds: float
+    in_bed_seconds: float | None
+    efficiency: float | None
+    efficiency_null_reason: str | None
+
+
+class SleepDay(BaseModel):
+    date: date
+    primary: SleepEpisodeSummary | None
+    other_episodes: list[SleepEpisodeSummary]
+    trend: SleepTrend
+
+
+class SleepTimelineSegment(BaseModel):
+    start_at: datetime
+    end_at: datetime
+    state: SleepState
+    has_conflict: bool
+
+
+class SleepReport(BaseModel):
+    window: DateWindow
+    days: list[SleepDay]
+    detail_date: date | None
+    timeline: list[SleepTimelineSegment]
+    target_minutes: int | None

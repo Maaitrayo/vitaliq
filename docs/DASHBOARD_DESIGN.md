@@ -4,12 +4,13 @@
 
 | Route | Purpose |
 |---|---|
-| `/` | Morning overview with daily sample availability, cardiovascular values by source, the latest import attempt and the last successful report. Use `?date=YYYY-MM-DD` to reopen a selected day. |
+| `/` | Morning overview with daily sample availability, cardiovascular values by source, a sleep summary by wake date, the latest import attempt and the last successful report. Use `?date=YYYY-MM-DD` to reopen a selected day. |
 | `/heart` | Daily cardiovascular values, a 28-day trend ending on the selected date and workout heart rate coverage. Use the metric and source controls to inspect a series. |
+| `/sleep` | Selected-night timing, recorded stage and evidence breakdowns, naps, and 28 days of sleep history with seven-day timing variation. |
 | `/data-management` | Local service readiness and paginated import history. Check again refreshes the current history page. |
 | `/data-management/imports/[runId]` | Staged category counts, promotion results and sanitized validation issues for a run. |
 
-The Next.js server calls FastAPI at `127.0.0.1:8000` using `/ready`, `/imports`, `/imports/{runId}`, `/api/v1/overview` and `/api/v1/heart`. Set `VITALIQ_API_PORT` in the dashboard process environment if FastAPI uses a different loopback port. Readiness, history and analytics requests each have a five-second timeout. Import report details have a 15-second timeout for the API’s staged-count query. The dashboard requests data on demand with `no-store` and sends private, non-cacheable responses.
+The Next.js server calls FastAPI at `127.0.0.1:8000` using `/ready`, `/imports`, `/imports/{runId}`, `/api/v1/overview`, `/api/v1/heart` and `/api/v1/sleep`. Set `VITALIQ_API_PORT` in the dashboard process environment if FastAPI uses a different loopback port. Readiness, history and analytics requests each have a five-second timeout. Import report details have a 15-second timeout for the API’s staged-count query. The dashboard requests data on demand with `no-store` and sends private, non-cacheable responses.
 
 ## Morning workflow
 
@@ -22,6 +23,10 @@ The Next.js server calls FastAPI at `127.0.0.1:8000` using `/ready`, `/imports`,
 Open **View heart trends** to carry the selected date from Overview to Heart. Both cardiovascular views use `Asia/Kolkata` and the same reporting window. They show the daily value, source, sample count and prior reference period for sampled heart rate, resting heart rate, walking heart rate, SDNN and VO₂ max. The trend chart leaves gaps where daily observations are missing. Its daily values and reference periods are also available as text. For SDNN, each selectable series represents one source and local hour. See the [metric definitions](DATA_DICTIONARY.md#daily-heart-series-and-baselines--vtl-e07-t001) for input provenance, aggregation and baseline limits.
 
 Workout coverage lists reported zone durations only when the recorded definitions, units and durations support them. The total beside each group describes recorded coverage of the workout or activity. Running heart rate shows the mean and count of published samples linked to that workout and falling inside the reporting window. Each missing result has a reason in the workout details.
+
+Open **View sleep trends** to carry the selected wake date from Overview to Sleep. Both views use `Asia/Kolkata`. Expand **Timeline intervals and conflicts** to read each interval and its classification as text. The duration chart leaves gaps for missing nights, and **Daily duration and timing variation** lists the values by date. Device stages are estimates, and gaps or unresolved classifications can leave sleep uncounted. See the [sleep report definitions](DATA_DICTIONARY.md#nightly-and-longitudinal-sleep-report--vtl-e08-t002).
+
+To enable the observed shortfall estimate, set `VITALIQ_SLEEP_TARGET_MINUTES` to your chosen whole-minute target in the PowerShell session that starts FastAPI. Restart FastAPI after changing the target. The setting is optional and defaults to empty. The report presents component measurements while sleep score design awaits separate approval.
 
 ## Design tokens
 
@@ -58,7 +63,7 @@ npm ci
 npm run dev
 ```
 
-In the dashboard directory, build and test against a synthetic loopback service. Playwright starts its own production server. It covers the morning workflow in Chromium and exercises navigation and cardiovascular views on desktop Chromium and iPhone and iPad profiles in WebKit.
+In the dashboard directory, build and test against a synthetic loopback service. Playwright starts its own production server. It covers the morning workflow in Chromium and exercises navigation, cardiovascular and sleep views on desktop Chromium and iPhone and iPad profiles in WebKit.
 
 ```powershell
 npx playwright install chromium webkit

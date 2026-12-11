@@ -6,6 +6,7 @@ const waiting = new Set();
 let scenario = "empty";
 const scenarios = new Set(["empty", "processing", "staged", "successful", "failed", "unavailable", "coverage-error", "historical"]);
 const heart = JSON.parse(readFileSync(new URL("../../../../tests/fixtures/heart.json", import.meta.url), "utf8"));
+const sleep = JSON.parse(readFileSync(new URL("../../../../tests/fixtures/sleep.json", import.meta.url), "utf8"));
 const kolkataDate = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: "Asia/Kolkata" });
 const kolkataHour = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", timeZone: "Asia/Kolkata" });
 const heartUnits = {
@@ -179,6 +180,40 @@ function sendHeart(response, url) {
   });
 }
 
+function sendSleep(response, url) {
+  const { detail_date = null, ...window } = Object.fromEntries(url.searchParams);
+  if (detail_date === "2026-12-09") {
+    sendJson(response, 503, { detail: "private-fixture-export.xml" });
+    return;
+  }
+  const days = [];
+  for (let date = window.start_date; date < window.end_date; date = offsetDate(date, 1)) {
+    const selected = date === sleep.date;
+    const previous = sleep.prior_dates.indexOf(date);
+    let primary = selected ? sleep.expected_night : null;
+    if (previous >= 0) {
+      const [sleep_start_at, wake_at] = sleep.observations[previous];
+      primary = { ...sleep.expected_night, sleep_start_at, wake_at, seconds_by_state: { core: 25200 } };
+    }
+    const start_date = offsetDate(date, -6);
+    const observed_nights = [...sleep.prior_dates, sleep.date]
+      .filter((night) => night >= start_date && night <= date).length;
+    days.push({
+      date, primary, other_episodes: selected ? [sleep.expected_nap] : [],
+      trend: {
+        start_date, observed_nights, shortfall_nights: observed_nights,
+        onset_spread_seconds: null, wake_spread_seconds: null,
+        ...(observed_nights >= 3 ? sleep.expected_timing : {}),
+        shortfall_seconds: null, shortfall_null_reason: "target_not_set",
+      },
+    });
+  }
+  sendJson(response, 200, {
+    window, days, detail_date, target_minutes: null,
+    timeline: detail_date === sleep.date ? sleep.expected_timeline : [],
+  });
+}
+
 createServer((request, response) => {
   if (request.url === "/health") {
     response.end("ok");
@@ -214,6 +249,10 @@ createServer((request, response) => {
   }
   if (url.pathname === "/api/v1/heart") {
     sendHeart(response, url);
+    return;
+  }
+  if (url.pathname === "/api/v1/sleep") {
+    sendSleep(response, url);
     return;
   }
   if (["/api/v1/overview", "/imports"].includes(url.pathname) || url.pathname.startsWith("/imports/")) {

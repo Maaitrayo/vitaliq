@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, ArrowUpRight, Database, HeartPulse, RefreshCw } from "lucide-react";
+import { Activity, ArrowUpRight, Database, HeartPulse, Moon, RefreshCw } from "lucide-react";
 import { ImportStatus } from "../components/import-status";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
-import { getDailyCoverage, getHeartReport, getImportHistory } from "../lib/backend-api";
+import { getDailyCoverage, getHeartReport, getImportHistory, getSleepReport } from "../lib/backend-api";
 import { formatCalendarDate, formatImportTime, localDay, selectLocalDay } from "../lib/local-day";
 import { HeartSnapshot } from "./heart/heart-metrics";
+import { SleepSnapshot } from "./sleep/sleep-metrics";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -16,7 +17,9 @@ export default async function OverviewPage({ searchParams }: {
   const today = localDay();
   const selection = selectLocalDay(date, today);
   const day = selection ?? today;
-  const [history, coverage, heart] = await Promise.all([getImportHistory(), getDailyCoverage(day), getHeartReport(day)]);
+  const [history, coverage, heart, sleep] = await Promise.all([
+    getImportHistory(), getDailyCoverage(day), getHeartReport(day), getSleepReport(day),
+  ]);
   const latest = history.kind === "ok" ? history.data.latest_attempt : null;
   const publication = history.kind === "ok" ? history.data.latest_successful_import : null;
   const stale = publication && localDay(new Date(publication.finished_at)).date < today.date;
@@ -124,6 +127,18 @@ export default async function OverviewPage({ searchParams }: {
             {heart.kind === "ok" ? <HeartSnapshot report={heart.data} date={day.date} />
               : <p className="message">Cardiovascular data is unavailable.</p>}
             <Link className="text-action" href={`/heart?date=${day.date}`} prefetch={false}>View heart trends</Link>
+          </CardContent>
+        </Card>
+        <Card className="sleep-overview">
+          <CardHeader>
+            <span className="panel-icon" aria-hidden="true"><Moon size={22} /></span>
+            <CardTitle>Sleep summary</CardTitle>
+            <CardDescription>Wake date {formatCalendarDate(day.date)} · {day.timeZone}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {sleep.kind === "ok" ? <SleepSnapshot day={sleep.data.days[0]} timeZone={day.timeZone} />
+              : <p className="message">Sleep data is unavailable.</p>}
+            <Link className="text-action" href={`/sleep?date=${day.date}`} prefetch={false}>View sleep trends</Link>
           </CardContent>
         </Card>
       </div>

@@ -19,10 +19,12 @@ DISTANCE = "HKQuantityTypeIdentifierDistanceWalkingRunning"
 OBSERVATIONS = f"/api/v1/metrics/{HEART}/observations"
 PERIOD = {"start_date": "2026-03-07", "end_date": "2026-03-10", "timezone": "America/New_York"}
 HEART_FIXTURE = json.loads((Path(__file__).with_name("fixtures") / "heart.json").read_text(encoding="utf-8"))
+SLEEP_FIXTURE = json.loads((Path(__file__).with_name("fixtures") / "sleep.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture
 def client(staging_engine, monkeypatch):
+    monkeypatch.delenv("VITALIQ_SLEEP_TARGET_MINUTES", raising=False)
     monkeypatch.setattr(main, "create_engine", lambda *args, **kwargs: staging_engine)
     with TestClient(main.app) as client:
         yield client
@@ -131,6 +133,81 @@ def test_heart_report_empty_and_validates_window(client):
         response = client.get("/api/v1/heart", params={**window, **invalid})
         assert response.status_code == 422
         assert response.headers["cache-control"] == "no-store"
+
+
+def test_sleep_report_matches_dashboard_fixture(client, staging_engine, monkeypatch):
+    fixture = SLEEP_FIXTURE
+    with staging_engine.begin() as connection:
+        connection.execute(insert(Source), [
+            {"id": source, "name": f"private-sleep-source-{source}", "identity_key": f"{source:064x}"}
+            for source in (1, 2)
+        ])
+        for identity, (start, end, source, category, *prior) in enumerate(fixture["observations"], 1):
+            connection.execute(insert(Observation).values(
+                id=identity, source_id=source, metric_type=metrics.SLEEP, identity_key=f"{identity:064x}",
+                start_at=datetime.fromisoformat(start), end_at=datetime.fromisoformat(end),
+                start_offset_minutes=330, end_offset_minutes=330,
+            ))
+            for revision, kind in enumerate([*prior, category], 1):
+                value = f"HKCategoryValueSleepAnalysis{kind}"
+                connection.execute(insert(ObservationRevision).values(
+                    observation_id=identity, revision_number=revision, content_key=f"{identity * 3 + revision:064x}",
+                    value=value, details={"canonical_value": value},
+                ))
+
+    params = {"start_date": "2026-12-07", "end_date": "2026-12-09", "timezone": "Asia/Kolkata"}
+    response = client.get("/api/v1/sleep", params={**params, "detail_date": fixture["date"]})
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert "private-sleep-source" not in response.text
+    assert "source_id" not in response.text
+    report = response.json()
+    assert report["window"] == params
+    assert report["timeline"] == fixture["expected_timeline"]
+    missing, selected = report["days"]
+    assert missing["primary"] is None
+    assert missing["trend"]["observed_nights"] == 2
+    assert missing["trend"]["onset_spread_seconds"] is None
+    assert selected["primary"] == fixture["expected_night"]
+    assert selected["other_episodes"] == [fixture["expected_nap"]]
+    assert selected["trend"]["observed_nights"] == 3
+    for key, value in fixture["expected_timing"].items():
+        assert selected["trend"][key] == pytest.approx(value)
+    assert selected["trend"]["shortfall_null_reason"] == "target_not_set"
+    assert selected["trend"]["shortfall_seconds"] is None
+
+    monkeypatch.setattr(main.app.state, "sleep_target_minutes", 480)
+    overview = client.get("/api/v1/sleep", params={**params, "start_date": fixture["date"]}).json()
+    assert overview["timeline"] == []
+    assert overview["days"][0]["primary"] == selected["primary"]
+    assert overview["target_minutes"] == 480
+    assert overview["days"][0]["trend"]["shortfall_nights"] == 3
+    assert overview["days"][0]["trend"]["shortfall_seconds"] == 10800
+
+
+def test_sleep_report_empty_and_validates_dates(client):
+    params = {"start_date": "2026-12-08", "end_date": "2026-12-09", "timezone": "Asia/Kolkata"}
+    response = client.get("/api/v1/sleep", params={**params, "detail_date": "2026-12-08"})
+    assert response.status_code == 200
+    report = response.json()
+    assert report["timeline"] == []
+    assert report["days"][0]["primary"] is None
+    for invalid in ({"timezone": "UTC"}, {"detail_date": "2026-12-09"}, {"start_date": "2026-11-01"}):
+        response = client.get("/api/v1/sleep", params={**params, **invalid})
+        assert response.status_code == 422
+        assert response.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.parametrize("value", ["0", "-8", "7.5", "1441", "invalid"])
+def test_sleep_target_rejects_invalid_configuration(monkeypatch, value):
+    monkeypatch.setenv("VITALIQ_SLEEP_TARGET_MINUTES", value)
+    with pytest.raises(ValueError, match="VITALIQ_SLEEP_TARGET_MINUTES"):
+        main.sleep_target_minutes()
+
+
+def test_sleep_target_can_be_configured(monkeypatch):
+    monkeypatch.setenv("VITALIQ_SLEEP_TARGET_MINUTES", "480")
+    assert main.sleep_target_minutes() == 480
 
 
 def test_page_ties_latest_revision_and_local_day_boundaries(client, staging_engine):

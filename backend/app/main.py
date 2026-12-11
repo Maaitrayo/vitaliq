@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from os import getenv
 from pathlib import Path
 
 from alembic.config import Config
@@ -15,12 +16,22 @@ from backend.app.api.metrics import router as metrics_router
 from backend.app.database import database_url
 
 
+def sleep_target_minutes() -> int | None:
+    target = getenv("VITALIQ_SLEEP_TARGET_MINUTES", "").strip()
+    if not target:
+        return None
+    if not target.isascii() or not target.isdecimal() or len(target) > 4 or not 1 <= int(target) <= 1440:
+        raise ValueError("VITALIQ_SLEEP_TARGET_MINUTES must be a whole number from 1 to 1440")
+    return int(target)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     app.state.expected_heads = set(ScriptDirectory.from_config(config).get_heads())
     if not app.state.expected_heads:
         raise RuntimeError("No Alembic schema revisions are available")
+    app.state.sleep_target_minutes = sleep_target_minutes()
 
     engine = create_engine(
         database_url(),
