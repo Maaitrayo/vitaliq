@@ -199,6 +199,28 @@ The calculation accepts the latest published SleepAnalysis intervals as start in
 
 **Observed sleep shortfall.** An optional owner-set whole-minute target is read from `VITALIQ_SLEEP_TARGET_MINUTES` in the FastAPI process environment. The allowed configuration range is 1 to 1440 minutes. A qualifying night has resolved asleep or awake coverage from observed onset through wake. Unspecified stages still count toward asleep duration. Sum the positive differences between the target and qualifying nights' elapsed asleep time over the same seven-date window. The estimate is bounded by the target times the number of qualifying nights. It carries that count and is unavailable with no target or no qualifying nights. Missing nights, naps and secondary episodes contribute no shortfall. The estimate measures a difference from the chosen target.
 
+## Daily activity reconciliation · VTL-E09-T001
+
+`reconcile_activity` takes latest canonical observations that overlap the requested window, source device descriptors and imported ring summaries. It returns each date from the inclusive start through the exclusive end in the selected IANA time zone. Records use their UTC instants. Ring summaries keep their imported date components.
+
+| Measure | Unit | Source priority | Ring field |
+|---|---|---|---|
+| Steps | count | Watch, iPhone, other or unidentified | — |
+| Walking and running distance | m | Watch, iPhone, other or unidentified | — |
+| Active energy | kcal | Watch, iPhone, other or unidentified | `activeEnergyBurned` with unit `kcal` |
+| Basal energy | kcal | Watch, iPhone, other or unidentified | — |
+| Exercise time | min | Watch, iPhone, other or unidentified | `appleExerciseTime` |
+| Stand time | min | Watch, iPhone, other or unidentified | — |
+| Hours classified as stood | h | Watch, iPhone, other or unidentified | `appleStandHours` |
+
+**Quantities.** Resolve each metric independently. Device hardware descriptors identify Watch and iPhone. Each unclassified source remains eligible. Visit higher-priority intervals first. For equal priority, visit the shortest record first, then order by source ID, start instant and value. Accept the whole interval if it is disjoint from those already accepted. A record fully covered by accepted intervals contributes no additional value. If an overlap leaves an uncovered portion, omit the record and mark `partial_overlap`. Mark `conflicting_overlap` when same-priority overlapping intervals differ in boundaries or value. Omit records that span local midnight and mark `cross_midnight` on each affected date. An interval ending exactly at midnight belongs to the preceding day. These rules can undercount activity when a discarded record has an unmeasurable contribution.
+
+**Stand-hour classifications.** Resolve Stood and Idle by the local hour of each record's start, with repeated clock hours distinguished when daylight saving time ends. A confirmed Stood hour contributes one, and Idle contributes zero. Resolve disagreements by source priority, with Idle prevailing at equal priority. Mark disagreements with `conflicting_stand_hour`. Stand minutes remain a separate quantity.
+
+**Coverage.** Each result includes the accepted record count for quantities or classified hour count for standing. Quantities also report the elapsed duration of accepted intervals. `partial_day` marks accepted coverage shorter than the reporting day. A day without accepted evidence has a null value and `no_accepted_observations`. A measured zero remains zero. When quantities have no accepted interval, zero-valued point records can report zero with no observed duration. Positive point values carry `zero_duration` and contribute no value. Invalid quantities or unrecognized stand categories carry `invalid_observation_value`.
+
+**Ring checks.** Compare the interval-derived value with the matching local date and field. Report the interval value minus the ring value, with exact decimal equality classified as agreement. The comparison can run on partial days, so coverage flags still apply. Duplicate agreeing ring values collapse to one. Conflicting values are retained and suppress the difference. Missing values, invalid numeric fields and missing or unsupported active-energy units each carry a reason. Ring checks leave the interval totals intact. Goals and move time do not enter the comparison.
+
 ## PostgreSQL storage contract · VTL-E02-T001
 
 Alembic revision `2a412d4bfa46` establishes the following contract on PostgreSQL 15 or later. Each table has a generated integer primary key. Fields are required unless described as optional.

@@ -426,3 +426,18 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-11 — Reconcile activity intervals and summaries
+**Task:** Implement VTL-E09-T001 daily activity reconciliation across devices with independent ring checks.
+
+**Changed:**
+- `backend/app/analytics/activity.py` — Apply device priority per metric, retain whole disjoint records, distinguish zero from missing evidence, and flag coverage gaps and ring discrepancies.
+- `tests/analytics/test_activity.py` — Verify overlap handling, day boundaries, standing classifications, separate units and ring comparison outcomes.
+- `docs/DATA_DICTIONARY.md`, `docs/DECISIONS.md`, `docs/PROJECT_PLAN.md` and `docs/PROJECT_STATUS.md` — Document the activity policy, Epic 8 merge, and Epic 9 progress.
+
+**Verification:** All 13 focused tests passed. The full backend suite passed 107 tests with two skips for the opt-in export benchmark and Windows symlink permissions.
+**Developer sign-off:** The developer approved VTL-E09-T001 on 2026-12-11.
+**Unchanged:** Ingestion, storage, API, and dashboard.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
