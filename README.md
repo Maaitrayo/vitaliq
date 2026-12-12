@@ -1,5 +1,5 @@
 # vitaliq
-AI-powered personal health intelligence platform that transforms Apple Health and Apple Watch data into actionable insights on sleep, recovery, cardiovascular health, activity, and long-term wellness.
+VITALIQ is a local-first dashboard for understanding sleep, recovery, training, and activity from Apple Health and Apple Watch data. The [roadmap](docs/PROJECT_PLAN.md#epic-index) covers a unified morning view, interactive training charts, readiness score evaluation, and optional AI summaries.
 
 ## Run the local backend
 

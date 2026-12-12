@@ -1,5 +1,30 @@
 import { expect, test } from "@playwright/test";
 
+test("shows selected-date recovery evidence and reasons across all four domains", async ({ page }) => {
+  await page.goto("/?date=2026-12-08");
+  const card = page.locator('[data-slot="card"]').filter({ has: page.getByRole("heading", { name: "Recovery indicators" }) });
+  await expect(card).toContainText("8 Dec 2026");
+  await expect(card).toContainText("HRV (SDNN)");
+  await expect(card).toContainText("Source 1 · 06:00 local");
+  await expect(card).toContainText("Above baseline");
+  await expect(card).toContainText("Baseline 57 bpm");
+  await expect(card).toContainText("Sufficient evidence");
+  await expect(card).toContainText("Limited evidence");
+  await expect(card).toContainText("Primary sleep duration");
+  await expect(card).toContainText("2 prior nights");
+  await expect(card).toContainText("3 of 4 recent workouts");
+  await expect(card).toContainText("Recent 1 Dec 2026 to 7 Dec 2026");
+  const evidenceLink = card.getByRole("link", { name: "View workout evidence" });
+  await expect(evidenceLink).toHaveAttribute("href", "/activity?date=2026-12-07&source=all");
+  expect((await evidenceLink.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+
+  await page.getByLabel("Coverage date").fill("2026-12-09");
+  await page.getByRole("button", { name: "View date" }).click();
+  await expect(card).toContainText("9 Dec 2026");
+  await expect(card.getByText("No observations in the selected window")).toHaveCount(4);
+});
+
 test("fits the viewport and keeps navigation labeled and reachable", async ({ page, browserName, isMobile }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();

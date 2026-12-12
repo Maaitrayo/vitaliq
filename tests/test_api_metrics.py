@@ -46,6 +46,8 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
             ({**watch, "id": 2, "start_at": "2026-12-01T05:00:00Z", "end_at": "2026-12-01T06:00:00Z"}, 1),
             (watch, 1), (phone, 2),
             ({**watch, "id": 5, "start_at": "2026-12-02T19:00:00Z", "end_at": "2026-12-02T20:00:00Z"}, 1),
+            ({**watch, "id": 6, "start_at": "2026-11-25T05:00:00Z", "end_at": "2026-11-25T06:00:00Z",
+              "duration": "1200", "duration_unit": "s"}, 1),
         ):
             connection.execute(insert(Workout).values(
                 id=session["id"], source_id=source, identity_key=f"{session['id']:064x}",
@@ -61,6 +63,13 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
                 "attributes": {}, "children": [{"kind": "WorkoutStatistics", "attributes": {
                     "type": DISTANCE, "unit": "km", "sum": "3.5",
                 }, "children": []}],
+            }},
+            {"workout_id": 3, "kind": "WorkoutZoneGroup", "position": 1, "details": {
+                "attributes": {"type": HEART, "unit": "count/min"},
+                "children": [
+                    {"kind": "WorkoutZone", "attributes": {"maximum": "120", "duration": "5", "durationUnit": "min"}},
+                    {"kind": "WorkoutZone", "attributes": {"minimum": "120", "duration": "600", "durationUnit": "s"}},
+                ],
             }},
         ])
         start, end, *_ = fixture["steps_input"][-1]
@@ -98,6 +107,21 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
     assert report["measures"] == daily["measures"]
     assert daily["week"] is None and daily["month"] is None
     assert daily["goals"] == daily["trend"] == []
+    assert daily["training_load"] is None
+    assert daily["recovery"] is None
+    assert report["training_load"] == fixture["training_load"]
+    assert "private-fixture" not in response.text
+    overview_response = client.get("/api/v1/activity", params={
+        "date": fixture["date"], "include_recovery": True,
+    })
+    assert overview_response.status_code == 200
+    assert overview_response.headers["cache-control"] == "no-store"
+    overview = overview_response.json()
+    recovery = overview["recovery"]
+    assert overview["training_load"] is None
+    assert (recovery["method"], recovery["current_end"], recovery["value"]) == ("volume", fixture["date"], "80")
+    assert recovery["current_count"] == recovery["recent_workouts"] == 3
+    assert recovery["reason"] == "insufficient_history"
     assert report["goals"] == fixture["goals"]
     assert report["trend"] == fixture["trend"]
     assert report["measures"][STEPS]["value"] == fixture["steps"]
@@ -138,6 +162,10 @@ def test_activity_and_workouts_match_dashboard_fixture(client, staging_engine):
         {**point, "workout_count": count} for point, count in zip(fixture["trend"], (0, 1), strict=True)
     ]
     assert filtered_report["workout_count"] == filtered_report["month"]["workout_count"] == 1
+    assert filtered_report["training_load"]["recent_workouts"] == 1
+    assert filtered_report["training_load"]["volume"]["recent"]["totals"] == []
+    assert filtered_report["training_load"]["recorded_effort"]["recent"]["sessions"] == 0
+    assert filtered_report["training_load"]["zones"] == []
     assert client.get("/api/v1/workouts", params={**window, "after_id": 1}).status_code == 422
     assert client.get("/api/v1/activity", params={"date": fixture["date"], "source": "invalid"}).status_code == 422
 
@@ -250,6 +278,12 @@ def test_heart_report_matches_dashboard_fixture(client, staging_engine):
         assert point["baseline_start"] == "2026-11-10"
     heart, = [p for p in entries[HEART]["days"] if p["date"] == fixture["date"]]
     assert (heart["value"], heart["sample_count"]) == ("152", 3)
+    resting = [signal for signal in report["recovery"] if signal["method"] == "resting_hr"]
+    first_resting, second_resting = resting
+    assert (first_resting["value"], first_resting["baseline"], first_resting["direction"]) == ("64", "57", "above")
+    assert (second_resting["source_id"], second_resting["reason"]) == (2, "insufficient_history")
+    hrv = [signal for signal in report["recovery"] if signal["method"] == "sdnn"]
+    assert {signal["local_hour"] for signal in hrv} == {6, 7}
     first, over_scope, invalid = report["workouts"]
     assert first == fixture["expected_workout"]
     assert over_scope["running_heart_rate"] == []
@@ -301,6 +335,9 @@ def test_sleep_report_matches_dashboard_fixture(client, staging_engine, monkeypa
     report = response.json()
     assert report["window"] == params
     assert report["timeline"] == fixture["expected_timeline"]
+    assert report["recovery"]["method"] == "sleep_duration"
+    assert report["recovery"]["reference_count"] == 2
+    assert report["recovery"]["reason"] == "insufficient_history"
     missing, selected = report["days"]
     assert missing["primary"] is None
     assert missing["trend"]["observed_nights"] == 2
@@ -318,6 +355,7 @@ def test_sleep_report_matches_dashboard_fixture(client, staging_engine, monkeypa
     assert overview["timeline"] == []
     assert overview["days"][0]["primary"] == selected["primary"]
     assert overview["target_minutes"] == 480
+    assert overview["recovery"] == report["recovery"]
     assert overview["days"][0]["trend"]["shortfall_nights"] == 3
     assert overview["days"][0]["trend"]["shortfall_seconds"] == 10800
 

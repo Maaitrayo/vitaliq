@@ -12,6 +12,7 @@ from backend.app.analytics.heart import (
 from backend.app.analytics.sleep import EpisodeKind, SleepEpisode, reconcile_sleep, sleep_trend
 from backend.app.ingestion.normalization import NUMBER, SCALES, UNITS
 from backend.app.models import Observation, ObservationRevision, Workout, WorkoutChild
+from backend.app.readiness import heart_indicators, sleep_indicator
 from backend.app.schemas.metrics import (
     DailyCoverage, HeartReport, HeartSeries, HeartZone, HeartZoneGroup, Metric, MetricCoverage,
     SleepDay, SleepEpisodeSummary, SleepReport, SleepTimelineSegment, WorkoutHeartCoverage,
@@ -108,14 +109,14 @@ def _nonnegative_number(raw):
     return number if number is not None and number >= 0 else None
 
 
-def _seconds(raw, unit):
+def recorded_seconds(raw, unit):
     number = _nonnegative_number(raw)
     if number is None or unit not in ("s", "min"):
         return None
     return number * 60 if unit == "min" else number
 
 
-def _heart_zones(activity_position, group, scope_seconds):
+def heart_zones(activity_position, group, scope_seconds):
     invalid = HeartZoneGroup(activity_position=activity_position, zones=[], reason="invalid_zone_definition")
     if group["attributes"].get("unit") != HEART_UNITS[HEART_RATE] or not group["children"]:
         return invalid
@@ -133,7 +134,7 @@ def _heart_zones(activity_position, group, scope_seconds):
                 minimum is None and maximum is None or
                 zones and minimum != zones[-1].maximum):
             return invalid
-        seconds = _seconds(attrs.get("duration"), attrs.get("durationUnit"))
+        seconds = recorded_seconds(attrs.get("duration"), attrs.get("durationUnit"))
         if seconds is None:
             return HeartZoneGroup(activity_position=activity_position, zones=[],
                                   reason="insufficient_interval_coverage")
@@ -180,13 +181,13 @@ def heart_report(session, window, bounds):
             if group["attributes"].get("type") != HEART_RATE:
                 continue
             if position is None:
-                scope = _seconds(workout.duration, workout.duration_unit)
+                scope = recorded_seconds(workout.duration, workout.duration_unit)
             else:
                 attrs = activity_attributes[position]
-                scope = _seconds(attrs.get("duration"), attrs.get("durationUnit"))
+                scope = recorded_seconds(attrs.get("duration"), attrs.get("durationUnit"))
             if scope is not None:
                 scope = min(scope, Decimal(str((workout.end_at - workout.start_at).total_seconds())))
-            groups.append(_heart_zones(position, group, scope))
+            groups.append(heart_zones(position, group, scope))
 
         running = defaultdict(list)
         if workout.activity_type == RUNNING:
@@ -200,11 +201,14 @@ def heart_report(session, window, bounds):
             zone_groups=groups,
         ))
 
-    return HeartReport(window=window, metrics=[
-        HeartSeries(metric=METRICS[metric], days=daily_heart_series(
-            metric, observations[metric], window.start_date, window.end_date, zone,
-        )) for metric in HEART_UNITS
-    ], workouts=workout_reports)
+    series = {
+        metric: daily_heart_series(metric, observations[metric], window.start_date, window.end_date, zone)
+        for metric in HEART_UNITS
+    }
+    return HeartReport(
+        window=window, metrics=[HeartSeries(metric=METRICS[metric], days=days) for metric, days in series.items()],
+        workouts=workout_reports, recovery=heart_indicators(series, window.end_date - timedelta(days=1)),
+    )
 
 
 def _sleep_summary(episode: SleepEpisode) -> SleepEpisodeSummary:
@@ -257,4 +261,5 @@ def sleep_report(session, window, detail_date, target_minutes) -> SleepReport:
     ]
     return SleepReport(
         window=window, days=days, detail_date=detail_date, timeline=timeline, target_minutes=target_minutes,
+        recovery=sleep_indicator(primary, window.end_date - timedelta(days=1)),
     )

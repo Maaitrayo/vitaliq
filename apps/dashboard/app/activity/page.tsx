@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 import { getActivityReport, getWorkoutHistory, workoutDevices, workoutSource, type WorkoutSession } from "../../lib/backend-api";
 import { formatCalendarDate, formatImportTime, localDay, selectLocalDay } from "../../lib/local-day";
-import { ActivityPeriodTotals, ActivitySnapshot, activityNumber } from "./activity-metrics";
+import { ActivityPeriodTotals, ActivitySnapshot, ActivityTrainingLoad, activityNumber } from "./activity-metrics";
 import { ActivityGoalRings, ActivityTrend } from "./activity-visuals";
 
 export const metadata: Metadata = { title: "Activity" };
@@ -126,6 +126,13 @@ export default async function ActivityPage({ searchParams }: {
           <CardHeader><CardTitle>Daily activity</CardTitle></CardHeader>
           <CardContent>
             {report ? <ActivitySnapshot report={report} detail /> : <p className="message" role="status">Activity totals are unavailable.</p>}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle>Training load</CardTitle></CardHeader>
+          <CardContent>
+            {report?.training_load ? <ActivityTrainingLoad load={report.training_load} /> :
+              <p className="message" role="status">Training load is unavailable.</p>}
           </CardContent>
         </Card>
         <Card>

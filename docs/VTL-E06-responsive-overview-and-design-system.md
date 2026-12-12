@@ -1,4 +1,4 @@
-﻿# VTL-E06 · Responsive overview and design system
+# VTL-E06 · Responsive overview and design system
 
 ## What you will see
 
@@ -26,7 +26,7 @@ The roadmap shares the summary-to-detail experience and several metric families.
 | Heart, cardiovascular fitness and sleep | E07 and E08 add supported trends, sleep stages and nightly summaries, with source and coverage context. |
 | Activity and workout history | E09 adds activity summaries and workout detail. Apple's Fitness summary also includes rings, trends, sessions and awards. Exact ring behavior, awards and coaching need individual coverage decisions. [Apple Fitness guide](https://support.apple.com/en-ie/guide/iphone/iph4c34a8a95/ios) |
 | Every Health category | The plan has no acceptance test for browsing every category. For example, nutrition, hearing and medications have no dedicated epic. A category with no data for this owner still needs an explicit display decision. |
-| Research-backed extra features | E10 covers training load and recovery, E11 covers trends and associations, and E12 covers evidence-linked summaries. A numerical recovery score needs separate approval. |
+| Research-backed extra features | E10 covers training load and recovery, E11 covers trends and associations, E12 evaluates an explainable readiness score, E13 unifies the dashboard and charts, and E14 covers evidence-linked summaries. |
 
 To make full coverage a deliverable, review a matrix with one row per Apple category or Fitness feature, its export inputs, the corresponding VITALIQ screen, and how to verify it. Distinguish data present in this export, supported data absent here, and features whose inputs are unavailable. This is a proposed roadmap addition.
 

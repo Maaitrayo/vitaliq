@@ -155,6 +155,16 @@ function heartFixtureDays(metric) {
   });
 }
 
+function recoveryIndicator(method, day, fields = {}) {
+  const reason = Object.hasOwn(fields, "reason") ? fields.reason : "no_observations";
+  return {
+    method, current_start: day, current_end: offsetDate(day, 1), reference_start: offsetDate(day, -28),
+    value: null, baseline: null, direction: null, reason, current_count: 0, reference_count: 0,
+    ...fields,
+    evidence: reason === null ? "sufficient" : reason === "no_observations" ? "unavailable" : "limited",
+  };
+}
+
 function sendHeart(response, url) {
   const window = Object.fromEntries(url.searchParams);
   if (window.timezone !== "Asia/Kolkata") {
@@ -167,6 +177,7 @@ function sendHeart(response, url) {
   }
   const hasData = window.start_date === heart.window.start_date &&
     window.end_date === heart.window.end_date;
+  const day = offsetDate(window.end_date, -1);
   sendJson(response, 200, {
     window,
     metrics: Object.entries(heartUnits).map(([name, unit]) => ({
@@ -178,6 +189,16 @@ function sendHeart(response, url) {
       zone_groups: [{ activity_position: null, covered_seconds: null, scope_seconds: null, zones: [],
         reason: "insufficient_interval_coverage" }],
     }] : [],
+    recovery: hasData ? heart.expected_points.flatMap((point) => {
+      const method = { RestingHeartRate: "resting_hr", HeartRateVariabilitySDNN: "sdnn" }[point.metric];
+      if (!method) return [];
+      return [recoveryIndicator(method, day, {
+        source_id: point.source_id, local_hour: point.local_hour, value: point.value, baseline: point.baseline_median,
+        current_count: point.sample_count, reference_count: point.baseline_days,
+        direction: point.baseline_median === null ? null : "above",
+        reason: point.baseline_median === null ? "insufficient_history" : null,
+      })];
+    }) : ["sdnn", "resting_hr"].map((method) => recoveryIndicator(method, day)),
   });
 }
 
@@ -212,6 +233,10 @@ function sendSleep(response, url) {
   sendJson(response, 200, {
     window, days, detail_date, target_minutes: null,
     timeline: detail_date === sleep.date ? sleep.expected_timeline : [],
+    recovery: recoveryIndicator("sleep_duration", offsetDate(window.end_date, -1), window.end_date === offsetDate(sleep.date, 1)
+      ? { value: String(sleep.expected_night.asleep_seconds / 60), reason: "insufficient_history",
+          current_count: 1, reference_count: sleep.prior_dates.length }
+      : {}),
   });
 }
 
@@ -254,6 +279,22 @@ function sendActivity(response, url) {
         flagged_days: days }];
     })),
   });
+  const emptyLoadWindow = { totals: [], sessions: 0, days: 0, weeks: 0, devices: [] };
+  const emptyLoadSeries = { recent: emptyLoadWindow, prior: emptyLoadWindow, prior_weekly: [] };
+  const trainingLoad = isSelected && (source === "all" || source === "watch") ? {
+    ...activity.training_load, source, recent_workouts: count(4, 3),
+  } : {
+    method_version: "workout-load-v1", source, end_date: offsetDate(date, 1),
+    recent_start: offsetDate(date, -6), prior_start: offsetDate(date, -34),
+    recent_workouts: count(4, 3), prior_workouts: 0,
+    volume: emptyLoadSeries, recorded_effort: emptyLoadSeries, estimated_effort: emptyLoadSeries, zones: [],
+  };
+  const occupiedWindow = date === heart.date;
+  const recovery = recoveryIndicator("volume", offsetDate(date, -7), {
+    current_end: date, workout_source: source, recent_workouts: occupiedWindow ? 4 : 0,
+    prior_workouts: 0, prior_contributing_workouts: 0,
+    ...(occupiedWindow ? { value: "90", current_count: 3, reason: "incomplete_workout_coverage" } : {}),
+  });
   sendJson(response, 200, {
     date, timezone: activity.timezone, measures, workout_count: count(activity.daily_workouts, 1),
     week: wantsPeriods ? period("week", "weekly", 3, 3) : null,
@@ -262,6 +303,8 @@ function sendActivity(response, url) {
     trend: wantsPeriods && isSelected ? activity.trend.map((point) => ({
       ...point, workout_count: source === "iphone" ? Number(point.date === date) : point.workout_count,
     })) : [],
+    training_load: wantsPeriods ? trainingLoad : null,
+    recovery: url.searchParams.get("include_recovery") === "true" ? recovery : null,
   });
 }
 

@@ -486,3 +486,63 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-11 — Estimate training load with workout coverage
+**Task:** Implement VTL-E10-T001 using published workout durations, linked effort and recorded heart-rate zones.
+
+**Changed:**
+- `backend/app/analytics/load.py`, `backend/app/services/activity.py`, `backend/app/services/metrics.py`, and `backend/app/schemas/activity.py` — Report recent volume, separate recorded and estimated effort load, and zone exposure by matching bounds. Include workout, day and week coverage and suppress the prior weekly average for sparse reference periods.
+- `apps/dashboard/app/activity/` and `apps/dashboard/lib/backend-api.ts` — Show the comparison and coverage in the Activity period view using the selected workout device.
+- Backend and browser tests and `tests/fixtures/activity.json` — Verify windows, duration through pauses, effort conflicts and missingness, zone coverage, and the filtered dashboard.
+- `docs/DATA_DICTIONARY.md`, `docs/DASHBOARD_DESIGN.md`, `docs/DECISIONS.md`, `docs/PROJECT_PLAN.md`, and `docs/PROJECT_STATUS.md` — Record the method, coverage limits, Epic 9 merge and T001 review status.
+
+**Verification:** All 18 focused backend tests passed. The full backend suite passed 112 tests with two existing skips. The production build and all 40 Playwright checks passed. On Windows, the two test servers needed to be stopped after the browser checks finished. The first local period request timed out during concurrent verification. Three read-only retests returned HTTP 200 in 0.90–3.73 seconds with private cache headers. An iPhone WebKit read-only check rendered workout volume and recorded zones without horizontal overflow.
+**Developer sign-off:** The developer approved VTL-E10-T001 on 2026-12-11.
+**Unchanged:** Ingestion, database schema, and workout history behavior.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-11 — Show recovery indicators against personal baselines
+**Task:** Implement VTL-E10-T002 and evaluate a combined score on synthetic inputs.
+
+**Changed:**
+- `backend/app/readiness.py`, the readiness schemas, and the existing reports — Compare same-source HRV and resting heart rate, eligible primary sleep duration, and completed-day training load. Return evidence counts, direction and reasons.
+- `apps/dashboard/app/page.tsx`, `apps/dashboard/app/recovery-indicators.tsx`, and the dashboard client — Show the four comparisons and link to Activity on the last completed workout date.
+- Backend and browser tests — Verify date cutoffs, coverage, zero spread, monotonic changes and sensitivity to weighting on synthetic cases.
+- `docs/DECISIONS.md`, `docs/DATA_DICTIONARY.md`, `docs/DASHBOARD_DESIGN.md`, `docs/PROJECT_PLAN.md`, and `docs/PROJECT_STATUS.md` — Record the component rules, synthetic composite results and review status.
+
+**Verification:** The 22 focused backend checks passed. The final full backend suite passed 119 tests with two existing skips. The production build and all 43 Playwright tests passed. The two Windows test servers needed to be stopped after the browser checks finished. An initial Heart request against the local publication returned 503 during concurrent verification. On retry, Heart, Sleep and Activity returned HTTP 200 with private cache headers in 0.73–2.11 seconds. iPhone WebKit rendered all four domains and the evidence link without horizontal overflow.
+**Developer sign-off:** The developer approved VTL-E10-T002 on 2026-12-12.
+**Unchanged:** Ingestion, database schema, and Activity training-load calculations.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-12 — Expand the recovery and dashboard roadmap
+**Task:** Plan a unified dashboard, one explainable Recovery Readiness score, interactive training charts, and optional evidence-backed summaries.
+
+**Changed:**
+- `docs/PROJECT_PLAN.md` — Add E15 and E16 with task and subtask contracts. Put both before E12 and extend E12 to support validated chart links.
+- `docs/DASHBOARD_DESIGN.md` and `docs/DECISIONS.md` — Record the daily overview design, training graph interactions and the score publication decision.
+- `docs/PROJECT_STATUS.md` and `README.md` — Record the expanded scope and current progress.
+
+**Verification:** Checked the epic order, task and subtask IDs, progress totals, and Markdown diff.
+**Unchanged:** Application code and analytics.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-12 — Number future epics in execution order
+**Task:** Align the upcoming epic numbers with the order of their dependencies.
+
+**Changed:**
+- `docs/PROJECT_PLAN.md` — Assign E12 to vitals and readiness, E13 to the dashboard and training charts, E14 to summaries and optional AI, E15 to privacy and reliability, and E16 to the local release. Update planned branch names, task IDs, subtask IDs and dependencies.
+- `docs/PROJECT_STATUS.md`, `docs/DASHBOARD_DESIGN.md`, `docs/DECISIONS.md`, and `docs/VTL-E06-responsive-overview-and-design-system.md` — Update references to the new numbering.
+
+**Verification:** Checked consecutive epic IDs, dependency order, branch prefixes and task references.
+**Developer sign-off:** The developer approved the revised roadmap on 2026-12-12.
+**Unchanged:** E01–E11 identifiers, the approved work count, and application code.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

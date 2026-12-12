@@ -1,4 +1,6 @@
-import { activityMetrics, type ActivityPeriod, type ActivityReport } from "../../lib/backend-api";
+import {
+  activityMetrics, workoutDevices, type ActivityPeriod, type ActivityReport, type LoadSeries, type TrainingLoad,
+} from "../../lib/backend-api";
 import { formatCalendarDate, shiftCalendarDate } from "../../lib/local-day";
 
 const numbers = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
@@ -83,6 +85,67 @@ export function ActivityPeriodTotals({ period }: { period: ActivityPeriod }) {
         })}
         <div><dt>Workouts</dt><dd>{period.workout_count}</dd></div>
       </dl>
+    </>
+  );
+}
+
+function loadCoverage(window: LoadSeries["recent"], workouts: number) {
+  const devices = window.devices.map((device) => workoutDevices[device]).join(", ");
+  return `${window.sessions} of ${workouts} workouts · ${window.days} workout days${devices ? ` · ${devices}` : ""}`;
+}
+
+function loadTotal(totals: string[], unit: string, bands?: string[]) {
+  if (!totals.length) return "No usable evidence";
+  return totals.map((value, index) => (
+    `${bands ? `${bands[index]} bpm: ` : ""}${activityNumber(value)} ${unit}`
+  )).join(" · ");
+}
+
+export function ActivityTrainingLoad({ load }: { load: TrainingLoad }) {
+  const methods = [
+    { label: "Workout volume", unit: "min", series: load.volume },
+    { label: "Recorded effort load", unit: "score × min", series: load.recorded_effort },
+    { label: "Estimated effort load", unit: "score × min", series: load.estimated_effort },
+    ...load.zones.map((zone) => ({
+      label: "Recorded heart-rate zone exposure",
+      unit: "min",
+      series: zone,
+      bands: zone.bounds.map(([min, max]) => min === null ? `Below ${max}` : max === null ? `${min}+` : `${min}–${max}`),
+    })),
+  ];
+  const availableMinutes = (window: "recent" | "prior") => Number(load.volume[window].totals[0] ?? 0);
+  const zoneCoverage = (window: LoadSeries["recent"], period: "recent" | "prior") =>
+    `${activityNumber(window.totals.reduce((total, value) => total + Number(value), 0))} of ${activityNumber(availableMinutes(period))} workout min with zone data`;
+
+  return (
+    <>
+      <p className="message">Recent 7 days, {formatCalendarDate(load.recent_start)} to {formatCalendarDate(shiftCalendarDate(load.end_date, -1))}.
+        { " " }Prior 28 days, {formatCalendarDate(load.prior_start)} to {formatCalendarDate(shiftCalendarDate(load.recent_start, -1))}.</p>
+      <dl className="data-list">
+        {methods.map(({ label, unit, series, ...zone }) => {
+          const bands = "bands" in zone ? zone.bands : undefined;
+          return (
+            <div key={bands ? bands.join(",") : label}>
+              <dt>{label}</dt>
+              <dd>
+                <div>Recent · {loadTotal(series.recent.totals, unit, bands)}</div>
+                <small className="activity-note">
+                  {loadCoverage(series.recent, load.recent_workouts)}
+                  {bands && <> · {zoneCoverage(series.recent, "recent")}</>}
+                </small>
+                <div>Prior total · {loadTotal(series.prior.totals, unit, bands)}</div>
+                <small className="activity-note">
+                  {loadCoverage(series.prior, load.prior_workouts)} · {series.prior.weeks} of 4 weeks with evidence
+                  {bands && <> · {zoneCoverage(series.prior, "prior")}</>}
+                </small>
+                <div>Prior weekly average · {series.prior_weekly.length
+                  ? loadTotal(series.prior_weekly, unit, bands) : "Insufficient history"}</div>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+      {load.zones.length === 0 && <p className="message">No usable recorded heart-rate zone exposure.</p>}
     </>
   );
 }

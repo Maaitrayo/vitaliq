@@ -10,14 +10,19 @@ from sqlalchemy import Date, cast, func, or_, select, tuple_
 from backend.app.analytics.activity import (
     ACTIVITY_UNITS, DEVICE_HARDWARE, EXERCISE, STEPS, ActivityObservation, device_family, reconcile_activity,
 )
+from backend.app.analytics.heart import HEART_RATE
+from backend.app.analytics.load import LoadWorkout, load_dates, training_load
 from backend.app.models import ActivitySummary, Observation, ObservationRevision, Source, Workout, WorkoutChild
+from backend.app.readiness import load_indicator
 from backend.app.schemas.activity import (
     ActivityGoal, ActivityPeriod, ActivityPeriodMeasure, ActivityReport, ActivityTrendDay, DailyActivityMeasure,
     RingComparison,
     WorkoutEffort, WorkoutHistory, WorkoutSession, WorkoutStatistic,
 )
 from backend.app.schemas.metrics import ObservationCursor
-from backend.app.services.metrics import REPORT_TIME_ZONE, _utc_midnight, latest_observations, stored_number
+from backend.app.services.metrics import (
+    REPORT_TIME_ZONE, _utc_midnight, heart_zones, latest_observations, recorded_seconds, stored_number,
+)
 
 
 ZONE = ZoneInfo(REPORT_TIME_ZONE)
@@ -92,7 +97,7 @@ def _activity_goals(summaries):
     return goals
 
 
-def activity_report(session, day, scope, source):
+def activity_report(session, day, scope, source, include_recovery=False):
     end = day + timedelta(days=1)
     monday = day - timedelta(days=day.weekday())
     month_start = day.replace(day=1)
@@ -130,6 +135,8 @@ def activity_report(session, day, scope, source):
                              workout_count=counts.get(trend_day, 0))
             for trend_day, values in daily.items() if trend_day >= month_start
         ] if scope == "periods" else [],
+        training_load=_training_load(session, end, source) if scope == "periods" else None,
+        recovery=load_indicator(_training_load(session, day, source)) if include_recovery else None,
     )
 
 
@@ -180,6 +187,38 @@ def _workout_efforts(session, ids):
                      ))]
         for workout_id, evidence in efforts.items()
     }
+
+
+def _training_load(session, end, source):
+    prior_start, _ = load_dates(end)
+    bounds = _utc_midnight(prior_start, ZONE), _utc_midnight(end, ZONE)
+    query = select(Workout, Source.device).join(Source).where(*_workout_filters(bounds, source))
+    rows = session.execute(query.order_by(Workout.start_at, Workout.id)).all()
+    if not rows:
+        return training_load([], end, source)
+
+    ids = [workout.id for workout, _ in rows]
+    efforts = _workout_efforts(session, ids)
+    groups = defaultdict(list)
+    for workout_id, details in session.execute(select(WorkoutChild.workout_id, WorkoutChild.details).where(
+        WorkoutChild.workout_id.in_(ids), WorkoutChild.kind == "WorkoutZoneGroup",
+    )):
+        if details["attributes"].get("type") == HEART_RATE:
+            groups[workout_id].append(details)
+
+    workouts = []
+    for workout, device in rows:
+        seconds = recorded_seconds(workout.duration, workout.duration_unit)
+        elapsed = Decimal(str((workout.end_at - workout.start_at).total_seconds()))
+        if seconds is not None and seconds > elapsed:
+            seconds = None
+        workout_groups = groups.get(workout.id, ())
+        zones = heart_zones(None, workout_groups[0], seconds).zones if len(workout_groups) == 1 else []
+        workouts.append(LoadWorkout(
+            day=workout.start_at.astimezone(ZONE).date(), device=device_family(device), seconds=seconds,
+            efforts=efforts.get(workout.id, []), zones=zones,
+        ))
+    return training_load(workouts, end, source)
 
 
 def workout_history(session, bounds, source, cursor, limit):

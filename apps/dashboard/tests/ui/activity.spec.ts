@@ -41,6 +41,26 @@ test("opens workout details, pages history, and filters sessions by iPhone", asy
   await expect(page.locator('[data-slot="card"]').filter({ hasText: "Daily activity" })).toContainText(fixture.steps);
 });
 
+test("shows training volume, effort and zone coverage with gaps in the reference weeks", async ({ page }) => {
+  await page.goto(`/activity?date=${fixture.date}`);
+  const card = page.locator('[data-slot="card"]').filter({ has: page.getByRole("heading", { name: "Training load" }) });
+  await expect(card).toContainText("Recent 7 days, 26 Nov 2026 to 2 Dec 2026");
+  await expect(card).toContainText("Prior 28 days, 29 Oct 2026 to 25 Nov 2026");
+  await expect(card).toContainText("Workout volume");
+  await expect(card).toContainText("90 min");
+  await expect(card).toContainText("210 score × min");
+  await expect(card).toContainText("150 score × min");
+  await expect(card).toContainText("15 of 90 workout min with zone data");
+  await expect(card).toContainText("1 of 4 weeks with evidence");
+  await expect(card).toContainText("Insufficient history");
+
+  await page.getByLabel("Workout device").selectOption("iphone");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(card).toContainText("0 of 1 workouts");
+  await expect(card).toContainText("No usable recorded heart-rate zone exposure.");
+  await expect(card).not.toContainText("210 score × min");
+});
+
 test("shows imported goal rings and accessible trend values, including gaps and filtered workouts", async ({ page }) => {
   await page.goto(`/activity?date=${fixture.date}`);
   const rings = page.locator('[data-slot="card"]').filter({ hasText: "Activity rings" });
