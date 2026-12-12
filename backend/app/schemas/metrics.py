@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 from backend.app.analytics.heart import HeartDay
 from backend.app.analytics.sleep import EpisodeKind, SleepState, SleepTrend
+from backend.app.schemas.readiness import HeartRecoveryIndicator, RecoveryIndicator
 
 
 HEART_RATE_EXAMPLE = {
@@ -110,6 +111,7 @@ class HeartReport(BaseModel):
     window: DateWindow
     metrics: list[HeartSeries]
     workouts: list[WorkoutHeartCoverage]
+    recovery: list[HeartRecoveryIndicator]
 
 
 class SleepEpisodeSummary(BaseModel):
@@ -143,3 +145,4 @@ class SleepReport(BaseModel):
     detail_date: date | None
     timeline: list[SleepTimelineSegment]
     target_minutes: int | None
+    recovery: RecoveryIndicator

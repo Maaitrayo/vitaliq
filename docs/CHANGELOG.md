@@ -502,3 +502,19 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-11 — Show recovery indicators against personal baselines
+**Task:** Implement VTL-E10-T002 and evaluate a combined score on synthetic inputs.
+
+**Changed:**
+- `backend/app/readiness.py`, the readiness schemas, and the existing reports — Compare same-source HRV and resting heart rate, eligible primary sleep duration, and completed-day training load. Return evidence counts, direction and reasons.
+- `apps/dashboard/app/page.tsx`, `apps/dashboard/app/recovery-indicators.tsx`, and the dashboard client — Show the four comparisons and link to Activity on the last completed workout date.
+- Backend and browser tests — Verify date cutoffs, coverage, zero spread, monotonic changes and sensitivity to weighting on synthetic cases.
+- `docs/DECISIONS.md`, `docs/DATA_DICTIONARY.md`, `docs/DASHBOARD_DESIGN.md`, `docs/PROJECT_PLAN.md`, and `docs/PROJECT_STATUS.md` — Record the component rules, synthetic composite results and review status.
+
+**Verification:** The 22 focused backend checks passed. The final full backend suite passed 119 tests with two existing skips. The production build and all 43 Playwright tests passed. The two Windows test servers needed to be stopped after the browser checks finished. An initial Heart request against the local publication returned 503 during concurrent verification. On retry, Heart, Sleep and Activity returned HTTP 200 with private cache headers in 0.73–2.11 seconds. iPhone WebKit rendered all four domains and the evidence link without horizontal overflow.
+**Developer sign-off:** The developer approved VTL-E10-T002 on 2026-12-12.
+**Unchanged:** Ingestion, database schema, and Activity training-load calculations.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from backend.app.schemas.metrics import ObservationCursor
+from backend.app.schemas.readiness import TrainingRecoveryIndicator
 
 
 DeviceFamily = Literal["watch", "iphone", "other"]
@@ -96,6 +97,7 @@ class ActivityReport(BaseModel):
     goals: list[ActivityGoal]
     trend: list[ActivityTrendDay]
     training_load: TrainingLoad | None = None
+    recovery: TrainingRecoveryIndicator | None = None
 
 
 class WorkoutStatistic(BaseModel):

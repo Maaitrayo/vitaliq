@@ -12,6 +12,7 @@ from backend.app.analytics.heart import (
 from backend.app.analytics.sleep import EpisodeKind, SleepEpisode, reconcile_sleep, sleep_trend
 from backend.app.ingestion.normalization import NUMBER, SCALES, UNITS
 from backend.app.models import Observation, ObservationRevision, Workout, WorkoutChild
+from backend.app.readiness import heart_indicators, sleep_indicator
 from backend.app.schemas.metrics import (
     DailyCoverage, HeartReport, HeartSeries, HeartZone, HeartZoneGroup, Metric, MetricCoverage,
     SleepDay, SleepEpisodeSummary, SleepReport, SleepTimelineSegment, WorkoutHeartCoverage,
@@ -200,11 +201,14 @@ def heart_report(session, window, bounds):
             zone_groups=groups,
         ))
 
-    return HeartReport(window=window, metrics=[
-        HeartSeries(metric=METRICS[metric], days=daily_heart_series(
-            metric, observations[metric], window.start_date, window.end_date, zone,
-        )) for metric in HEART_UNITS
-    ], workouts=workout_reports)
+    series = {
+        metric: daily_heart_series(metric, observations[metric], window.start_date, window.end_date, zone)
+        for metric in HEART_UNITS
+    }
+    return HeartReport(
+        window=window, metrics=[HeartSeries(metric=METRICS[metric], days=days) for metric, days in series.items()],
+        workouts=workout_reports, recovery=heart_indicators(series, window.end_date - timedelta(days=1)),
+    )
 
 
 def _sleep_summary(episode: SleepEpisode) -> SleepEpisodeSummary:
@@ -257,4 +261,5 @@ def sleep_report(session, window, detail_date, target_minutes) -> SleepReport:
     ]
     return SleepReport(
         window=window, days=days, detail_date=detail_date, timeline=timeline, target_minutes=target_minutes,
+        recovery=sleep_indicator(primary, window.end_date - timedelta(days=1)),
     )

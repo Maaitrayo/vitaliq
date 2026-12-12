@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-11 · 14 sequential epics · 28 tasks · 13 subtasks · implementation 24/35 (68.6%).**
+**Approved baseline · updated 2026-12-12 · 14 sequential epics · 28 tasks · 13 subtasks · implementation 25/35 (71.4%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -529,7 +529,7 @@ Offer explainable HRV, resting HR, sleep and recent-load deviations from prior p
 | Acceptance | Each signal identifies contributing observations, direction, baseline and confidence. Insufficient evidence yields an explicit reason. No clinical prediction. |
 | Tests | Check conflicting signals, missing domains, zero spread, insufficient baseline and monotonic changes in reference cases. |
 | Documentation | Record decision, formula or rationale for withholding a score and interpretation boundaries. |
-| Status | `NOT_STARTED` |
+| Status | `COMPLETED`. The developer signed off on 2026-12-12. The [data dictionary](DATA_DICTIONARY.md#recovery-indicators--vtl-e10-t002) records the component comparisons. |
 
 ### VTL-E11 · Long-term trends and associations
 

@@ -252,6 +252,21 @@ Each method reports observed totals, contributing sessions, distinct workout day
 
 The prior weekly average is the observed reference total divided by four when every reference week has usable evidence for that method or zone definition. With a gap, the observed totals are still shown and the average is withheld. Even when all four weeks contribute, missed sessions and changes in effort or zone coverage can change the comparison. The report describes observed training and contains no outcome evidence for assessing overtraining.
 
+## Recovery indicators · VTL-E10-T002
+
+Overview shows component comparisons for the selected date in `Asia/Kolkata`. `/api/v1/heart` and `/api/v1/sleep` return `recovery` for the last date in their requested windows. `/api/v1/activity?date=YYYY-MM-DD&include_recovery=true` adds the recent training comparison. Each response carries inclusive window starts and exclusive ends. The start of the current window is also the end of its reference window.
+
+| Component | Current evidence and reference |
+|---|---|
+| HRV (SDNN) | Daily median in ms for the same source and local clock hour. Compare each group with its prior 28-day median using at least seven observed days. |
+| Resting heart rate | Daily median of the published Apple summaries in bpm for the same source, with the same 28-day and seven-observed-day rule. |
+| Primary sleep duration | Asleep minutes from the primary episode on the selected wake date, compared with the median of at least seven usable primary episodes from the preceding 28 wake dates. Omit episodes with unobserved intervals or unresolved sleep/wake states. Stage disagreements with confirmed sleep still count toward duration. |
+| Recent training | Seven completed local days through the day before the selection, compared with the prior four-week average. Prefer published recorded effort, then estimated effort, then workout minutes labeled as volume. Require a single compatible method with usable evidence for every stored workout in both windows and at least one qualifying workout in each prior week. The Activity link opens the last completed day so its period windows match. |
+
+Directions are below, above, or equal to the reference, using the reported values before display rounding. For heart and sleep, a zero median absolute deviation leaves the direction unavailable and retains the observed value and baseline. Evidence labels describe rule coverage. **Sufficient** means the reference qualifies, **limited** means a coverage or spread requirement failed, and **unavailable** means no current observations. Use the observation and reference counts to interpret each comparison. The labels describe data coverage and descriptive departures from personal history.
+
+The Overview response contains component evidence only. The synthetic candidate and the rationale for withholding a combined score are recorded in [VTL-ADR-013](DECISIONS.md#synthetic-composite-evaluation-for-vtl-adr-013).
+
 ## PostgreSQL storage contract · VTL-E02-T001
 
 Alembic revision `2a412d4bfa46` establishes the following contract on PostgreSQL 15 or later. Each table has a generated integer primary key. Fields are required unless described as optional.

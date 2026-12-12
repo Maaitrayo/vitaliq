@@ -77,6 +77,7 @@ export type HeartReport = {
   startDate: string;
   metrics: { definition: typeof heartMetrics[number]; days: HeartDay[] }[];
   workouts: HeartWorkout[];
+  recovery: RecoveryIndicator[];
 };
 
 export const sleepStateLabels = {
@@ -118,7 +119,9 @@ export type SleepDay = {
   trend: SleepTrend;
 };
 export type SleepSegment = { start_at: string; end_at: string; state: SleepState; has_conflict: boolean };
-export type SleepReport = { days: SleepDay[]; timeline: SleepSegment[]; target_minutes: number | null };
+export type SleepReport = {
+  days: SleepDay[]; timeline: SleepSegment[]; target_minutes: number | null; recovery: RecoveryIndicator | null;
+};
 
 export const activityMetrics = {
   HKQuantityTypeIdentifierStepCount: "Steps",
@@ -132,6 +135,32 @@ export const activityMetrics = {
 export const workoutDevices = { watch: "Apple Watch", iphone: "iPhone", other: "Other or unidentified" } as const;
 type WorkoutDevice = keyof typeof workoutDevices;
 export type WorkoutSource = "all" | WorkoutDevice;
+export const recoveryMethods = {
+  sdnn: { label: "HRV (SDNN)", unit: "ms" },
+  resting_hr: { label: "Resting heart rate", unit: "bpm" },
+  sleep_duration: { label: "Primary sleep duration", unit: "min" },
+  recorded_effort: { label: "Recorded effort load", unit: "score × min" },
+  estimated_effort: { label: "Estimated effort load", unit: "score × min" },
+  volume: { label: "Workout volume", unit: "min" },
+} as const;
+export const recoveryReasons = {
+  no_observations: "No observations in the selected window",
+  insufficient_history: "Insufficient reference history",
+  zero_baseline_spread: "No variation in the observed reference",
+  incomplete_sleep_coverage: "The primary sleep episode has gaps or unresolved sleep/wake intervals",
+  incomplete_workout_coverage: "Some workouts lack usable recorded duration",
+} as const;
+export type RecoveryIndicator = {
+  method: keyof typeof recoveryMethods;
+  current_start: string; current_end: string; reference_start: string;
+  value: string | null; baseline: string | null;
+  direction: "below" | "above" | "equal" | null;
+  reason: keyof typeof recoveryReasons | null;
+  evidence: "sufficient" | "limited" | "unavailable";
+  current_count: number; reference_count: number;
+  source_id?: number | null; local_hour?: number | null; workout_source?: WorkoutSource;
+  recent_workouts?: number; prior_workouts?: number; prior_contributing_workouts?: number;
+};
 type ActivityValue = { value: string | null; unit: string };
 type RingCheck = { values: string[]; difference: string | null; status: string };
 type DailyActivity = ActivityValue & { flags: string[]; ring_check: RingCheck | null };
@@ -156,6 +185,7 @@ export type ActivityReport = {
   week: ActivityPeriod | null; month: ActivityPeriod | null;
   goals: ActivityGoal[]; trend: ActivityTrendDay[];
   training_load: TrainingLoad | null;
+  recovery: RecoveryIndicator | null;
 };
 export type WorkoutStatistic = {
   activity_position: number | null; type: string; unit: string; values: Record<string, string>;
@@ -383,8 +413,27 @@ function isTrainingLoad(value: unknown, day: LocalDay, source: WorkoutSource): v
     isLoadSeries(value.estimated_effort, 1) && Array.isArray(value.zones) && value.zones.every(isZoneExposure);
 }
 
-export function getActivityReport(day: LocalDay, periods = false, source: WorkoutSource = "all") {
+function isRecoveryIndicator(value: unknown): value is RecoveryIndicator {
+  return isObject(value) && typeof value.method === "string" && Object.hasOwn(recoveryMethods, value.method) &&
+    isCalendarDate(value.current_start) && isCalendarDate(value.current_end) && isCalendarDate(value.reference_start) &&
+    isNullableDecimal(value.value) && isNullableDecimal(value.baseline) &&
+    (value.evidence === "sufficient" || value.evidence === "limited" || value.evidence === "unavailable") &&
+    isCount(value.current_count) && isCount(value.reference_count) &&
+    (value.source_id == null || isId(value.source_id)) &&
+    (value.local_hour == null || isCount(value.local_hour) && value.local_hour <= 23) &&
+    (value.workout_source === undefined || (
+      (value.workout_source === "all" || isWorkoutDevice(value.workout_source)) &&
+      [value.recent_workouts, value.prior_workouts, value.prior_contributing_workouts].every(isCount)
+    )) &&
+    (value.reason === null
+      ? value.value !== null && value.baseline !== null &&
+        (value.direction === "below" || value.direction === "above" || value.direction === "equal")
+      : typeof value.reason === "string" && Object.hasOwn(recoveryReasons, value.reason) && value.direction === null);
+}
+
+export function getActivityReport(day: LocalDay, periods = false, source: WorkoutSource = "all", includeRecovery = false) {
   const params = new URLSearchParams({ date: day.date, scope: periods ? "periods" : "day", source });
+  if (includeRecovery) params.set("include_recovery", "true");
   return readBackend(`/api/v1/activity?${params}`, (value): ActivityReport | undefined => {
     if (isObject(value) && value.date === day.date && value.timezone === day.timeZone &&
         isCount(value.workout_count) && activityValues(value.measures, isDailyActivity) &&
@@ -398,6 +447,8 @@ export function getActivityReport(day: LocalDay, periods = false, source: Workou
         month: isActivityPeriod(value.month) ? value.month : null,
         goals: value.goals, trend: value.trend,
         training_load: isTrainingLoad(value.training_load, day, source) ? value.training_load : null,
+        recovery: isRecoveryIndicator(value.recovery) && value.recovery.current_end === day.date &&
+          value.recovery.workout_source === source ? value.recovery : null,
       };
     }
   }, periods ? 8000 : 5000);
@@ -506,7 +557,10 @@ export function getHeartReport(day: LocalDay) {
           !Array.isArray(entry.days) || !entry.days.every(isHeartDay)) return undefined;
       metrics.push({ definition, days: entry.days });
     }
-    return { startDate, metrics, workouts: value.workouts };
+    const recovery = Array.isArray(value.recovery) ? value.recovery.filter((entry): entry is RecoveryIndicator =>
+      isRecoveryIndicator(entry) && entry.current_start === day.date &&
+      (entry.method === "sdnn" || entry.method === "resting_hr")) : [];
+    return { startDate, metrics, workouts: value.workouts, recovery };
   });
 }
 
@@ -574,6 +628,8 @@ export function getSleepReport(day: LocalDay, detailed = false) {
         !Array.isArray(value.timeline) || !value.timeline.every(isSleepSegment) ||
         (!detailDate && value.timeline.length !== 0) ||
         !(value.target_minutes === null || isId(value.target_minutes) && value.target_minutes <= 1440)) return undefined;
-    return { days: value.days, timeline: value.timeline, target_minutes: value.target_minutes };
+    const recovery = isRecoveryIndicator(value.recovery) && value.recovery.method === "sleep_duration" &&
+      value.recovery.current_start === day.date ? value.recovery : null;
+    return { days: value.days, timeline: value.timeline, target_minutes: value.target_minutes, recovery };
   });
 }

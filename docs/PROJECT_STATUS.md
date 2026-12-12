@@ -1,15 +1,15 @@
 # VITALIQ project status
 
-**2026-12-11 · Recovery, readiness and training load · 68.6% approved**
+**2026-12-12 · Recovery, readiness and training load · 71.4% approved**
 
 | Item | Current state |
 |---|---|
 | Active epic | VTL-E10 is IN_PROGRESS on `epic/vtl-e10-recovery-load`. |
-| Task status | VTL-E10-T001 is COMPLETED. VTL-E10-T002 is NOT_STARTED. |
+| Task status | VTL-E10-T001 is COMPLETED. VTL-E10-T002 is COMPLETED. |
 | Completed epics | 9 of 14 |
 | Remaining epics | VTL-E10 through VTL-E14. VTL-E11 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
 | Last completed milestone | VTL-E09 merged into `main` in PR #9 at `005052b`. |
-| Next action | Plan VTL-E10-T002 when the developer starts the task. |
+| Next action | Epic 10 review and merge. |
 
 ## Epic 2 implementation report
 
@@ -96,10 +96,14 @@
 - **Backend verification** — All 18 focused tests passed. The full suite passed 112 tests with two existing skips for Windows symlink permissions and the opt-in export benchmark. The first local month-end period request timed out during concurrent verification. A follow-up measured 0.12 seconds for training load in isolation. Three read-only period API retests returned HTTP 200 in 0.90–3.73 seconds and sent `no-store`.
 - **Dashboard verification** — The production build and all 40 Playwright checks passed across desktop Chromium and iPhone and iPad WebKit. The Windows test servers needed to be stopped after the browser checks finished. A read-only iPhone WebKit check against the local publication showed workout volume and recorded zone exposure with private cache headers and no horizontal overflow.
 - **Developer sign-off** — The developer approved VTL-E10-T001 on 2026-12-11.
+- **VTL-E10-T002** — The developer approved implementation and test execution. Overview reports the four component comparisons and their coverage. The [synthetic evaluation](DECISIONS.md#synthetic-composite-evaluation-for-vtl-adr-013) records how missing evidence and weight changes affected the candidate composite.
+- **Backend verification** — All 22 focused checks passed. The final full backend suite passed 119 tests with two existing skips. An initial Heart request against the local publication returned 503 during concurrent verification. On retry, Heart, Sleep and Activity returned HTTP 200 with private cache headers in 0.73–2.11 seconds.
+- **Dashboard verification** — The production build and all 43 Playwright tests passed across desktop Chromium and iPhone and iPad WebKit. The Windows test servers needed to be stopped after the browser checks finished. A read-only iPhone WebKit check against the local publication rendered all four domains without horizontal overflow and verified the prior-day Activity link target.
+- **Developer sign-off** — The developer approved VTL-E10-T002 on 2026-12-12.
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 22 undivided tasks plus 13 subtasks under 6 parent tasks, giving **35 units**. Completed units / total units × 100 = **24 / 35 × 100 = 68.6%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 22 undivided tasks plus 13 subtasks under 6 parent tasks, giving **35 units**. Completed units / total units × 100 = **25 / 35 × 100 = 71.4%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

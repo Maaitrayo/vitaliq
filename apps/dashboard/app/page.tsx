@@ -8,6 +8,7 @@ import { formatCalendarDate, formatImportTime, localDay, selectLocalDay } from "
 import { HeartSnapshot } from "./heart/heart-metrics";
 import { SleepSnapshot } from "./sleep/sleep-metrics";
 import { ActivitySnapshot } from "./activity/activity-metrics";
+import { RecoveryIndicators } from "./recovery-indicators";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -19,7 +20,8 @@ export default async function OverviewPage({ searchParams }: {
   const selection = selectLocalDay(date, today);
   const day = selection ?? today;
   const [history, coverage, heart, sleep, activity] = await Promise.all([
-    getImportHistory(), getDailyCoverage(day), getHeartReport(day), getSleepReport(day), getActivityReport(day),
+    getImportHistory(), getDailyCoverage(day), getHeartReport(day), getSleepReport(day),
+    getActivityReport(day, false, "all", true),
   ]);
   const latest = history.kind === "ok" ? history.data.latest_attempt : null;
   const publication = history.kind === "ok" ? history.data.latest_successful_import : null;
@@ -116,6 +118,19 @@ export default async function OverviewPage({ searchParams }: {
                 ))}
               </dl>
             )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Recovery indicators</CardTitle>
+            <CardDescription>{formatCalendarDate(day.date)} · Compared with your prior recorded data.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RecoveryIndicators
+              heart={heart.kind === "ok" ? heart.data.recovery : []}
+              sleep={sleep.kind === "ok" ? sleep.data.recovery : null}
+              load={activity.kind === "ok" ? activity.data.recovery : null}
+            />
           </CardContent>
         </Card>
         <Card className="heart-overview">

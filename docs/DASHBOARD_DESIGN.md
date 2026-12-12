@@ -4,7 +4,7 @@
 
 | Route | Purpose |
 |---|---|
-| `/` | Morning overview with daily sample availability, cardiovascular values by source, sleep and activity summaries, the latest import attempt and the last successful report. Use `?date=YYYY-MM-DD` to reopen a selected day. |
+| `/` | Morning overview with daily coverage, recovery indicators, cardiovascular values by source, sleep and activity summaries, the latest import attempt and the last successful report. Use `?date=YYYY-MM-DD` to reopen a selected day. |
 | `/heart` | Daily cardiovascular values, a 28-day trend ending on the selected date and workout heart rate coverage. Use the metric and source controls to inspect a series. |
 | `/sleep` | Selected-night timing, recorded stage and evidence breakdowns, naps, and 28 days of sleep history with seven-day timing variation. |
 | `/activity` | Selected-day goal rings and ring comparisons, daily trend charts, period totals, and coverage-aware training load and workout history with a recording-device filter. |
@@ -20,6 +20,8 @@ The Next.js server calls FastAPI at `127.0.0.1:8000` using `/ready`, `/imports`,
 3. Overview starts with today’s coverage. To see earlier published data, choose a **Coverage date** and select **View date**. **Refresh overview** reloads the selected date and the latest import status. Open **Data Management** to browse older runs and review staged counts, promotion results and validation issues.
 
 **Stale** means the last successful publication finished before today in `Asia/Kolkata`. The coverage card lists published sample counts for heart rate, sleep and steps on the selected reporting date. It groups observations by their start date in that zone and counts samples across sources. **No observations** means the metric has no samples for that date. **Coverage is unavailable** means the API could not supply the coverage result. Latest attempt and publication freshness reflect current import status.
+
+Use **Coverage date** to update the **Recovery indicators** card. It shows HRV, resting heart rate, primary sleep duration and recent training with their prior reference, comparison direction and evidence coverage. **View workout evidence** opens Activity on the last completed day used by the comparison. [Recovery component methods](DATA_DICTIONARY.md#recovery-indicators--vtl-e10-t002)
 
 Open **View heart trends** to carry the selected date from Overview to Heart. Both cardiovascular views use `Asia/Kolkata` and the same reporting window. They show the daily value, source, sample count and prior reference period for sampled heart rate, resting heart rate, walking heart rate, SDNN and VO₂ max. The trend chart leaves gaps where daily observations are missing. Its daily values and reference periods are also available as text. For SDNN, each selectable series represents one source and local hour. See the [metric definitions](DATA_DICTIONARY.md#daily-heart-series-and-baselines--vtl-e07-t001) for input provenance, aggregation and baseline limits.
 

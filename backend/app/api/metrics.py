@@ -124,12 +124,12 @@ def sleep(
 @router.get("/activity", description="Daily activity and optional period totals in Asia/Kolkata.")
 def activity_view(
     request: Request, day: Annotated[date, Query(alias="date")], scope: Literal["day", "periods"] = "day",
-    source: WorkoutSource = "all",
+    source: WorkoutSource = "all", include_recovery: bool = False,
 ) -> ActivityReport:
     try:
         with request.app.state.sessions.begin() as session:
             session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-            return activity.activity_report(session, day, scope, source)
+            return activity.activity_report(session, day, scope, source, include_recovery)
     except OverflowError:
         raise bad_request("Date is outside the supported range") from None
 

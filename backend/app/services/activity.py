@@ -13,6 +13,7 @@ from backend.app.analytics.activity import (
 from backend.app.analytics.heart import HEART_RATE
 from backend.app.analytics.load import LoadWorkout, load_dates, training_load
 from backend.app.models import ActivitySummary, Observation, ObservationRevision, Source, Workout, WorkoutChild
+from backend.app.readiness import load_indicator
 from backend.app.schemas.activity import (
     ActivityGoal, ActivityPeriod, ActivityPeriodMeasure, ActivityReport, ActivityTrendDay, DailyActivityMeasure,
     RingComparison,
@@ -96,7 +97,7 @@ def _activity_goals(summaries):
     return goals
 
 
-def activity_report(session, day, scope, source):
+def activity_report(session, day, scope, source, include_recovery=False):
     end = day + timedelta(days=1)
     monday = day - timedelta(days=day.weekday())
     month_start = day.replace(day=1)
@@ -135,6 +136,7 @@ def activity_report(session, day, scope, source):
             for trend_day, values in daily.items() if trend_day >= month_start
         ] if scope == "periods" else [],
         training_load=_training_load(session, end, source) if scope == "periods" else None,
+        recovery=load_indicator(_training_load(session, day, source)) if include_recovery else None,
     )
 
 
