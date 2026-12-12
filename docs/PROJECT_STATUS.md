@@ -1,15 +1,17 @@
 # VITALIQ project status
 
-**2026-12-12 · Recovery, readiness and training load · 71.4% approved**
+**2026-12-12 · Recovery, readiness and training load · 56.8% of expanded roadmap approved**
 
 | Item | Current state |
 |---|---|
 | Active epic | VTL-E10 is IN_PROGRESS on `epic/vtl-e10-recovery-load`. |
 | Task status | VTL-E10-T001 is COMPLETED. VTL-E10-T002 is COMPLETED. |
-| Completed epics | 9 of 14 |
-| Remaining epics | VTL-E10 through VTL-E14. VTL-E11 through VTL-E14 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
+| Completed epics | 9 of 16 |
+| Remaining epics | E10 → E11 → E12 → E13 → E14 → E15 → E16. All epics after E10 are LOCKED. [Ordered index](PROJECT_PLAN.md#epic-index) |
 | Last completed milestone | VTL-E09 merged into `main` in PR #9 at `005052b`. |
 | Next action | Epic 10 review and merge. |
+
+The expanded roadmap adds overnight vitals and score feasibility in E12, a unified dashboard and interactive training-load graph in E13, and evidence-linked optional chart requests in E14. The approved implementation count is still 25 work items. The total grew from 35 to 44.
 
 ## Epic 2 implementation report
 
@@ -103,7 +105,7 @@
 
 ## Calculation
 
-Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 22 undivided tasks plus 13 subtasks under 6 parent tasks, giving **35 units**. Completed units / total units × 100 = **25 / 35 × 100 = 71.4%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
+Use verified **leaf work items**. Count each undivided task once and each subtask of a divided task once. There are 22 undivided tasks plus 22 subtasks under 10 parent tasks, giving **44 units**. Completed units / total units × 100 = **25 / 44 × 100 = 56.8%** (rounded). A parent and its children never both earn credit. A deferred or blocked unit earns no credit. Change the denominator only for documented, approved scope changes. Epic approval/merge state is tracked separately.
 
 ## Session handoff
 

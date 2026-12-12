@@ -37,6 +37,21 @@ The **Activity rings** show the imported Move, Exercise and Stand totals next to
 
 The **Training load** card compares seven days ending on the selected date with the weekly average from the preceding 28 days. It lists workout volume, recorded and estimated effort load, and any usable recorded zone exposure separately. Each result shows its contributing workouts, workout days, device families and reference weeks. The **Workout device** filter applies to the card, and **Insufficient history** appears when the selected method lacks evidence in a reference week. [Training load methods](DATA_DICTIONARY.md#training-load--vtl-e10-t001)
 
+## Planned unified dashboard
+
+E13 brings the morning view and training charts together. Use a shared date and publication freshness indicator. Lead each section with the takeaway in plain language, its main value or chart and the date range. Place samples, source IDs, baselines and coverage detail one tap away. Use a consistent hierarchy and distinct VITALIQ visual design inspired by the clarity of Apple Health and Fitness.
+
+| Section | At a glance | On tap |
+|---|---|---|
+| Recovery | A single Recovery Readiness result if E12 approves it, or a concise summary of the supported component comparisons and the unavailable reason | Qualified overnight vitals, contributing signals, reference periods and the score method if published |
+| Sleep | Primary sleep duration for the selected wake date, with timing and coverage | Sleep stages, timeline and recent comparisons |
+| Training | Recent load, prior reference and a compact trend preview | Interactive history with range, device and method controls, point details, a data table and contributing workouts |
+| Activity | Move, Exercise and Stand progress with daily movement | Activity totals, trends and workout history |
+
+The fuller Training chart plots the trailing seven-day observation beside its comparable weekly average from the prior 28 days. The date label identifies the last included workout day. When reached from Recovery, the chart opens on the last completed day used in that comparison. Volume, recorded effort and estimated effort each keep their own units. Show evidence gaps and partial weeks in the chart and its text equivalent. Support touch, keyboard and pointer inspection.
+
+E14 adds a local evidence-backed summary first. An optional model can suggest a chart or explain a finding using approved aggregate evidence. The same local renderer supplies chart data and interaction. Each insight can carry the date and metric into the relevant view. The Overview, charts and component explanations work with AI disabled. [Dashboard and AI work packages](PROJECT_PLAN.md#vtl-e13--unified-dashboard-and-interactive-training-charts)
+
 ## Design tokens
 
 | Role | Value |

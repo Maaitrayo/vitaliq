@@ -1,6 +1,6 @@
 # VITALIQ implementation roadmap
 
-**Approved baseline · updated 2026-12-12 · 14 sequential epics · 28 tasks · 13 subtasks · implementation 25/35 (71.4%).**
+**Roadmap · updated 2026-12-12 · 16 sequential epics · 32 tasks · 22 subtasks · implementation 25/44 (56.8%).**
 
 VITALIQ is a personal, local-first web application for understanding changes in sleep, recovery, cardiovascular fitness and activity from an iPhone and Apple Watch. The first useful interaction is a morning check. The owner exports Health data on the iPhone, finishes placing the extracted `apple_health_export` folder in `data/inbox/apple-health/` on the Windows laptop, starts VITALIQ and opens the dashboard. The dashboard shows which export succeeded, what period it covers, and how recent observations compare with personal history. The owner can inspect the evidence behind a summary.
 
@@ -15,14 +15,14 @@ An expanded export already exists. Its primary XML is 601,666,490 bytes with 1,2
 | Product requirement | Planned result | Epic |
 |---|---|---|
 | Data management | Morning intake, validation, history, repeat imports, missing categories, previous successful snapshot | E03–E06 |
-| Daily overview | Freshness, supported heart/sleep/activity indicators, readiness components, training load and local daily summary | E06–E12 |
+| Daily overview | A unified morning dashboard for recovery, sleep, training and activity, with plain-language comparisons, freshness and drill-down | E06, E10, E12–E13, E14 |
 | Cardiovascular | HR, resting/walking HR, SDNN, zone and VO₂ estimates with units, coverage and prior baselines | E07 |
 | Sleep | Nightly duration, stages, timing, awakenings where observed, consistency, conditional debt and efficiency | E08 |
 | Activity | Steps, distance, energy, exercise, standing, workouts and weekly/monthly summaries | E09 |
-| Readiness and training | Explainable recovery signals and coverage-aware volume, effort and load comparisons | E10 |
+| Readiness and training | Explainable recovery components, qualified overnight vitals, one readiness score if validated and approved, and interactive load comparisons | E10, E12–E13 |
 | History | Weekly/monthly/yearly trends, personal departures and explicitly exploratory lagged associations | E11 |
-| AI intelligence | Deterministic local summary, optional provider-independent synthesis with evidence references | E12 |
-| Local operation | Trustworthy laptop startup, restore and private Wi-Fi access on iPhone and iPad | E13–E14 |
+| AI intelligence | Deterministic local summary and optional provider-independent synthesis with evidence references and links to interactive charts | E14 |
+| Local operation | Trustworthy laptop startup, restore and private Wi-Fi access on iPhone and iPad | E15–E16 |
 
 **Confirmed by the owner.** One Windows laptop runs a Next.js/TypeScript App Router dashboard with Tailwind, shadcn/ui, Recharts and Lucide React. A Python/FastAPI backend uses Pydantic, SQLAlchemy, Pandas, NumPy and lxml. Conda manages the named `vitaliq` environment. PostgreSQL stores app data. Alembic manages reviewed migrations. Local storage and deterministic analytics cover the core product. Mobile Safari uses the responsive web interface. Installation belongs to the owner.
 
@@ -59,13 +59,15 @@ Create paths in the epic that needs them. The existing export stays in place. Ex
 | AI feasibility | Local templates require no model and are sufficient for a daily summary. Evaluate Gemini and OpenAI on the same synthetic evidence. Validate output against computed facts and measure cost. Model terms may preclude the personal use case even with consent. See [decision log](DECISIONS.md) |
 | Test strategy | Pytest for calculations, XML intake, failure paths and PostgreSQL integration. TypeScript/build checks plus Playwright for UI workflows. Synthetic cohorts cover DST, overlaps, sparse wear, missingness and revisions. Local private acceptance checks retain aggregate outcomes only |
 
-**Owner inputs by gate.** Before E01, approve the roadmap and the owner-run setup workflow. During E01, verify PostgreSQL admin access locally, app/test credentials and disk headroom. For E03, supply the extracted Apple Health folder in the ignored inbox. Before analytics sign-off, choose reporting time zone/travel policy, sleep target if desired and a policy for conflicting sources. E12 needs a provider-eligibility and data-sharing decision only if external AI is desired. E14 needs access to the home Wi-Fi, iPhone and iPad.
+**Owner inputs by gate.** Before E01, approve the roadmap and the owner-run setup workflow. During E01, verify PostgreSQL admin access locally, app/test credentials and disk headroom. For E03, supply the extracted Apple Health folder in the ignored inbox. Before analytics sign-off, choose reporting time zone/travel policy, sleep target if desired and a policy for conflicting sources. E14 needs a provider-eligibility and data-sharing decision only if external AI is desired. E16 needs access to the home Wi-Fi, iPhone and iPad.
 
-**Deferred scope.** Native iOS, background HealthKit sync, cloud hosting, multi-user sharing, raw ECG interpretation, route maps, diagnostic or overtraining-risk prediction and reconstruction of Apple algorithms. Local model inference and composite scores require a separate feasibility decision. The morning file-drop workflow remains the release target.
+**Deferred scope.** Native iOS, background HealthKit sync, cloud hosting, multi-user sharing, raw ECG interpretation, route maps, diagnostic or overtraining-risk prediction, and reconstruction of vendor algorithms. Continuous all-day strain, live training targets, and a habit journal are separate product decisions. The current source is the Apple Health export. A direct WHOOP connection would require a separate data-source decision. E12 owns score feasibility and the publication decision. Local model inference requires its own feasibility decision. The morning file-drop workflow remains the release target.
 
 ## Epic index
 
 Each branch starts at updated `main` after the preceding approved PR has merged. Open one PR from the named branch back to `main`. The owner explicitly accepts the epic and authorizes the next one before its branch opens.
+
+Follow the table from top to bottom. E11 establishes date-aligned history and personal comparisons. E12 qualifies the vitals and settles the score contract. E13 builds the dashboard and interactive training charts from that evidence. E14 adds summaries and optional AI chart links. E15 verifies the integrated local workflow and E16 packages it for private use. Epic IDs and branch names through E11 are retained.
 
 | ID | Epic | Branch | Status |
 |---|---|---|---|
@@ -80,9 +82,11 @@ Each branch starts at updated `main` after the preceding approved PR has merged.
 | VTL-E09 | Activity and workouts | `epic/vtl-e09-activity-workouts` | COMPLETED |
 | VTL-E10 | Recovery, readiness and training load | `epic/vtl-e10-recovery-load` | IN_PROGRESS |
 | VTL-E11 | Long-term trends and associations | `epic/vtl-e11-trends` | LOCKED |
-| VTL-E12 | Optional AI health intelligence | `epic/vtl-e12-optional-ai` | LOCKED |
-| VTL-E13 | Privacy, reliability and system verification | `epic/vtl-e13-reliability` | LOCKED |
-| VTL-E14 | Windows release and private Wi-Fi access | `epic/vtl-e14-local-release` | LOCKED |
+| VTL-E12 | Overnight vitals and recovery readiness | `epic/vtl-e12-vitals-readiness` | LOCKED |
+| VTL-E13 | Unified dashboard and interactive training charts | `epic/vtl-e13-unified-dashboard` | LOCKED |
+| VTL-E14 | Optional AI health intelligence | `epic/vtl-e14-optional-ai` | LOCKED |
+| VTL-E15 | Privacy, reliability and system verification | `epic/vtl-e15-reliability` | LOCKED |
+| VTL-E16 | Windows release and private Wi-Fi access | `epic/vtl-e16-local-release` | LOCKED |
 
 ## Work packages
 
@@ -572,64 +576,159 @@ Compare sleep with next-day activity/recovery and other prespecified pairs.
 | Documentation | Document pairing, sample policy and limits on causal interpretation. |
 | Status | `NOT_STARTED` |
 
-### VTL-E12 · Optional AI health intelligence
+### VTL-E12 · Overnight vitals and recovery readiness
+
+| Epic metadata | Review contract |
+|---|---|
+| Objective | Provide one explainable daily Recovery Readiness score when the available Apple Health evidence supports it. |
+| Description and technical scope | Qualify overnight vitals by source and wake date. Evaluate a single composite against the E10 component view. Publish the approved score or show why a score is unavailable alongside the individual indicators. |
+| Business value | The owner can see what changed overnight, how it compares with personal history and what supports the headline result. |
+| Dependency | VTL-E11 completed, explicitly approved and merged into main |
+| Entry criteria | E07–E11 analytics and coverage rules are available. The owner approves a local evidence audit and the score evaluation criteria. |
+| Exit criteria | Qualified vitals have reproducible personal baselines. The owner reviews whether the score can publish. Both outcomes leave a usable component view. |
+| Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
+| Complexity / status | Large / `LOCKED` |
+
+#### VTL-E12-T001 · Qualify and expose overnight vitals
+
+Check usable coverage before adding overnight measurements to the daily dashboard.
+
+| Task contract | Details |
+|---|---|
+| Implementation | Audit overnight heart rate, HRV, respiratory rate, wrist temperature and blood oxygen. Align eligible samples to the primary sleep window and wake date. Keep measurement methods, units and sources separate. Publish a supported comparison or a reason for its absence. |
+| Dependencies | Current epic entry criteria and owner authorization |
+| Expected files or modules | backend/app/analytics, backend/app/api, backend/app/schemas, tests/analytics, docs/DATA_DICTIONARY.md |
+| Acceptance | Each published value identifies source, wake date, unit, observation count and prior comparison when supported. Baselines use only earlier evidence. |
+| Tests | Cover duplicate and overlapping sources, unsupported units, missing nights, overnight boundaries, sparse sampling and device changes. Audit local coverage and retain aggregate findings only. |
+| Documentation | Record eligible metrics, source and sample rules, baseline windows, coverage limits and excluded signals. |
+| Status | `NOT_STARTED` |
+
+- `VTL-E12-T001-S01` · `NOT_STARTED` · Audit overnight source, unit and coverage availability against agreed criteria.
+- `VTL-E12-T001-S02` · `NOT_STARTED` · Expose supported vitals with personal baselines and explicit coverage reasons.
+
+#### VTL-E12-T002 · Evaluate and gate one Recovery Readiness score
+
+Use one daily headline score for recovery and readiness, with inspectable contributing signals.
+
+| Task contract | Details |
+|---|---|
+| Implementation | Evaluate a transparent candidate against E10 components under predefined coverage and sensitivity criteria. Propose a scale, eligible inputs, weights, baseline windows, missingness rules and handling of conflicting signals. An approved score returns a deterministic versioned value, evidence label and component explanations. A decision to withhold it returns the individual indicators and a reason. |
+| Dependencies | VTL-E12-T001 verified and current epic open |
+| Expected files or modules | backend/app/readiness.py, backend/app/schemas/readiness.py, backend/app/api, tests/analytics, docs/DECISIONS.md |
+| Acceptance | The owner approves the formula and publication criteria before a number appears. Each result can be reproduced from dated evidence. Sparse history, incompatible sources and missing inputs have explicit reasons. The score describes personal trends and does not prescribe workouts or predict clinical outcomes. |
+| Tests | Hand-check reference cases and exercise monotonic inputs, conflicting signals, zero spread, sparse or systematically missing domains, weight changes and source changes. Measure score availability and sensitivity on local historical data and record aggregate results. |
+| Documentation | Record evaluation criteria, results, formula version or rationale for withholding, data needs and supported interpretations. |
+| Status | `NOT_STARTED` |
+
+- `VTL-E12-T002-S01` · `NOT_STARTED` · Evaluate candidate formulas, weight sensitivity and how often the available history supports a comparison.
+- `VTL-E12-T002-S02` · `NOT_STARTED` · Record the owner’s publication decision and deliver the approved score contract or the component view with an explicit unavailable reason.
+
+### VTL-E13 · Unified dashboard and interactive training charts
+
+| Epic metadata | Review contract |
+|---|---|
+| Objective | Let the owner understand the day at a glance and inspect the numbers with a tap. |
+| Description and technical scope | Refine Overview into a mobile-first experience for Recovery, Sleep, Training and Activity. Add an interactive load graph using E10 methods and E11 date-aligned history. Reuse the local chart and data stack. |
+| Business value | The owner can see what changed, how much evidence is available, and where to inspect a trend. |
+| Dependency | VTL-E12 completed, explicitly approved and merged into main |
+| Entry criteria | The E12 score decision and evidence fields are stable. The owner reviews the mobile layout and chart interactions. |
+| Exit criteria | The dashboard and chart views work on laptop, iPhone and iPad profiles with local data. Values, dates, baselines and coverage agree with drill-down views. |
+| Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
+| Complexity / status | Large / `LOCKED` |
+
+#### VTL-E13-T001 · Design and build the daily overview
+
+Put the takeaway, primary number and time period first. Make sources and supporting values easy to open.
+
+| Task contract | Details |
+|---|---|
+| Implementation | Use a distinct VITALIQ visual design with legible typography, consistent hierarchy and accessible states. Share one selected date and show data freshness. Feature readiness or its component view, the primary sleep for the selected wake date, recent training and Activity rings. Link to overnight vitals, baselines, sources and workout details. |
+| Dependencies | Current epic entry criteria and owner authorization |
+| Expected files or modules | apps/dashboard/app, apps/dashboard/components, apps/dashboard/lib, apps/dashboard/tests/ui, docs/DASHBOARD_DESIGN.md |
+| Acceptance | On a supported phone viewport, the user can find the selected date and main takeaway and reach evidence in one tap from the relevant card. Dates and metrics agree across destinations. Text distinguishes limited, missing and stale data. |
+| Tests | Review desktop and mobile layouts, keyboard and touch use, date continuity, contrast, empty states and sparse data. Exercise the score-unavailable view and any approved numeric view. |
+| Documentation | Record hierarchy, responsive behavior, detail links and coverage states. |
+| Status | `NOT_STARTED` |
+
+- `VTL-E13-T001-S01` · `NOT_STARTED` · Review phone and desktop mockups using synthetic scenarios for a typical, sparse and stale day.
+- `VTL-E13-T001-S02` · `NOT_STARTED` · Implement the reviewed overview with date-preserving drill-down and accessible fallback states.
+
+#### VTL-E13-T002 · Build the interactive training-load graph
+
+Show how recent workout demand compares with personal history and which workouts contributed.
+
+| Task contract | Details |
+|---|---|
+| Implementation | On each plotted date, show seven days of observed load through that day beside the comparable weekly average from the preceding 28 days. Provide date, range and method controls, hover, tap and keyboard inspection, and workout drill-down. Keep recorded effort, estimated effort and duration-only volume in separate series. Keep heart-rate zone bands comparable. Label gaps, partial coverage and date cutoffs. |
+| Dependencies | VTL-E13-T001 verified and current epic open |
+| Expected files or modules | backend/app/analytics/load.py, backend/app/services/activity.py, apps/dashboard/app/activity, apps/dashboard/tests/ui, tests/analytics |
+| Acceptance | Chart values reconcile with E10 totals for the same dates, method and device filter. Points expose date, unit, value, reference and coverage, with equivalent information in an accessible table. Graphs work locally before E14. |
+| Tests | Verify point-to-total agreement, date boundaries, method switches, device filters, sparse references, incompatible zones, and keyboard and touch use on phone and tablet profiles. |
+| Documentation | Define chart quantities, reference windows, coverage states and navigation to workout records. |
+| Status | `NOT_STARTED` |
+
+- `VTL-E13-T002-S01` · `NOT_STARTED` · Verify chart-ready recent and reference series against E10 load calculations.
+- `VTL-E13-T002-S02` · `NOT_STARTED` · Build and test the interactive graph, evidence table and workout drill-down.
+
+### VTL-E14 · Optional AI health intelligence
 
 | Epic metadata | Review contract |
 |---|---|
 | Objective | Turn computed evidence into a readable daily summary. |
-| Description and technical scope | Start with a deterministic local summary and add a provider-neutral, opt-in adapter for permitted data. |
+| Description and technical scope | Start with a deterministic local summary and add a provider-neutral, opt-in adapter for permitted data. Link summaries to interactive charts. |
 | Business value | Core insights remain available offline and every observation is traceable. |
-| Dependency | VTL-E11 completed, explicitly approved and merged into main |
+| Dependency | VTL-E13 completed, explicitly approved and merged into main |
 | Entry criteria | Approved analytics contracts plus terms review before any external experiment. |
 | Exit criteria | Offline summaries pass factual checks. Adapter tests demonstrate data minimization, consent boundaries and fallback. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
 | Complexity / status | Medium / `LOCKED` |
 
-#### VTL-E12-T001 · Generate local evidence-backed summaries
+#### VTL-E14-T001 · Generate local evidence-backed summaries
 
 Build a small evidence bundle from versioned analytics and render a deterministic summary.
 
 | Task contract | Details |
 |---|---|
-| Implementation | Whitelist aggregate fields and reference IDs. Label observations, hypotheses and practical non-clinical suggestions. Attach period, method and uncertainty. |
+| Implementation | Whitelist aggregate fields and reference IDs. Label observations, hypotheses and practical non-clinical suggestions. Attach period, method, uncertainty and relevant chart links. Summarize how the day differs from personal history and where evidence is limited. |
 | Dependencies | Current epic entry criteria and owner authorization |
 | Expected files or modules | backend/app/services/insights, apps/dashboard/app, tests/insights |
-| Acceptance | All numbers trace to computed facts. Missing evidence produces a shorter summary. |
+| Acceptance | All numbers trace to computed facts. Missing evidence produces a shorter summary. Relevant charts open at the date and metric referenced. |
 | Tests | Test absent inputs, conflicting signals, stale imports and unverifiable claims. |
 | Documentation | Document evidence schema and wording policy. |
 | Status | `NOT_STARTED` |
 
-#### VTL-E12-T002 · Implement optional provider selection and controls
+#### VTL-E14-T002 · Implement optional provider selection and controls
 
 Support Gemini and OpenAI adapters over one typed summary contract, with a future local adapter possible.
 
 | Task contract | Details |
 |---|---|
-| Implementation | Use backend-only AI_ENABLED, AI_PROVIDER and AI_MODEL plus provider key. Default off. Block personal inputs on free tiers. Enforce approved purpose/payload, token budget, timeout, schema and fact validation. Fall back locally on refusal, error, quota or unsupported use. |
-| Dependencies | VTL-E12-T001 verified and current epic open |
+| Implementation | Use backend-only AI_ENABLED, AI_PROVIDER and AI_MODEL plus provider key. Default off. Block personal inputs on free tiers. Enforce approved purpose/payload, token budget, timeout, schema and fact validation. Validate model-suggested charts against approved metric and chart IDs, date ranges and the supplied evidence. The application renders computed data with local charts. Fall back locally on refusal, error, quota or unsupported use. |
+| Dependencies | VTL-E14-T001 verified and current epic open |
 | Expected files or modules | backend/app/services/insights, backend/app/core, docs/DECISIONS.md |
 | Acceptance | Local mode makes zero network calls. Mock adapters satisfy the same contract. Any live experiment needs an eligible project and synthetic inputs. Actual data requires a separately approved eligible design. |
-| Tests | Use fake transports for quota errors, malformed JSON, invented measurements, disallowed payloads and disabled AI. |
+| Tests | Use fake transports for quota errors, malformed JSON, invented measurements, disallowed payloads and disabled AI. Reject unknown chart IDs, dates outside the evidence window and chart requests without supporting data. |
 | Documentation | Record reviewed terms, quotas, pricing date and approval scope. Document optional key setup. |
 | Status | `NOT_STARTED` |
 
-- `VTL-E12-T002-S01` · `NOT_STARTED` · Validate input eligibility, evidence minimization and output checks.
-- `VTL-E12-T002-S02` · `NOT_STARTED` · Exercise both provider adapters and offline fallback with synthetic contracts.
+- `VTL-E14-T002-S01` · `NOT_STARTED` · Validate input eligibility, evidence minimization and output checks.
+- `VTL-E14-T002-S02` · `NOT_STARTED` · Exercise both provider adapters and offline fallback with synthetic contracts.
+- `VTL-E14-T002-S03` · `NOT_STARTED` · Validate evidence-linked chart requests and render them with local chart components.
 
-### VTL-E13 · Privacy, reliability and system verification
+### VTL-E15 · Privacy, reliability and system verification
 
 | Epic metadata | Review contract |
 |---|---|
 | Objective | Prove the full local workflow is recoverable and privacy-preserving. |
 | Description and technical scope | Review sensitive boundaries, test resource limits and verify restoration before LAN release. |
 | Business value | Failed imports, network errors or laptop restarts should leave history usable. |
-| Dependency | VTL-E12 completed, explicitly approved and merged into main |
+| Dependency | VTL-E14 completed, explicitly approved and merged into main |
 | Entry criteria | Functional epics approved and an isolated synthetic test database available. |
 | Exit criteria | Integrated regression, privacy, performance and restore evidence is reviewed. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
 | Complexity / status | Large / `LOCKED` |
 
-#### VTL-E13-T001 · Verify privacy and access boundaries
+#### VTL-E15-T001 · Verify privacy and access boundaries
 
 Review filesystem permissions, local endpoints, redacted logging, backend secrets, browser caches and external traffic.
 
@@ -643,37 +742,37 @@ Review filesystem permissions, local endpoints, redacted logging, backend secret
 | Documentation | Record threat model, secret rotation and residual risks. |
 | Status | `NOT_STARTED` |
 
-#### VTL-E13-T002 · Exercise recovery, throughput and end-to-end regressions
+#### VTL-E15-T002 · Exercise recovery, throughput and end-to-end regressions
 
 Test from morning drop through dashboard, including interruption and restore.
 
 | Task contract | Details |
 |---|---|
 | Implementation | Run representative synthetic volume and local full-size benchmark, compare peak memory, disk and elapsed time with E03 budget. Restore pg_dump into an isolated test database. Reconcile checksums and derived counts. |
-| Dependencies | VTL-E13-T001 verified and current epic open |
+| Dependencies | VTL-E15-T001 verified and current epic open |
 | Expected files or modules | tests/integration, tests/ui, docs/PROJECT_STATUS.md |
 | Acceptance | Interrupted import can retry. A restored database reproduces expected history and metrics. Dashboard stays usable during ingestion. |
 | Tests | Run pytest, frontend build/type checks, Playwright, repeat import, DB outage, restore and concurrent reads. |
 | Documentation | Attach sanitized results and restore procedure to the epic report. |
 | Status | `NOT_STARTED` |
 
-- `VTL-E13-T002-S01` · `NOT_STARTED` · Rehearse backup and restore against the isolated target.
-- `VTL-E13-T002-S02` · `NOT_STARTED` · Run the workflow and resource regression suite.
+- `VTL-E15-T002-S01` · `NOT_STARTED` · Rehearse backup and restore against the isolated target.
+- `VTL-E15-T002-S02` · `NOT_STARTED` · Run the workflow and resource regression suite.
 
-### VTL-E14 · Windows release and private Wi-Fi access
+### VTL-E16 · Windows release and private Wi-Fi access
 
 | Epic metadata | Review contract |
 |---|---|
 | Objective | Deliver the owner's morning routine on laptop, iPhone and iPad. |
 | Description and technical scope | Package local startup, authenticated LAN access, backup and operator documentation. |
 | Business value | The owner can use and recover the system independently on the home network. |
-| Dependency | VTL-E13 completed, explicitly approved and merged into main |
-| Entry criteria | E13 security and restore sign-off plus access to devices and trusted Wi-Fi. |
+| Dependency | VTL-E15 completed, explicitly approved and merged into main |
+| Entry criteria | E15 security and restore sign-off plus access to devices and trusted Wi-Fi. |
 | Exit criteria | Owner verifies the release workflow on all three devices and approves the final PR. |
 | Definition of Done | Meet the exit criteria and the shared approval, test, report and merge requirements below. |
 | Complexity / status | Medium / `LOCKED` |
 
-#### VTL-E14-T001 · Package Windows startup and restricted device access
+#### VTL-E16-T001 · Package Windows startup and restricted device access
 
 Start PostgreSQL, loopback backend and dashboard in the correct order, then process inbox inputs.
 
@@ -687,14 +786,14 @@ Start PostgreSQL, loopback backend and dashboard in the correct order, then proc
 | Documentation | Document IP/hostname changes, certificate setup, firewall scope and troubleshooting. |
 | Status | `NOT_STARTED` |
 
-#### VTL-E14-T002 · Rehearse handoff and approve release
+#### VTL-E16-T002 · Rehearse handoff and approve release
 
 Walk the owner through fresh extracted folder placement, previous snapshot access, import validation, trends and backup.
 
 | Task contract | Details |
 |---|---|
 | Implementation | Use a fresh morning export locally. Verify safe rerun and freshness indicator. Record limitations, recovery steps and remaining deferred work. |
-| Dependencies | VTL-E14-T001 verified and current epic open |
+| Dependencies | VTL-E16-T001 verified and current epic open |
 | Expected files or modules | README.md, docs/PROJECT_STATUS.md, docs/CHANGELOG.md |
 | Acceptance | Owner can complete the routine, identify stale or incomplete data and find restore instructions. Final release PR is reviewed. |
 | Tests | Perform the operator checklist end to end, keep only sanitized pass/fail evidence. |
@@ -707,4 +806,4 @@ Walk the owner through fresh extracted folder placement, previous snapshot acces
 2. Test each acceptance condition, inspect the diff, update the task and subtask statuses and record verified evidence and failures in status. Update the dictionary for schema/metric changes, decisions for changed assumptions, and [changelog](CHANGELOG.md) for completed milestones.
 3. If an earlier dependency fails, document its ID and impact, pause the dependent task and return to the earlier epic for an approved correction. Assign new permanent IDs to discovered work. Keep existing IDs stable across edits. Record rationale and owner approval for deferrals.
 4. A branch with verified tasks, passing tests, docs, acceptance evidence and an implementation report can enter `READY_FOR_APPROVAL`. The report identifies results, failures, residual risks and the PR. Explicit owner acceptance and merge into main close the epic as `COMPLETED`. Start the next only after authorization. Code changes alone never close a gate.
-5. Task/subtask states are `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `COMPLETED` and `DEFERRED`. Epics additionally support `LOCKED` and `READY_FOR_APPROVAL`. Track counts from verified leaf work only. This revision has 22 undivided tasks and 13 subtasks under 6 other tasks, giving 35 units. All five E01 subtasks have been verified. Planning outputs are outside the denominator.
+5. Task/subtask states are `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `IN_REVIEW`, `COMPLETED` and `DEFERRED`. Epics additionally support `LOCKED` and `READY_FOR_APPROVAL`. Track counts from verified leaf work only. This revision has 22 undivided tasks and 22 subtasks under 10 other tasks, giving 44 units. Planning outputs are outside the denominator.

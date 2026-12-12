@@ -17,6 +17,7 @@ Confirmed entries record requirements stated by the owner. Proposed entries awai
 | VTL-ADR-011 · 2026-12-11 | Watch and iPhone measurements can overlap, and activity quantities can span midnight | Sum sources, select one source per day, prorate intervals, or retain whole nonoverlapping records by priority | Resolve each metric independently with Watch, iPhone, then other or unidentified source priority. Retain whole disjoint quantities and flag discarded partial overlaps and midnight crossings. Compare comparable ring fields independently | Partial totals can undercount and are accompanied by coverage flags. [Activity reconciliation](DATA_DICTIONARY.md#daily-activity-reconciliation--vtl-e09-t001) defines units and discrepancy checks | Implementation plan approved by owner |
 | VTL-ADR-012 · 2026-12-11 | Workout effort and recorded heart-rate zones are unevenly available | Duration-only volume, recorded effort × duration, estimated effort × duration, recorded zone exposure | Keep each method in its own units and report seven recent days against the preceding four weeks. Require evidence in every reference week to calculate that method's prior weekly average. Compare zone minutes only in matching recorded bands | Missed workouts and changing measurement coverage can affect the comparison. [Training load methods](DATA_DICTIONARY.md#training-load--vtl-e10-t001) | Implementation plan approved by owner |
 | VTL-ADR-013 · 2026-12-11 | Recovery domains may disagree and have different coverage | Individual comparisons and a weighted directional composite | Publish individual comparisons. Evaluate a configurable composite in synthetic checks before considering a combined score | Conflicting or incomplete evidence stays visible. [Recovery component methods](DATA_DICTIONARY.md#recovery-indicators--vtl-e10-t002) | Implementation plan approved by owner |
+| VTL-ADR-014 · 2026-12-12 | The owner wants a unified morning dashboard with an explainable readiness score and interactive load history | One combined headline with drill-down, parallel vendor-style scores, or an LLM-driven dashboard | Plan one Recovery Readiness score in E12 with a coverage and publication gate. Build the local dashboard and charts in E13 before the optional E14 model work. Use validated evidence references to open charts from a summary | The score needs its own approval. Components and chart inspection work while the score is unavailable and while AI is off. [Execution order](PROJECT_PLAN.md#epic-index) | Roadmap scope requested by owner |
 
 ### Synthetic composite evaluation for VTL-ADR-013
 
@@ -26,7 +27,7 @@ In the conflicting four-domain case, equal weights produce zero. Doubling the HR
 
 ## Provider evaluation for VTL-ADR-006
 
-Public documentation reviewed 2026-12-05. Prices below are standard USD per million uncached text input/output tokens. Quotas, pricing, model lifecycle and terms must be checked again in E12. No credentials or personal data were needed for this review.
+Public documentation reviewed 2026-12-05. Prices below are standard USD per million uncached text input/output tokens. Quotas, pricing, model lifecycle and terms must be checked again in E14. No credentials or personal data were needed for this review.
 
 | Provider/model | Technical fit | Price and availability |
 |---|---|---|

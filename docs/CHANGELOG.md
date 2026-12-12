@@ -518,3 +518,31 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-12 — Expand the recovery and dashboard roadmap
+**Task:** Plan a unified dashboard, one explainable Recovery Readiness score, interactive training charts, and optional evidence-backed summaries.
+
+**Changed:**
+- `docs/PROJECT_PLAN.md` — Add E15 and E16 with task and subtask contracts. Put both before E12 and extend E12 to support validated chart links.
+- `docs/DASHBOARD_DESIGN.md` and `docs/DECISIONS.md` — Record the daily overview design, training graph interactions and the score publication decision.
+- `docs/PROJECT_STATUS.md` and `README.md` — Record the expanded scope and current progress.
+
+**Verification:** Checked the epic order, task and subtask IDs, progress totals, and Markdown diff.
+**Unchanged:** Application code and analytics.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
+
+## 2026-12-12 — Number future epics in execution order
+**Task:** Align the upcoming epic numbers with the order of their dependencies.
+
+**Changed:**
+- `docs/PROJECT_PLAN.md` — Assign E12 to vitals and readiness, E13 to the dashboard and training charts, E14 to summaries and optional AI, E15 to privacy and reliability, and E16 to the local release. Update planned branch names, task IDs, subtask IDs and dependencies.
+- `docs/PROJECT_STATUS.md`, `docs/DASHBOARD_DESIGN.md`, `docs/DECISIONS.md`, and `docs/VTL-E06-responsive-overview-and-design-system.md` — Update references to the new numbering.
+
+**Verification:** Checked consecutive epic IDs, dependency order, branch prefixes and task references.
+**Developer sign-off:** The developer approved the revised roadmap on 2026-12-12.
+**Unchanged:** E01–E11 identifiers, the approved work count, and application code.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None
