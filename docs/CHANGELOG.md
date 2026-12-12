@@ -546,3 +546,15 @@
 **Execution model:** Unchanged
 **Breaking changes:** None
 **New dependencies:** None
+
+## 2026-12-12 — Document dashboard run modes
+**Task:** Explain when to run the dashboard in development or production mode and how to switch on port 3000.
+
+**Changed:**
+- `README.md` — Add setup, development, production build and startup instructions, including when to reuse or rebuild a production build.
+
+**Developer sign-off:** The developer approved the dashboard run mode documentation.
+**Unchanged:** Application code and runtime configuration.
+**Execution model:** Unchanged
+**Breaking changes:** None
+**New dependencies:** None

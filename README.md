@@ -24,6 +24,38 @@ curl.exe -i http://127.0.0.1:8000/ready
 
 The API starts without applying migrations. To prepare an intended local database, review the generated SQL and confirm the database target before running `python -m alembic -c backend/alembic.ini upgrade head`. See the [migration contract](docs/DATA_DICTIONARY.md#postgresql-storage-contract--vtl-e02-t001).
 
+## Run the local dashboard
+
+Keep FastAPI running at `http://127.0.0.1:8000` in its own terminal. In a second PowerShell terminal, run these commands from the repository root to enter the dashboard directory and install its dependencies on a fresh checkout. Run `npm.cmd ci` again when the lockfile changes.
+
+```powershell
+Set-Location apps/dashboard
+npm.cmd ci
+```
+
+### Development mode
+
+Use this when editing the dashboard. Next.js refreshes the page when source files change and compiles routes as you open them, so the first visit to a page can take longer.
+
+```powershell
+npm.cmd run dev -- --port 3000
+```
+
+### Production mode
+
+Use this for everyday browsing, testing the built dashboard, or comparing load times. Build once, then start the dashboard from that build. This avoids development-time compilation when you open a page. The dashboard still fetches current data from FastAPI.
+
+```powershell
+npm.cmd run build
+npm.cmd run start -- --port 3000
+```
+
+Start only after the build succeeds. On later launches, run just the start command if the build is still current. Rebuild after pulling or editing dashboard code. Importing new Apple Health data alone requires no dashboard rebuild. [Next.js CLI reference](https://nextjs.org/docs/app/api-reference/cli/next#next-start-options)
+
+### Switch modes or return to port 3000
+
+Both modes above open at [http://127.0.0.1:3000](http://127.0.0.1:3000). Press `Ctrl+C` in the dashboard terminal to stop the current server, even if it was running on a test port such as 3001. Run the command for the mode you want from `apps/dashboard`. Leave FastAPI and PostgreSQL running. To return to the original development setup, run `npm.cmd run dev -- --port 3000`.
+
 ## Stage an expanded Apple Health export
 
 Place the extracted export folder under the ignored `data/inbox/apple-health/` directory. From the repository root, run the following command with the folder you want to stage. Use `--serve` to start the loopback API after staging succeeds.
